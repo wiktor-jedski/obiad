@@ -12,11 +12,12 @@ Use [Mushroom soup with buckwheat](../../data/meals/280-mushroom-soup-with-buckw
 
 Use code-drawn SVG, not video. Show the tool without hands. Keep the drawing simple enough to read on a phone. Use the same drawing or motion again when it describes the same operation. Do not use the same result for different cuts.
 
-| Rule | What to check | Soup example |
+| Rule | What to check | Approved example |
 | --- | --- | --- |
-| Show the tool, action, and visible result. | Cover the caption. Check that the tool has a recognizable shape and that the movement shows what to do with it. | Steps 3 and 11: sieve and whisk |
-| Separate pieces at blade contact. Truncate the uncut portion; do not scale it. Remove the original shape at its last cut. | Watch a cut in the middle and the final hold. The uncut portion keeps its size and position. Only pieces remain at the end. Chopped pieces and slices look different. | Steps 1–2: onion, garlic, mushrooms |
-| Show what the cook can see. Keep checks of taste, tenderness, and temperature in the instruction. | Small bubbles indicate a gentle simmer. They do not prove that the grain is tender. | Steps 10 and 15: simmering and gentle heat |
+| Show the tool, action, and visible result. | Cover the caption. Check that the tool has a recognizable shape and that the movement shows what to do with it. | Soup 3 and 11: sieve and whisk |
+| Separate pieces at blade contact. Truncate the uncut portion; do not scale it. Remove the original shape at its last cut. | Watch a cut in the middle and the final hold. The uncut portion keeps its size and position. Only pieces remain at the end. Chopped pieces and slices look different. | Soup 1–2: onion, garlic, mushrooms |
+| Show what the cook can see. Keep checks of taste, tenderness, and temperature in the instruction. | Small bubbles indicate a gentle simmer. They do not prove that the grain is tender. | Soup 10 and 15: simmering and gentle heat |
+| Keep the food in place across consecutive steps. | After an egg drops, the shell leaves the pan. When the lid comes down, the yolk stays in the same place as the white sets around it. | [Pisto con huevos](../../data/meals/399-pisto-con-huevos.json) 14–16 |
 
 ## Use the shared viewer
 
