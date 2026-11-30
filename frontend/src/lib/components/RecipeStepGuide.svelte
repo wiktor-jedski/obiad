@@ -10,6 +10,30 @@
 
   // Alternate catalogs can assign the same meal ID to a different recipe.
   const scenes: Record<string, readonly SceneRange[]> = {
+    "https://kuchnia-domowa.pl/dania-glowne/242-kotlety-schabowe-w-sosie-smietanowo-musztardowym": [
+      [24, () => import("./PorkChopsInMustardCreamSauce.svelte")],
+    ],
+    "https://kuchnia-domowa.pl/dania-glowne/319-zapiekanka-ziemniaczana": [
+      [14, () => import("./PotatoCasserole.svelte")],
+    ],
+    "https://kuchnia-domowa.pl/dania-glowne/328-zapiekanka-z-kapusty-miesa-mielonego": [
+      [15, () => import("./CabbageAndMincedMeatCasserole.svelte")],
+    ],
+    "https://kuchnia-domowa.pl/dania-glowne/653-makaron-z-miesem-mielonym-szpinakiem": [
+      [17, () => import("./PastaWithMincedMeatAndSpinach.svelte")],
+    ],
+    "https://kuchnia-domowa.pl/dania-glowne/654-keto-nalesniki-bez-maki": [
+      [8, () => import("./KetoPancakesWithoutFlour.svelte")],
+    ],
+    "https://kuchnia-domowa.pl/dania-glowne/655-papryki-faszerowane-miesem-mielonym-cukinia": [
+      [20, () => import("./StuffedPeppersWithMincedMeatAndZucchini.svelte")],
+    ],
+    "https://kuchnia-domowa.pl/dania-glowne/657-ryz-z-miesem-mielonym-brokulem": [
+      [19, () => import("./RiceWithMincedMeatAndBroccoli.svelte")],
+    ],
+    "https://kuchnia-domowa.pl/dania-glowne/658-pieczona-dynia-z-feta": [
+      [19, () => import("./RoastedPumpkinWithFeta.svelte")],
+    ],
     "https://en.wikibooks.org/wiki/Cookbook:Radish_Pie": [
       [22, () => import("./RadishPie.svelte")],
     ],
