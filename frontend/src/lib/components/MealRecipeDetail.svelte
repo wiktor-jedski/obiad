@@ -11,6 +11,7 @@
   import { projectSubstitutePage } from "../substituteProjection";
   import FoodCard from "./FoodCard.svelte";
   import NutritionValueEditor from "./NutritionValueEditor.svelte";
+  import SoupGuidePrototype from "./SoupGuidePrototype.svelte";
 
   let {
     recipe,
@@ -125,11 +126,15 @@
   {#if Math.abs(scale - 1) > Number.EPSILON}
     <p class="mb-3 text-dark-secondary">{dictionary.scaledRecipeNote()}</p>
   {/if}
-  <ol class="list-decimal space-y-3 pl-6">
-    {#each recipe.steps as step}
-      <li class="whitespace-pre-wrap">{step}</li>
-    {/each}
-  </ol>
+  {#if import.meta.env.DEV && recipe.id === 280}
+    <SoupGuidePrototype steps={recipe.steps} />
+  {:else}
+    <ol class="list-decimal space-y-3 pl-6">
+      {#each recipe.steps as step}
+        <li class="whitespace-pre-wrap">{step}</li>
+      {/each}
+    </ol>
+  {/if}
 </section>
 
 {#if source && (source.protocol === "https:" || source.protocol === "http:") && !source.username && !source.password}
