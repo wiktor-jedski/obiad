@@ -1,5 +1,10 @@
 <svelte:options namespace="svg" />
 
+<script module lang="ts">
+  /** Open refrigerator with an empty middle shelf at (218, 139). */
+  export { fridge };
+</script>
+
 <script lang="ts">
   import type { Snippet } from "svelte";
   import Food, { plate, probe, steam } from "./BreadOmeletteFood.svelte";

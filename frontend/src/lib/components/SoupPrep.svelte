@@ -1,5 +1,10 @@
 <svelte:options namespace="svg" />
 
+<script module lang="ts">
+  /** Cross-section of a button mushroom with its stem base at the local origin. */
+  export { section as mushroomSection };
+</script>
+
 <script lang="ts">
   import ChefKnife from "./ChefKnife.svelte";
 

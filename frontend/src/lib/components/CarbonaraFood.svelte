@@ -203,7 +203,7 @@
   </g>
 {/snippet}
 
-{#snippet measuringCup(level: number)}
+{#snippet measuringCup(level: number, liquidColor = "#a5c4ba")}
   <g stroke="#546b6e" stroke-width="2" stroke-linejoin="round">
     <path
       d="M19 -19 Q42 -24 36 -2 Q34 9 20 9 L20 3 Q32 3 32 -10 Q34 -16 22 -13Z"
@@ -218,7 +218,7 @@
       <path
         d="M{-15 - level * 2} {top} Q0 {top + 3} {16 +
           level * 3} {top} L16 19 Q0 23 -15 19Z"
-        fill="#a5c4ba"
+        fill={liquidColor}
         stroke="none"
       />
       <path

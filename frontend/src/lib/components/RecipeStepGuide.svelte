@@ -10,6 +10,9 @@
 
   // Alternate catalogs can assign the same meal ID to a different recipe.
   const scenes: Record<string, readonly SceneRange[]> = {
+    "https://en.wikibooks.org/wiki/Cookbook:Paella_de_Marisco": [
+      [22, () => import("./SeafoodPaella.svelte")],
+    ],
     "https://en.wikibooks.org/wiki/Cookbook:Pork_Gyoza": [
       [11, () => import("./PorkGyoza.svelte")],
     ],
@@ -22,8 +25,17 @@
     "https://en.wikibooks.org/wiki/Cookbook:Spaghetti_alla_Carbonara": [
       [12, () => import("./Carbonara.svelte")],
     ],
+    "https://kuchnia-domowa.pl/dania-glowne/131-golabki-z-miesem-ryzem": [
+      [13, () => import("./CabbageRolls.svelte")],
+    ],
     "https://kuchnia-domowa.pl/dania-glowne/186-placki-z-cukinii": [
       [25, () => import("./ZucchiniPancakes.svelte")],
+    ],
+    "https://kuchnia-domowa.pl/dania-glowne/228-flammkuchen-tarte-flambee": [
+      [10, () => import("./Flammkuchen.svelte")],
+    ],
+    "https://kuchnia-domowa.pl/dania-glowne/285-nalesniki-z-ciecierzycy": [
+      [8, () => import("./ChickpeaPancakes.svelte")],
     ],
     "https://kuchnia-domowa.pl/dania-glowne/469-frittata-z-bobem": [
       [14, () => import("./FavaFrittata.svelte")],
@@ -34,6 +46,12 @@
     "https://kuchnia-domowa.pl/dania-glowne/481-pierogi-ruskie": [
       [21, () => import("./PierogiRuskie.svelte")],
     ],
+    "https://kuchnia-domowa.pl/dania-glowne/562-szakszuka-shakshuka": [
+      [21, () => import("./Shakshuka.svelte")],
+    ],
+    "https://kuchnia-domowa.pl/dania-glowne/595-krokiety-z-pieczarkami-jajkiem-zoltym-serem": [
+      [21, () => import("./MushroomCroquettes.svelte")],
+    ],
     "https://www.themealdb.com/meal/52773": [
       [7, () => import("./TeriyakiSalmon.svelte")],
     ],
@@ -43,11 +61,17 @@
     "https://www.themealdb.com/meal/52797": [
       [12, () => import("./PotatoSalad.svelte")],
     ],
+    "https://www.themealdb.com/meal/52803": [
+      [22, () => import("./BeefWellington.svelte")],
+    ],
     "https://www.themealdb.com/meal/52820": [
       [22, () => import("./KatsuChicken.svelte")],
     ],
     "https://www.themealdb.com/meal/52850": [
       [13, () => import("./ChickenCouscous.svelte")],
+    ],
+    "https://www.themealdb.com/meal/52955": [
+      [11, () => import("./EggDropSoup.svelte")],
     ],
     "https://www.themealdb.com/meal/53059": [
       [3, () => import("./SoupPrep.svelte")],
@@ -70,8 +94,23 @@
     "https://www.themealdb.com/meal/53191": [
       [15, () => import("./PadThai.svelte")],
     ],
+    "https://www.themealdb.com/meal/53202": [
+      [11, () => import("./ThaiSteamedFish.svelte")],
+    ],
+    "https://www.themealdb.com/meal/53204": [
+      [10, () => import("./CurryKebabs.svelte")],
+    ],
+    "https://www.themealdb.com/meal/53240": [
+      [10, () => import("./TofuStirFry.svelte")],
+    ],
     "https://www.themealdb.com/meal/53248": [
       [14, () => import("./SalmonAndNoodleParcels.svelte")],
+    ],
+    "https://www.themealdb.com/meal/53491": [
+      [8, () => import("./ShopskaSalad.svelte")],
+    ],
+    "https://www.themealdb.com/meal/53502": [
+      [13, () => import("./KhmerBanhXeo.svelte")],
     ],
   };
 </script>

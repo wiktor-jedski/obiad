@@ -1,5 +1,10 @@
 <svelte:options namespace="svg" />
 
+<script module lang="ts">
+  /** Draw a sliced button mushroom, centered on its exposed cap and stem. */
+  export { mushroom };
+</script>
+
 <script lang="ts">
   import SoupVessel from "./SoupVessel.svelte";
 

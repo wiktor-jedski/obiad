@@ -1,5 +1,13 @@
 <svelte:options namespace="svg" />
 
+<script module lang="ts">
+  import { doughColor } from "./PierogiFood.svelte";
+  /** Unyeasted dough at the local origin, with optional pressing and folding. */
+  export { dough };
+  /** Horizontal rolling pin centered on the local origin. */
+  export { roller };
+</script>
+
 <script lang="ts">
   import ChefKnife from "./ChefKnife.svelte";
   import WoodenSpoon from "./WoodenSpoon.svelte";
@@ -11,7 +19,7 @@
     mix,
     ease,
   } from "./ZucchiniKitchen.svelte";
-  import { cloth, doughColor, flour, sheet, steam } from "./PierogiFood.svelte";
+  import { cloth, flour, sheet, steam } from "./PierogiFood.svelte";
   let { step, progress: p }: { step: number; progress: number } = $props();
   const id = $props.id();
   const salt = Array.from({ length: 35 }, (_, i) => ({

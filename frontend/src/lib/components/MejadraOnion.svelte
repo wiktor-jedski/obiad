@@ -1,5 +1,10 @@
 <svelte:options namespace="svg" />
 
+<script module lang="ts">
+  /** Peeled onion half resting on its flat face, from x=0 to x=74. */
+  export { half as onionHalf };
+</script>
+
 <script lang="ts">
   import ChefKnife from "./ChefKnife.svelte";
   import { board, part, ease } from "./ZucchiniKitchen.svelte";

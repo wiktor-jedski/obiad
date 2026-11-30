@@ -1,5 +1,10 @@
 <svelte:options namespace="svg" />
 
+<script module lang="ts">
+  /** Peeled yellow onion on the preparation board, centered at (148, 115). */
+  export { onion as peeledOnion };
+</script>
+
 <script lang="ts">
   import ChefKnife from "./ChefKnife.svelte";
   import { board, ease, mix, onionDie, part } from "./ZucchiniKitchen.svelte";

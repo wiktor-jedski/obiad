@@ -1,5 +1,10 @@
 <svelte:options namespace="svg" />
 
+<script module lang="ts">
+  /** Separated egg yolk with a domed surface, centered at (x, y). */
+  export { yolk };
+</script>
+
 <script lang="ts">
   import BalloonWhisk from "./BalloonWhisk.svelte";
   import { bowl, ease, mix, part } from "./ZucchiniKitchen.svelte";

@@ -2,6 +2,8 @@
 
 <script module lang="ts">
   export { tongs };
+  /** Salt or pepper shaker moving over x, with its holes at about y=63. */
+  export { shaker };
 </script>
 
 <script lang="ts">
