@@ -1,7 +1,9 @@
 <svelte:options namespace="svg" />
 
 <script lang="ts">
+  import BalloonWhisk from "./BalloonWhisk.svelte";
   import SoupVessel from "./SoupVessel.svelte";
+  import WoodenSpoon from "./WoodenSpoon.svelte";
 
   let { step, progress }: { step: number; progress: number } = $props();
 
@@ -66,25 +68,6 @@
   <g transform="translate({x} {y}) rotate({angle})" stroke-width="1.4">
     <path d="M-14 0 Q-4 -10 12 -1 Q5 8 -8 4Z" fill="#859458" />
     <path d="M-12 1 Q-2 1 15 -2 M-4 1 l3 -3 M3 0 l3 2" fill="none" />
-  </g>
-{/snippet}
-
-{#snippet spoon(x: number, y: number, angle: number)}
-  <g transform="translate({x} {y}) rotate({angle})" stroke-width="2.4">
-    <path
-      d="M-3 -10 L-3 -65 Q-3 -70 1 -70 Q5 -70 5 -65 L3 -10Z"
-      fill="#b77c48"
-    />
-    <path
-      d="M-3 -16 C-12 -16 -13 1 -7 4 Q0 8 7 3 C12 -3 9 -15 3 -17Z"
-      fill="#c69359"
-    />
-    <path
-      d="M-6 0 Q-8 -7 -3 -10"
-      fill="none"
-      stroke="#98603c"
-      stroke-width="1.5"
-    />
   </g>
 {/snippet}
 
@@ -194,19 +177,7 @@
       transform="translate({155 + sweep * 26} {whiskY}) rotate({27 +
         13 * sweep})"
     >
-      <path
-        d="M-3 -29 C-23 -5 -12 1 0 2 C13 1 18 -8 3 -29Z"
-        fill="none"
-        stroke-width="2.8"
-      />
-      <path
-        d="M-1 -29 Q-10 -5 -1 2 M1 -29 Q9 -8 1 2"
-        fill="none"
-        stroke-width="1.8"
-      />
-      <path d="M-4 -32 h8 v7 h-8z" fill="#95a9a5" />
-      <rect x="-5" y="-76" width="10" height="45" rx="5" fill="#bb7849" />
-      <path d="M-1 -68 v25" fill="none" stroke="#daa372" stroke-width="2" />
+      <BalloonWhisk />
     </g>
   {:else if step === 12}
     {@const tip = phase(0, 0.17) - phase(0.54, 0.75)}
@@ -250,11 +221,11 @@
         stroke="none"
       />
     </g>
-    {@render spoon(
-      180 - 41 * Math.sin(turn),
-      110 + 3.5 * Math.sin(turn * 2),
-      27 - 12 * Math.sin(turn),
-    )}
+    <WoodenSpoon
+      x={180 - 41 * Math.sin(turn)}
+      y={110 + 3.5 * Math.sin(turn * 2)}
+      angle={27 - 12 * Math.sin(turn)}
+    />
   {:else if step === 13}
     {@const tilt = -3 + 21 * (phase(0, 0.25) - phase(0.71, 0.94))}
     {@const stir = phase(0.55, 0.97)}
@@ -295,11 +266,11 @@
         )}
       {/if}
     {/each}
-    {@render spoon(
-      179 - 36 * Math.sin(turn),
-      110 + 4 * Math.sin(turn * 2),
-      26 - 10 * Math.sin(turn),
-    )}
+    <WoodenSpoon
+      x={179 - 36 * Math.sin(turn)}
+      y={110 + 4 * Math.sin(turn * 2)}
+      angle={26 - 10 * Math.sin(turn)}
+    />
   {:else if step === 14}
     {@const tip = phase(0, 0.31) - phase(0.6, 0.87)}
     {@const dip = phase(0.6, 0.77)}

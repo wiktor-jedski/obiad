@@ -2,6 +2,11 @@
   import type { Messages } from "../i18n";
   import type { MealRecipe } from "../recipes";
   import RecipeAnimation from "./RecipeAnimation.svelte";
+  import PierogiRuskie from "./PierogiRuskie.svelte";
+  import Carbonara from "./Carbonara.svelte";
+  import BreadOmelette from "./BreadOmelette.svelte";
+  import PotatoSalad from "./PotatoSalad.svelte";
+  import ChickenCouscous from "./ChickenCouscous.svelte";
   import Risotto from "./Risotto.svelte";
   import ZucchiniPancakes from "./ZucchiniPancakes.svelte";
   import StuffedPeppers from "./StuffedPeppers.svelte";
@@ -20,6 +25,11 @@
   let viewer: HTMLDivElement;
   const step = $derived(index + 1);
   const Scene = $derived.by(() => {
+    if (recipe.id === 1 && step <= 21) return PierogiRuskie;
+    if (recipe.id === 15 && step <= 12) return Carbonara;
+    if (recipe.id === 318 && step <= 7) return BreadOmelette;
+    if (recipe.id === 369 && step <= 12) return PotatoSalad;
+    if (recipe.id === 371 && step <= 13) return ChickenCouscous;
     if (recipe.id === 13 && step <= 15) return Risotto;
     if (recipe.id === 76 && step <= 25) return ZucchiniPancakes;
     if (recipe.id === 367 && step <= 20) return StuffedPeppers;

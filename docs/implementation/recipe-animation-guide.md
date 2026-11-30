@@ -18,6 +18,11 @@ Check the shared drawings before making a new one:
 - [Chef’s knife](../../frontend/src/lib/components/ChefKnife.svelte): use the knife from meal 280 for chopping, trimming, and slicing. The blade points left; its tip is at `(-48, -22)`. Move, rotate, mirror, or uniformly scale the drawing in the scene. Keep the blade in contact when the food separates.
 - [Pot](../../frontend/src/lib/components/SoupVessel.svelte): use the same vessel for soup and risotto.
 - [Noodle nest](../../frontend/src/lib/components/NoodleNest.svelte): reuse the noodle shape for drained or plated rice noodles.
+- [Skillet](../../frontend/src/lib/components/Skillet.svelte): place the food over the pan surface at `(146, 120)`. Keep the burner separate so the pan can move off the heat.
+- [Balloon whisk](../../frontend/src/lib/components/BalloonWhisk.svelte): the wires touch the mixture at `(0, 2)`. Move the whisk through the mixture, not above it.
+- [Box grater](../../frontend/src/lib/components/BoxGrater.svelte): use the front face for grating. Shorten the food as shreds fall from the grater.
+- [Wooden spoon](../../frontend/src/lib/components/WoodenSpoon.svelte): place the spoon bowl at `(x, y)` and use `angle` to turn it through the food.
+- [Onion preparation](../../frontend/src/lib/components/OnionPrep.svelte): reuse the `peel` or `dice` action when the recipe calls for it. Thin slices need a different cut.
 
 If a needed tool exists only inside another scene, extract the approved drawing when a second meal needs it. Share the shape; keep the motion with the cooking step. Before assigning a batch, identify any tools the meals have in common.
 
