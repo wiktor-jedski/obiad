@@ -119,9 +119,6 @@
       </li>
     {/each}
   </ul>
-  {#if recipe.ingredients.some((ingredient) => "toTaste" in ingredient)}
-    <p class="mt-3 text-dark-secondary">{dictionary.toTasteNote()}</p>
-  {/if}
 </section>
 
 <section class="mt-8" aria-labelledby="meal-recipe-heading">

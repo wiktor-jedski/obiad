@@ -59,10 +59,6 @@ test("open a full recipe, scale its ingredients, then return to paged results", 
     /Tomato.*100\s*g/,
     "Basil — to taste",
   ]);
-  const toTasteNote = page.getByText(
-    "The recipe weight and nutrition values exclude ingredients added to taste.",
-  );
-  await expect(toTasteNote).toBeVisible();
   await expect(page.locator("figcaption")).toHaveText(directions[1]);
   const scalingNote = page.getByText(
     /amounts in the steps are for the original recipe/i,
@@ -89,11 +85,6 @@ test("open a full recipe, scale its ingredients, then return to paged results", 
   await expect(
     page.getByRole("listitem").filter({ hasText: "Bazylia" }),
   ).toHaveText("Bazylia — do smaku");
-  await expect(
-    page.getByText(
-      "Składników dodawanych do smaku nie wlicza się do masy ani wartości odżywczych potrawy.",
-    ),
-  ).toBeVisible();
   await expect(steps.nth(1)).toHaveAccessibleName(directions[1]);
   await chooseLanguage(page, "en");
   await page.goBack();
@@ -109,7 +100,6 @@ test("open a full recipe, scale its ingredients, then return to paged results", 
   await substitute.click();
   await expect(page).toHaveURL(/\/meals\/3$/);
   await expect(input("quantity")).toHaveValue("800");
-  await expect(toTasteNote).toHaveCount(0);
   await page.goBack();
   await expect(cards).toHaveCount(loaded);
   await expect(input("quantity")).toHaveValue("2");
