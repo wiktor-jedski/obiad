@@ -10,6 +10,30 @@
 
   // Alternate catalogs can assign the same meal ID to a different recipe.
   const scenes: Record<string, readonly SceneRange[]> = {
+    "https://en.wikibooks.org/wiki/Cookbook:Cabbage_Kimchi": [
+      [17, () => import("./CabbageKimchi.svelte")],
+    ],
+    "https://en.wikibooks.org/wiki/Cookbook:Aj%C3%AD_de_Gallina_(Peruvian_Chili_Chicken)": [
+      [17, () => import("./AjiDeGallina.svelte")],
+    ],
+    "https://en.wikibooks.org/wiki/Cookbook:Ossobuco_Alla_Milanese": [
+      [20, () => import("./Ossobuco.svelte")],
+    ],
+    "https://en.wikibooks.org/wiki/Cookbook:Pattaya_Fried_Rice": [
+      [16, () => import("./PattayaFriedRice.svelte")],
+    ],
+    "https://en.wikibooks.org/wiki/Cookbook:Hamburger": [
+      [7, () => import("./Hamburger.svelte")],
+    ],
+    "https://en.wikibooks.org/wiki/Cookbook:Chicken_Tikka_Masala": [
+      [11, () => import("./ChickenTikkaMasala.svelte")],
+    ],
+    "https://en.wikibooks.org/wiki/Cookbook:Fresh_Mozzarella_Bruschetta": [
+      [11, () => import("./MozzarellaBruschetta.svelte")],
+    ],
+    "https://en.wikibooks.org/wiki/Cookbook:French_Toast": [
+      [7, () => import("./FrenchToast.svelte")],
+    ],
     "https://en.wikibooks.org/wiki/Cookbook:Paella_de_Marisco": [
       [22, () => import("./SeafoodPaella.svelte")],
     ],
