@@ -10,6 +10,30 @@
 
   // Alternate catalogs can assign the same meal ID to a different recipe.
   const scenes: Record<string, readonly SceneRange[]> = {
+    "https://kuchnia-domowa.pl/dania-glowne/421-biala-kielbasa-z-kiszona-kapusta": [
+      [18, () => import("./BakedWhiteSausageWithSauerkraut.svelte")],
+    ],
+    "https://kuchnia-domowa.pl/dania-glowne/425-makaron-z-serem-na-slodko": [
+      [7, () => import("./SweetPastaWithTwarog.svelte")],
+    ],
+    "https://kuchnia-domowa.pl/dania-glowne/428-watrobka-z-ciecierzyca": [
+      [11, () => import("./ChickenLiverWithChickpeas.svelte")],
+    ],
+    "https://kuchnia-domowa.pl/dania-glowne/435-kurczak-po-chinsku-z-orzeszkami-ziemnymi": [
+      [13, () => import("./ChickenInChineseStyleWithPeanuts.svelte")],
+    ],
+    "https://kuchnia-domowa.pl/dania-glowne/437-bezglutenowe-nalesniki-gryczane": [
+      [9, () => import("./GlutenFreeBuckwheatPancakes.svelte")],
+    ],
+    "https://kuchnia-domowa.pl/dania-glowne/447-cannelloni-z-dynia-pod-beszamelem": [
+      [25, () => import("./CannelloniWithPumpkinAndBechamel.svelte")],
+    ],
+    "https://kuchnia-domowa.pl/dania-glowne/451-pierogi-z-kapusta-i-grzybami": [
+      [33, () => import("./PierogiWithSauerkrautAndMushrooms.svelte")],
+    ],
+    "https://kuchnia-domowa.pl/dania-glowne/468-makaron-z-bobem": [
+      [17, () => import("./PastaWithFavaBeans.svelte")],
+    ],
     "https://kuchnia-domowa.pl/dania-glowne/231-burek-z-serem": [
       [24, () => import("./CheeseBurek.svelte")],
     ],
