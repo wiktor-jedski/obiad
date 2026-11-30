@@ -24,18 +24,7 @@
     };
   });
 
-  export {
-    board,
-    knife,
-    zucchini,
-    shred,
-    heap,
-    bowl,
-    spoon,
-    sieve,
-    onionDie,
-    batter,
-  };
+  export { board, zucchini, shred, heap, bowl, spoon, sieve, onionDie, batter };
 </script>
 
 {#snippet board()}
@@ -54,23 +43,6 @@
     stroke-width="1.5"
   />
   <ellipse cx="274" cy="151" rx="6" ry="3" fill="#a37c58" />
-{/snippet}
-
-{#snippet knife()}
-  <!-- The cutting edge runs from the near to the far side of the vegetable. -->
-  <path d="M-1 12 Q-8 -1 -9 -26 L-7 -37 L1 -45 L7 -39 L6 -13Z" fill="#bed0d1" />
-  <path
-    d="M-1 10 L4 -14 L4 -34"
-    fill="none"
-    stroke="#f9f7de"
-    stroke-width="2.7"
-  />
-  <path d="M-7 -37 L-6 -45 L2 -50 L8 -44 L5 -38Z" fill="#d7dfd5" />
-  <path
-    d="M-7 -44 L-12 -68 Q-12 -74 -4 -76 Q1 -77 3 -71 L9 -47 L4 -42Z"
-    fill="#956146"
-  />
-  <circle cx="-4" cy="-67" r="1.8" fill="#eed2a0" stroke="none" />
 {/snippet}
 
 {#snippet zucchini()}

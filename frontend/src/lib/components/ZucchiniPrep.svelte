@@ -1,11 +1,11 @@
 <svelte:options namespace="svg" />
 
 <script lang="ts">
+  import ChefKnife from "./ChefKnife.svelte";
   import {
     board,
     bowl,
     ease,
-    knife,
     mix,
     onionDie,
     part,
@@ -193,7 +193,9 @@
       25 +
       25 * down})"
   >
-    {@render knife()}
+    <ChefKnife
+      transform="translate(0 12) rotate(-35) scale(.72) translate(48 22)"
+    />
   </g>
 {:else if step === 4}
   <path d="M153 43 L211 47 L226 140 L195 153 L125 143Z" fill="#708487" />
@@ -304,9 +306,9 @@
       17 * active +
       47 * ease(pass, 0.12, 0.78) +
       38 * ease(progress, 0.88, 1)} {100 +
-      32 * ease(pass, 0.12, 0.78)}) rotate(54) scale(.7)"
+      32 * ease(pass, 0.12, 0.78)}) rotate(-18) scale(.7)"
   >
-    {@render knife()}
+    <ChefKnife transform="translate(48 22)" />
   </g>
 {:else}
   {@render board()}
@@ -355,16 +357,21 @@
     {@const f = (progress / 0.34) * 3 - n}
     <g
       transform="translate({189 -
-        50 * (ease(f, 0.08, 0.8) - ease(f, 0.8, 1))} {107 + n * 10}) rotate(86)"
-      >{@render knife()}</g
+        50 * (ease(f, 0.08, 0.8) - ease(f, 0.8, 1))} {107 + n * 10})"
     >
+      <ChefKnife transform="scale(.72) translate(48 22)" />
+    </g>
   {:else}
     <g
       transform="translate({mix(
         diceSites[chop],
         diceSites[Math.min(chop + 1, 5)],
         ease(chopPhase, 0.82, 1),
-      )} {96 + 37 * chopDown})">{@render knife()}</g
+      )} {96 + 37 * chopDown})"
     >
+      <ChefKnife
+        transform="translate(0 12) rotate(-35) scale(.72) translate(48 22)"
+      />
+    </g>
   {/if}
 {/if}

@@ -1,6 +1,7 @@
 <svelte:options namespace="svg" />
 
 <script lang="ts">
+  import ChefKnife from "./ChefKnife.svelte";
   import {
     bite,
     core,
@@ -83,29 +84,6 @@
   />
 {/snippet}
 
-{#snippet knife()}
-  <!-- Leading tip at the origin, sharpened edge on the board. -->
-  <path
-    d="M0 0 Q-22 -2 -48 -2 L-48 -20 Q-18 -18 0 0Z"
-    fill="#c3d0d1"
-    stroke="#53646c"
-  />
-  <path
-    d="M-44 -6 Q-20 -6 -6 -2"
-    fill="none"
-    stroke="#f3f7ee"
-    stroke-width="2"
-  />
-  <path
-    d="M-48 -21 L-49 -9 L-79 -11 Q-87 -11 -86 -18 Q-85 -23 -81 -23Z"
-    fill="#87553b"
-    stroke="#4c352d"
-  />
-  <g fill="#eac7a2" stroke="none"
-    ><circle cx="-55" cy="-15" r="1.6" /><circle cx="-75" cy="-17" r="1.6" /></g
-  >
-{/snippet}
-
 {@render board()}
 {#if action === "halve"}
   <g transform="translate(156 114) scale(1.1 .99)">
@@ -153,7 +131,7 @@
           67 * open}) rotate(2)"
         opacity={1 - open}
       >
-        {@render knife()}
+        <ChefKnife transform="scale(-.59 .59) translate(48 22)" />
       </g>
     {/if}
   </g>
@@ -253,7 +231,8 @@
       {/if}
     {/each}
   {/each}
-  <g transform="translate({knifeX} {95 + 44 * down}) rotate(3) scale(-1 1)"
-    >{@render knife()}</g
-  >
+  <ChefKnife
+    transform="translate({knifeX} {95 +
+      44 * down}) rotate(-28) scale(.65) translate(48 22)"
+  />
 {/if}

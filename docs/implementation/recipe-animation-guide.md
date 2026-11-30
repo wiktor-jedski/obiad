@@ -13,6 +13,14 @@ Use [Mushroom soup with buckwheat](../../data/meals/280-mushroom-soup-with-buckw
 
 Use code-drawn SVG, not video. Show the tool without hands. Keep the drawing simple enough to read on a phone. Use the same drawing or motion again when it describes the same operation. Do not use the same result for different cuts.
 
+Check the shared drawings before making a new one:
+
+- [Chef’s knife](../../frontend/src/lib/components/ChefKnife.svelte): use the knife from meal 280 for chopping, trimming, and slicing. The blade points left; its tip is at `(-48, -22)`. Move, rotate, mirror, or uniformly scale the drawing in the scene. Keep the blade in contact when the food separates.
+- [Pot](../../frontend/src/lib/components/SoupVessel.svelte): use the same vessel for soup and risotto.
+- [Noodle nest](../../frontend/src/lib/components/NoodleNest.svelte): reuse the noodle shape for drained or plated rice noodles.
+
+If a needed tool exists only inside another scene, extract the approved drawing when a second meal needs it. Share the shape; keep the motion with the cooking step. Before assigning a batch, identify any tools the meals have in common.
+
 | Rule | What to check | Approved example |
 | --- | --- | --- |
 | Show the tool, action, and visible result. | Cover the caption. Check that the tool has a recognizable shape and that the movement shows what to do with it. | Soup 3 and 11: sieve and whisk |

@@ -1,6 +1,8 @@
 <svelte:options namespace="svg" />
 
 <script lang="ts">
+  import ChefKnife from "./ChefKnife.svelte";
+
   let { progress }: { progress: number } = $props();
   const id = $props.id();
   const halves = [63, 166];
@@ -109,17 +111,7 @@
 {/each}
 
 <!-- The lower edge meets the board at the same instant the clip advances. -->
-<g transform="translate({x} {136 - 45 * (1 - down)})">
-  <path d="M0 1 Q-9 -17 7 -36 L15 -44 L24 -27 Q12 -14 0 1Z" fill="#b6c9ce" />
-  <path
-    d="M-2 -3 Q11 -17 21 -28"
-    fill="none"
-    stroke="#f2f7ef"
-    stroke-width="2.5"
-  />
-  <path d="M13 -43 l6 -9 12 10 -8 13Z" fill="#e1e4d7" />
-  <path d="M18 -52 l22 -27 q3 -4 7 -1 l6 5 q3 3 0 7 L30 -40Z" fill="#925b41" />
-  <g fill="#efe1b7" stroke-width="1.1"
-    ><circle cx="28" cy="-52" r="1.8" /><circle cx="44" cy="-71" r="1.8" /></g
-  >
-</g>
+<ChefKnife
+  transform="translate({x} {137 -
+    45 * (1 - down)}) rotate(-33) scale(.72) translate(48 22)"
+/>
