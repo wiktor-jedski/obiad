@@ -71,7 +71,10 @@ def write_recipe_assets(
             for ingredient_id in meal.get("to_taste", ())
         )
         recipe["ingredients"].extend(
-            {"names": ingredients[line["ingredient_id"]]["names"], "amount": line["amount"]}
+            {
+                "names": line["names"] if "names" in line else ingredients[line["ingredient_id"]]["names"],
+                "amount": line["amount"],
+            }
             for line in meal.get("recipe_only", ())
         )
         if "imageKey" in item:
