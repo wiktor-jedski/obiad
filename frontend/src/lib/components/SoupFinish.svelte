@@ -1,7 +1,7 @@
 <svelte:options namespace="svg" />
 
 <script lang="ts">
-  import SoupVesselPrototype from "./SoupVesselPrototype.svelte";
+  import SoupVessel from "./SoupVessel.svelte";
 
   let { step, progress }: { step: number; progress: number } = $props();
 
@@ -213,7 +213,7 @@
     {@const stir = phase(0.36, 0.94)}
     {@const turn = stir * Math.PI * 3}
     {@const mix = phase(0.47, 0.93)}
-    <SoupVesselPrototype
+    <SoupVessel
       fill={`rgb(${lerp(169, 215, mix)},${lerp(112, 166, mix)},${lerp(65, 105, mix)})`}
     />
     {@render morsels()}
@@ -259,7 +259,7 @@
     {@const tilt = -3 + 21 * (phase(0, 0.25) - phase(0.71, 0.94))}
     {@const stir = phase(0.55, 0.97)}
     {@const turn = stir * 2 * Math.PI}
-    <SoupVesselPrototype fill={soup} />
+    <SoupVessel fill={soup} />
     {@render morsels()}
     {@render bay(184, 107, -12)}
     <g transform="translate(132 76) rotate({tilt})" stroke-width="2.3">
@@ -304,7 +304,7 @@
     {@const tip = phase(0, 0.31) - phase(0.6, 0.87)}
     {@const dip = phase(0.6, 0.77)}
     {@const lift = phase(0.78, 1)}
-    <SoupVesselPrototype fill={soup} />
+    <SoupVessel fill={soup} />
     {@render morsels()}
     {@render herbs()}
     {@render bay(184, 107, -12)}
@@ -394,7 +394,7 @@
         />
       {/each}
     </g>
-    <SoupVesselPrototype fill={soup} />
+    <SoupVessel fill={soup} />
     {@render morsels()}
     {@render herbs()}
     {@render bay(184, 107, -12)}
@@ -415,7 +415,7 @@
     {@const leafY = 107 - 35 * raise + 66 * lower}
     {@const angle = -12 + 25 * raise - 31 * lower}
     {@const jaw = (1 - catchLeaf + release) * 6}
-    <SoupVesselPrototype fill={soup} />
+    <SoupVessel fill={soup} />
     {@render morsels()}
     {@render herbs()}
     <ellipse cx="264" cy="142" rx="27" ry="8" fill="#adc2b0" />
@@ -456,7 +456,7 @@
     {@const retreat = phase(0.82, 1)}
     {@const fill = phase(0.68, 0.84)}
     <g transform="translate(-27 28) scale(.77)">
-      <SoupVesselPrototype fill={soup} />
+      <SoupVessel fill={soup} />
       {@render morsels()}
       {@render herbs()}
       {@render steam(157, 100, 0.8)}

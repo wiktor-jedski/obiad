@@ -24,6 +24,12 @@ export interface Messages {
   ingredientsHeading: () => string;
 
   recipeHeading: () => string;
+  animationUnavailable: () => string;
+  previousStep: () => string;
+  nextStep: () => string;
+  stepPosition: (step: number, total: number) => string;
+  beforeStep: () => string;
+  stepResult: () => string;
 
   recipeSourceLabel: () => string;
 
@@ -91,6 +97,12 @@ const en = {
   nutritionHeading: () => "Nutrition",
   ingredientsHeading: () => "Ingredients",
   recipeHeading: () => "Recipe",
+  animationUnavailable: () => "Animation not yet available.",
+  previousStep: () => "Previous recipe step",
+  nextStep: () => "Next recipe step",
+  stepPosition: (step, total) => `Step ${step} of ${total}`,
+  beforeStep: () => "BEFORE",
+  stepResult: () => "RESULT",
   recipeSourceLabel: () => "Source",
   scaledRecipeNote: () =>
     "The ingredient list is scaled. Amounts in the steps are for the original recipe.",
@@ -133,6 +145,12 @@ const pl = {
   nutritionHeading: () => "Wartości odżywcze",
   ingredientsHeading: () => "Składniki",
   recipeHeading: () => "Przepis",
+  animationUnavailable: () => "Animacja nie jest jeszcze dostępna.",
+  previousStep: () => "Poprzedni krok przepisu",
+  nextStep: () => "Następny krok przepisu",
+  stepPosition: (step, total) => `Krok ${step} z ${total}`,
+  beforeStep: () => "PRZED",
+  stepResult: () => "WYNIK",
   recipeSourceLabel: () => "Źródło",
   scaledRecipeNote: () =>
     "Ilości na liście składników zostały przeliczone. Ilości podane w instrukcjach dotyczą oryginalnego przepisu.",

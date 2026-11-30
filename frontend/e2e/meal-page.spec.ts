@@ -36,9 +36,18 @@ test("open a full recipe, scale its ingredients, then return to paged results", 
     .locator("ul")
     .filter({ hasText: "Flour" })
     .getByRole("listitem");
-  const steps = page.locator("ol li");
+  const steps = page.locator("ol").getByRole("button");
   const directions = ["Mix in 200 g of tomato.", "Cook for 15 minutes."];
-  await expect(steps).toHaveText(directions);
+  await expect(steps.nth(0)).toHaveAccessibleName(directions[0]);
+  await expect(
+    page.getByText("Animation not yet available.", { exact: true }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Next recipe step" }).click();
+  await expect(page.locator("figcaption")).toHaveText(directions[1]);
+  await expect(steps.nth(1)).toHaveAttribute("aria-current", "step");
+  await expect(
+    page.getByRole("button", { name: "Next recipe step" }),
+  ).toHaveCount(0);
   await input("protein").fill("40");
   await input("protein").press("Enter");
   await expect(input("quantity")).toHaveValue("400");
@@ -46,10 +55,10 @@ test("open a full recipe, scale its ingredients, then return to paged results", 
   await expect(input("carbohydrate")).toHaveValue("120");
   await expect(input("fat")).toHaveValue("40");
   await expect(ingredients).toHaveText([/Flour.*300\s*g/, /Tomato.*100\s*g/]);
-  await expect(steps).toHaveText(directions);
-  const scalingNote = page
-    .getByRole("region", { name: "Recipe", exact: true })
-    .locator("p");
+  await expect(page.locator("figcaption")).toHaveText(directions[1]);
+  const scalingNote = page.getByText(
+    /amounts in the steps are for the original recipe/i,
+  );
   await expect(scalingNote).toBeVisible();
   await input("calories").fill("1500");
   await input("calories").press("Enter");
@@ -65,7 +74,7 @@ test("open a full recipe, scale its ingredients, then return to paged results", 
   await expect(
     page.getByRole("listitem").filter({ hasText: "Mąka" }),
   ).toContainText("600 g");
-  await expect(steps).toHaveText(directions);
+  await expect(steps.nth(1)).toHaveAccessibleName(directions[1]);
   await chooseLanguage(page, "en");
   await page.goBack();
   await expect(search).toHaveValue("Pizza Margherita");

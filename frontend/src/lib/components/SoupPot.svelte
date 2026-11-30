@@ -1,7 +1,7 @@
 <svelte:options namespace="svg" />
 
 <script lang="ts">
-  import SoupVesselPrototype from "./SoupVesselPrototype.svelte";
+  import SoupVessel from "./SoupVessel.svelte";
 
   let { step, progress }: { step: number; progress: number } = $props();
 
@@ -342,7 +342,7 @@
   stroke-linejoin="round"
 >
   {@render burner(step === 4 ? ease(0.12, 0.45) : step === 10 ? 0.57 : 0.88)}
-  <SoupVesselPrototype fill={step === 10 ? "#d7ad73" : "#aa9174"} />
+  <SoupVessel fill={step === 10 ? "#d7ad73" : "#aa9174"} />
 
   {#if step === 4}
     {@const heat = ease(0.32, 0.9)}

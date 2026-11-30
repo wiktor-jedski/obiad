@@ -1,0 +1,32 @@
+# Recipe animation guide
+
+Use [Mushroom soup with buckwheat](../../data/meals/280-mushroom-soup-with-buckwheat.json) at `/meals/280` as the reference. Work on the real meal page. Do not build a separate review page.
+
+## Prepare the instructions first
+
+- Read the complete recipe. Give each step one task the cook can finish and check. Keep ingredients together when the tool, action, and intended result are the same. In the soup recipe, chopping garlic and onion is one task. Slicing mushrooms and rinsing buckwheat are two other tasks.
+- Keep quantities, order, times, temperatures, safety instructions, and stopping conditions. Keep “until soft” with the cooking action. Do not add a measurement to make a drawing easier.
+- Settle the step list before drawing. Connect each scene to its position in that list. If the list changes, check the drawings against the new captions, including the steps after the change.
+
+## Draw the action
+
+Use code-drawn SVG, not video. Show the tool without hands. Keep the drawing simple enough to read on a phone. Use the same drawing or motion again when it describes the same operation. Do not use the same result for different cuts.
+
+| Rule | What to check | Soup example |
+| --- | --- | --- |
+| Show the tool, action, and visible result. | Cover the caption. Check that the tool has a recognizable shape and that the movement shows what to do with it. | Steps 3 and 11: sieve and whisk |
+| Separate pieces at blade contact. Truncate the uncut portion; do not scale it. Remove the original shape at its last cut. | Watch a cut in the middle and the final hold. The uncut portion keeps its size and position. Only pieces remain at the end. Chopped pieces and slices look different. | Steps 1–2: onion, garlic, mushrooms |
+| Show what the cook can see. Keep checks of taste, tenderness, and temperature in the instruction. | Small bubbles indicate a gentle simmer. They do not prove that the grain is tender. | Steps 10 and 15: simmering and gentle heat |
+
+## Use the shared viewer
+
+The cook selects a step with the arrows or the list. The counter, centered caption, and highlighted list item must agree. Hide the previous arrow on the first step and the next arrow on the last. The drawing holds its result for one second, fades out, returns to its starting pose, and fades in. It never selects the next step. With reduced motion, show still views of the start and result instead.
+
+If a step has no drawing, show “Animation not yet available.” inside the window. Keep the caption and navigation usable. A missing drawing is not a finished scene.
+
+## Review the complete meal
+
+1. In the working app, watch **every step** from start to contact or action, through the final hold and loop reset. Compare each scene with its instruction. Check for early changes, leftover shapes, and jumps while the drawing is visible.
+2. Check the page at phone width and with reduced motion. Use both arrows and the list. Check the first and last steps. A complete animated meal has no missing drawings.
+3. Give the reviewer the meal URL. The reviewer checks **every meal** after the agent checks every scene. Do not require intermediate storyboard approval.
+4. Start with one additional meal. Increase the batch only when previous feedback no longer identifies a repeated problem. When feedback applies to other meals, add a rule, a visible check, and an approved example to the table above. Keep meal-specific corrections with that meal.
