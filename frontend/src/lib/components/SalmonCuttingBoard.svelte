@@ -1,11 +1,14 @@
 <svelte:options namespace="svg" />
 
 <script lang="ts">
+  import SalmonButter from "./SalmonButter.svelte";
+
   let { step, progress }: { step: number; progress: number } = $props();
   const id = $props.id();
   const butterCuts = [129, 150, 171];
   const onionCuts = [114, 123, 132, 141, 150, 159, 168, 177, 186];
-  const sites = $derived(step === 8 ? butterCuts : onionCuts);
+  const slicingButter = $derived(step === 9);
+  const sites = $derived(slicingButter ? butterCuts : onionCuts);
   const time = $derived(progress * sites.length);
   const stroke = $derived(Math.min(sites.length - 1, Math.floor(time)));
   const phase = $derived(time - stroke);
@@ -24,7 +27,7 @@
   function displacement(piece: number) {
     let gaps = 0;
     for (let i = piece; i < completed; i++) gaps += gapAfter(i);
-    return -gaps * (step === 8 ? 8 : 4.7);
+    return -gaps * (slicingButter ? 8 : 4.7);
   }
 
   const knifeX = $derived(
@@ -50,10 +53,9 @@
 </script>
 
 {#snippet butter(from: number, to: number)}
-  <path d="M{from} 116 l14 -14 H{to + 14} l-14 14Z" fill="#ffea9e" />
-  <path d="M{from} 116 H{to} v23 H{from}Z" fill="#edc665" />
-  <path d="M{to} 116 l14 -14 v23 l-14 14Z" fill="#d8a74a" />
-  <path d="M{from + 3} 119 H{to - 3}" stroke="#fff0aa" stroke-width="1.7" />
+  <g transform="translate({from} 116)">
+    <SalmonButter first={(from - 108) / 21} slices={(to - from) / 21} />
+  </g>
 {/snippet}
 
 {#snippet stalk(from: number, to: number)}
@@ -133,7 +135,7 @@
   stroke-width="1.5"
 />
 <ellipse cx="268" cy="151" rx="6.5" ry="3.2" fill="#9d694a" />
-{#if step === 8}
+{#if slicingButter}
   {@render cutRow(true)}
 {:else}
   <g stroke-width="1.4" transform="translate(12 -12)">{@render cutRow(false)}</g

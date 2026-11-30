@@ -1,54 +1,26 @@
 <svelte:options namespace="svg" />
 
 <script lang="ts">
-  let {
-    kind,
-    cooked = 1,
-  }: {
+  let { kind }: {
     kind: "prawn" | "onion" | "sprout" | "peanut" | "coriander" | "lime";
-    cooked?: number;
   } = $props();
-
-  // The blue-grey, glassy flesh turns ivory; the bands turn coral.
-  function channel(raw: number, opaque: number) {
-    return Math.round(raw + (opaque - raw) * cooked);
-  }
 </script>
 
 <g stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6">
   {#if kind === "prawn"}
     <path
       d="M0 7 Q-5 7 -9 4 Q-10 8 -6 11 L-12 12 Q-8 17 -3 14 L2 11Z"
-      fill={"rgb(" +
-        channel(137, 231) +
-        "," +
-        channel(158, 124) +
-        "," +
-        channel(157, 87) +
-        ")"}
+      fill="#e77c57"
       stroke="#705c50"
     />
     <path
       d="M-13 4 C-17 -4 -10 -13 -1 -14 C9 -16 17 -8 16 0 C16 8 8 14 0 11 L-1 7 C6 8 9 2 5 -2 C2 -5 -3 -4 -5 1 Q-9 7 -13 4Z"
-      fill={"rgb(" +
-        channel(162, 255) +
-        "," +
-        channel(189, 222) +
-        "," +
-        channel(187, 188) +
-        ")"}
-      fill-opacity={0.74 + 0.26 * cooked}
+      fill="#ffdebc"
       stroke="#705c50"
     />
     <path
       d="M-9 -10 Q-4 -11 -2 -5 M-1 -13 Q4 -12 5 -5 M8 -11 Q11 -8 10 -3 M15 -3 Q14 1 11 2 M13 5 Q11 8 8 7 M6 10 l-2 -1"
-      stroke={"rgb(" +
-        channel(106, 223) +
-        "," +
-        channel(135, 139) +
-        "," +
-        channel(141, 105) +
-        ")"}
+      stroke="#df8b69"
       stroke-width="2.3"
       fill="none"
     />

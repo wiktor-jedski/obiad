@@ -3,9 +3,11 @@
 <script lang="ts">
   import NoodleNest from "./NoodleNest.svelte";
   import RiceNoodlePrep from "./RiceNoodlePrep.svelte";
+  import SalmonButter from "./SalmonButter.svelte";
   import SalmonCuttingBoard from "./SalmonCuttingBoard.svelte";
   import SalmonOven from "./SalmonOven.svelte";
   import SalmonParcel from "./SalmonParcel.svelte";
+  import SalmonSeasonButter from "./SalmonSeasonButter.svelte";
 
   let { step, progress }: { step: number; progress: number } = $props();
   const portions = [0, 1];
@@ -102,6 +104,10 @@
       stroke="none"
     />
   {/each}
+  <g stroke="none" opacity={mixed}>
+    <path d="M-26 7 l3 -2 1 2 -3 2Z M14 -5 l3 -2 1 2 -3 2Z" fill="#bb4f37" />
+    <path d="M-10 -10 q0 -3 5 -3 q-1 3 -5 3Z M9 8 q1 -4 5 -3 q-1 3 -5 3Z" fill="#517747" />
+  </g>
 {/snippet}
 
 {#snippet fillet(baked = false)}
@@ -130,24 +136,30 @@
     stroke={baked ? "#aa6b50" : "#bf5e4b"}
     stroke-width="1.3"
   />
+  {#if baked}
+    <g stroke="none">
+      <path d="M-28 -12 q8 -5 18 -2 l-4 3 q-6 -1 -13 1Z M2 -8 q8 -2 15 2 l-3 1 q-7 -2 -13 0Z" fill="#edc46f" />
+      <path d="M-21 -12 l2 -2 2 1 -2 2Z M8 -7 l2 -1 1 2 -2 1Z" fill="#bb4f37" />
+      <path d="M-12 -13 q0 -3 4 -2 q-1 3 -4 2Z M2 -6 l2 -2 2 1 -3 2Z" fill="#517747" />
+    </g>
+  {/if}
 {/snippet}
 
 {#snippet pats()}
   {#each [-14, 10] as x (x)}
     <g
-      transform="translate({x} 0) rotate({x < 0 ? -7 : 10})"
-      stroke-width="1.25"
+      transform="translate({x - 6} -1) rotate({x < 0 ? -7 : 10}) scale(.48 .24)"
+      stroke-width="2.5"
       stroke="#94703c"
     >
-      <path d="M-7 0 l3 -5 12 1 -3 6 -12 -1Z" fill="#ffe99e" />
-      <path d="M-7 0 l12 2 3 -6 v3 l-3 6 -12 -2Z" fill="#e7bc60" />
+      <SalmonButter />
     </g>
   {/each}
 {/snippet}
 
-{#snippet filledPaper(baked: boolean, butter: boolean)}
+{#snippet filledPaper(baked: boolean)}
   {@render mixture()}{@render fillet(baked)}
-  {#if butter}<g transform="translate(0 -11)">{@render pats()}</g>{/if}
+  {#if !baked}<g transform="translate(0 -11)">{@render pats()}</g>{/if}
 {/snippet}
 
 {#snippet bowlBack()}
@@ -176,10 +188,17 @@
 {/snippet}
 
 {#snippet mix()}
-  {@const stir = ease(progress, 0.16, 0.88)}
-  {@const dip = ease(progress, 0.02, 0.19) - ease(progress, 0.85, 0.99)}
+  {@const add = ease(progress, 0.04, 0.31)}
+  {@const stir = ease(progress, 0.31, 0.88)}
+  {@const withdraw = ease(progress, 0.87, 1)}
   {@const lap = stir * tau * 1.55}
-  {@const butter = 1 - ease(progress, 0.2, 0.88)}
+  {@const butter = 1 - ease(progress, 0.32, 0.85)}
+  {@const x = blend(83.76, 158 + 24 * Math.cos(lap), add)}
+  {@const y = blend(54, 107 + 5 * Math.sin(lap), add) - 17 * Math.sin(Math.PI * add)}
+  {@render plate(60, 50, 0.63)}
+  <g transform="translate(14 43) scale(.64 .48)">
+    <SalmonButter slices={4} />
+  </g>
   <g transform="translate(158 107)">
     {@render bowlBack()}
     <g
@@ -188,38 +207,18 @@
     >
       {@render mixture(stir)}
     </g>
+    <g
+      transform="translate({x - 158 + 60 * withdraw} {y - 107 - 64 * withdraw}) rotate({42 * (1 - add) + 10 * Math.cos(lap) * add})"
+      opacity={1 - withdraw}
+      stroke-width="2"
+    >
+      <path d="M0 -1 L50 -71 q5 -7 10 -2 q3 3 -1 8 L7 3Z" fill="#aa7350" />
+      <ellipse rx="13" ry="7.7" transform="rotate(-24)" fill="#c18b59" />
+      <path d="M-8 2 q5 -6 13 -5" fill="none" stroke="#dfb684" stroke-width="1.5" />
+    </g>
     {#if butter > 0}
-      <g
-        transform="translate({-5 + 13 * Math.sin(lap)} {2 +
-          2 * Math.cos(lap)}) scale({0.65 + 0.35 * butter} {butter})"
-        stroke-width="1.4"
-      >
-        <path d="M-12 -3 l8 -8 20 2 -8 8Z" fill="#ffe49a" />
-        <path d="M-12 -3 l20 2 8 -8 v8 l-8 8 -20 -2Z" fill="#e5bd62" />
-      </g>
-    {/if}
-    {#if dip > 0}
-      <g
-        transform="translate({30 * Math.cos(lap) + 55 * (1 - dip)} {8 *
-          Math.sin(lap) -
-          58 * (1 - dip)}) rotate({10 * Math.cos(lap)})"
-        stroke-width="2"
-      >
-        <path d="M0 -1 L50 -71 q5 -7 10 -2 q3 3 -1 8 L7 3Z" fill="#aa7350" />
-        <ellipse
-          cx="0"
-          cy="0"
-          rx="13"
-          ry="7.7"
-          transform="rotate(-24)"
-          fill="#c18b59"
-        />
-        <path
-          d="M-8 2 q5 -6 13 -5"
-          fill="none"
-          stroke="#dfb684"
-          stroke-width="1.5"
-        />
+      <g transform="translate({x - 174} {y - 118}) scale(.64 {0.48 * butter})">
+        <SalmonButter first={4} slices={2} />
       </g>
     {/if}
     {@render bowlLip()}
@@ -258,39 +257,6 @@
   />
 {/snippet}
 
-{#snippet garnish(x: number, y: number)}
-  <g transform="translate({x} {y})" stroke-width="1.3">
-    <!-- Lime with cut segments, red chilli rings and a lobed coriander sprig. -->
-    <path d="M-27 -4 Q-25 14 -6 8 L-12 -6Z" fill="#659353" stroke="#486945" />
-    <path d="M-26 -4 Q-21 9 -8 6 L-12 -6Z" fill="#c6d982" stroke="#78985b" />
-    <path d="M-13 -4 l-8 3 m8 -3 -6 8 m6 -8 1 9" fill="none" stroke="#edf0b1" />
-    <g transform="translate(4 4) rotate(-13)">
-      <ellipse
-        rx="5.8"
-        ry="3.6"
-        fill="none"
-        stroke="#a74735"
-        stroke-width="2.6"
-      />
-      <ellipse
-        cx="7"
-        cy="-5"
-        rx="4.5"
-        ry="2.5"
-        fill="none"
-        stroke="#d15f42"
-        stroke-width="2.1"
-      />
-    </g>
-    <g transform="translate(24 -2) rotate(12)" stroke="#52704a">
-      <path d="M-7 10 Q-2 3 3 -8 M-3 5 l10 -2" fill="none" />
-      <path
-        d="M-2 4 q-7 -1 -7 -5 q0 -3 3 -2 q-2 -5 1 -5 q3 -1 4 4 q3 -4 4 -1 q0 4 -5 9Z M1 -4 q-4 -6 -1 -8 q3 -2 4 2 q2 -4 4 -2 q3 2 -1 5 q3 1 1 3 q-2 2 -7 0Z M3 4 q2 -7 5 -6 q2 0 1 3 q5 -2 5 1 q-1 5 -11 2Z"
-        fill="#82a164"
-      />
-    </g>
-  </g>
-{/snippet}
 
 {#snippet steam(x: number, y: number, amount: number)}
   <g
@@ -307,18 +273,26 @@
   </g>
 {/snippet}
 
-{#snippet transfer()}
-  {@const serving = step === 13}
-  {@const retreat = serving ? ease(progress, 0.88, 1) : 0}
+{#snippet transfer(item: "noodles" | "salmon" | "butter" | "serve")}
+  {@const serving = item === "serve"}
+  {@const retreat = serving ? ease(progress, 0.94, 1) : 0}
   {#if serving}
     <g transform="translate(0 {-100 * retreat})">
       {#each portions as i (i)}
-        <g transform="translate({91 + i * 138} 51) scale(.65)"
-          ><SalmonParcel baked /></g
-        >
+        {@const tuck = i ? 0 : 1 - ease(progress, 0.01, 0.09)}
+        {@const front = i ? 0 : 1 - ease(progress, 0.08, 0.19)}
+        {@const back = i ? 0 : 1 - ease(progress, 0.17, 0.29)}
+        <g transform="translate({91 + i * 138} 51) scale(.65)">
+          <SalmonParcel baked left={tuck} right={tuck} {front} {back}>
+            {#if progress <= 0.31 + i * 0.31}
+              {@render filledPaper(true)}
+              {@render steam(1, -22, 0.6 * (1 - back))}
+            {/if}
+          </SalmonParcel>
+        </g>
       {/each}
     </g>
-  {:else if step === 6}
+  {:else if item === "noodles"}
     <g transform="translate(160 43) scale(.69 .57)"
       >{@render bowlBack()}{@render bowlLip()}</g
     >
@@ -328,19 +302,21 @@
   {#each portions as i (i)}
     {@const endX = 81 + i * 158}
     {#if serving}
-      {@render plate(endX, 138, 0.91)}{@render garnish(endX, 157)}
+      {@render plate(endX, 138, 0.91)}
     {:else}
       <g transform="translate({endX} 127) scale(.89)">
         <SalmonParcel>
-          {#if step >= 7}{@render mixture()}{/if}
-          {#if step === 9}{@render fillet()}{/if}
+          {#if item !== "noodles"}{@render mixture()}{/if}
+          {#if item === "butter"}{@render fillet()}{/if}
         </SalmonParcel>
       </g>
     {/if}
   {/each}
   <!-- Lift each portion on a broad slice, lower it, then slide the blade out from underneath. -->
   {#each portions as i (i)}
-    {@const u = part(progress, 0.01 + i * 0.44, 0.49 + i * 0.44)}
+    {@const u = serving
+      ? part(progress, 0.31 + i * 0.31, 0.65 + i * 0.31)
+      : part(progress, 0.01 + i * 0.44, 0.49 + i * 0.44)}
     {@const slideIn = ease(u, 0, 0.13)}
     {@const move = ease(u, 0.23, 0.7)}
     {@const lift = ease(u, 0.13, 0.24) - ease(u, 0.7, 0.82)}
@@ -352,8 +328,8 @@
     )}
     {@const y =
       blend(
-        serving ? 51 : step === 7 ? 53 : 43,
-        serving ? 130 : step === 9 ? 117.2 : 127,
+        serving ? 51 : item === "salmon" ? 53 : 43,
+        serving ? 130 : item === "butter" ? 117.2 : 127,
         move,
       ) -
       20 * lift}
@@ -371,23 +347,29 @@
           {@render fishSlice()}
         </g>
       {/if}
-      {#if step === 6}{@render mixture()}{:else if step === 7}{@render fillet()}{:else if step === 9}{@render pats()}{:else}{@render filledPaper(
-          true,
-          false,
-        )}{@render steam(1, -22, 0.6 + 0.4 * move)}{/if}
+      {#if item === "noodles"}
+        {@render mixture()}
+      {:else if item === "salmon"}
+        {@render fillet()}
+      {:else if item === "butter"}
+        {@render pats()}
+      {:else if u > 0}
+        {@render filledPaper(true)}
+        {@render steam(1, -22, 0.6 + 0.4 * move)}
+      {/if}
     </g>
   {/each}
 {/snippet}
 
-{#snippet folding()}
+{#snippet folding(tuck: boolean)}
   <!-- The front parcel is enlarged; the second one repeats the same operation just behind it. -->
   {#each [1, 0] as i (i)}
     {@const t = part(progress, i * 0.1, 0.9 + i * 0.1)}
-    {@const back = step === 11 ? 1 : ease(t, 0.02, 0.46)}
-    {@const front = step === 11 ? 1 : ease(t, 0.48, 0.96)}
-    {@const left = step === 11 ? ease(t, 0.09, 0.48) : 0}
-    {@const right = step === 11 ? ease(t, 0.48, 0.89) : 0}
-    {@const lift = step === 11 ? ease(t, 0.02, 0.16) - ease(t, 0.85, 0.98) : 0}
+    {@const back = tuck ? 1 : ease(t, 0.02, 0.46)}
+    {@const front = tuck ? 1 : ease(t, 0.48, 0.96)}
+    {@const left = tuck ? ease(t, 0.09, 0.48) : 0}
+    {@const right = tuck ? ease(t, 0.48, 0.89) : 0}
+    {@const lift = tuck ? ease(t, 0.02, 0.16) - ease(t, 0.85, 0.98) : 0}
     <g
       transform="translate({i ? 249 : 117} {i ? 67 : 131}) scale({i
         ? 0.78
@@ -402,7 +384,7 @@
       />
       <g transform="translate(0 {-8 * lift})">
         <SalmonParcel {back} {front} {left} {right}
-          >{@render filledPaper(false, true)}</SalmonParcel
+          >{@render filledPaper(false)}</SalmonParcel
         >
       </g>
     </g>
@@ -461,7 +443,7 @@
             right={i ? tuck : 1}
             baked={cooked}
           >
-            {@render filledPaper(cooked, false)}
+            {@render filledPaper(cooked)}
           </SalmonParcel>
         </g>
       {/each}
@@ -491,15 +473,23 @@
       minutes={2}
       {progress}
     />
-  {:else if step === 4 || step === 8}
+  {:else if step === 4 || step === 9}
     <SalmonCuttingBoard {step} {progress} />
   {:else if step === 5}
+    <SalmonSeasonButter {progress} />
+  {:else if step === 6}
     {@render mix()}
-  {:else if step === 6 || step === 7 || step === 9 || step === 13}
-    {@render transfer()}
-  {:else if step === 10 || step === 11}
-    {@render folding()}
-  {:else if step === 12}
+  {:else if step === 7}
+    {@render transfer("noodles")}
+  {:else if step === 8}
+    {@render transfer("salmon")}
+  {:else if step === 10}
+    {@render transfer("butter")}
+  {:else if step === 11 || step === 12}
+    {@render folding(step === 12)}
+  {:else if step === 13}
     {@render bake()}
+  {:else if step === 14}
+    {@render transfer("serve")}
   {/if}
 </g>

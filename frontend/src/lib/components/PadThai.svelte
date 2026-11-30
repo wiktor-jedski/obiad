@@ -8,6 +8,8 @@
 
   let { step, progress }: { step: number; progress: number } = $props();
 
+  const mediumHeat = 0.65;
+
   function phase(start: number, end: number) {
     return Math.min(1, Math.max(0, (progress - start) / (end - start)));
   }
@@ -406,7 +408,7 @@
                     ? 0.7
                     : 1})"
                 >
-                  <PadThaiBite kind={station.kind} cooked={0} />
+                  <PadThaiBite kind={station.kind} />
                 </g>
               {/each}
             {/if}
@@ -415,7 +417,7 @@
       {/each}
     {:else if step === 6}
       {@const heat = ease(0.08, 0.67)}
-      {@render burner(heat)}
+      {@render burner(mediumHeat * heat)}
       <g transform="translate(144 121)"
         >{@render wok(0.44 + 0.56 * ease(0.22, 0.96))}</g
       >
@@ -427,15 +429,15 @@
           fill="none"
         />
         <path
-          d="M12 -15 A19 19 0 0 1 19 1"
+          d="M-6 -19 A20 20 0 0 1 6 -19"
           stroke="#e0a462"
           stroke-width="3.8"
           fill="none"
         />
         <circle r="13" fill="#6b706b" />
         <path
-          d="M-8 6 L0 0"
-          transform="rotate({heat * 175})"
+          d="M-7 7 L0 0"
+          transform="rotate({heat * 135})"
           stroke="#fff0cf"
           stroke-width="2.8"
         />
@@ -444,23 +446,15 @@
         <path d="M98 121 q7 -3 13 -3 M170 118 q8 2 13 1 M135 126 l8 -1" />
       </g>
     {:else if step === 7}
-      {@const cook = ease(0.11, 0.71)}
-      {@const stirring = phase(0.05, 0.65)}
+      {@const stirring = phase(0.05, 0.86)}
       {@const sweep = stirring * Math.PI * 3}
-      {@const clear = ease(0.59, 0.72)}
-      {@const insert = ease(0.71, 0.91)}
-      {@render burner(1)}
+      {@const clear = ease(0.77, 0.93)}
+      {@render burner(mediumHeat)}
       <g transform="translate(144 121)">
         {@render wok(1)}
-        <PadThaiMixture
-          cooked={cook}
-          stir={stirring}
-          add={-1}
-          toss={0}
-          dress={0}
-        />
+        <PadThaiMixture stir={stirring} add={-1} toss={0} dress={0} />
       </g>
-      {@render timer("1–2 min", cook)}
+      {@render wisps(146, 95, 0.45 * ease(0.32, 0.9))}
       {#if clear < 1}
         <g opacity={1 - clear}>
           {@render paddle(
@@ -470,40 +464,6 @@
           )}
         </g>
       {/if}
-      {#if progress > 0.69}
-        <!-- Tip pierces the thick upper curve of the largest (leftmost) prawn. -->
-        <g
-          transform="translate({43 * (1 - insert)} {-36 * (1 - insert)})"
-          opacity={ease(0.69, 0.79)}
-        >
-          <path d="M98 114 L161 63" stroke="#4c4943" stroke-width="5" />
-          <path d="M98 114 L161 63" stroke="#dddcd0" stroke-width="2.5" />
-          <path d="M155 64 L165 50 L178 49 L180 58 L162 69Z" fill="#8e9894" />
-          <g transform="rotate(-9 198 48)">
-            <rect x="166" y="33" width="70" height="29" rx="9" fill="#cb8861" />
-            <rect
-              x="175"
-              y="38.5"
-              width="45"
-              height="17"
-              rx="3"
-              fill="#d5dec0"
-              stroke-width="1.5"
-            />
-            <text
-              x="197"
-              y="51.5"
-              text-anchor="middle"
-              font-size="13"
-              font-family="monospace"
-              font-weight="bold"
-              fill="#394839"
-              stroke="none">{insert === 1 ? "63°C" : "—"}</text
-            >
-            <circle cx="227" cy="48" r="2.7" fill="#845e48" stroke="none" />
-          </g>
-        </g>
-      {/if}
     {:else if step === 8 || step === 11}
       {@const addingNoodles = step === 8}
       {@const tip = ease(0.08, 0.45) - ease(0.58, 0.84)}
@@ -511,7 +471,7 @@
         addingNoodles ? 0.7 : 0.56,
         addingNoodles ? 0.96 : 0.77,
       )}
-      {@render burner(1)}
+      {@render burner(mediumHeat)}
       <g transform="translate(144 121)">{@render wok(1)}</g>
       {#if !addingNoodles}{@render reservedHalf()}{/if}
       <g opacity={1 - away}>
@@ -539,7 +499,7 @@
     {:else if step === 9}
       {@const push = ease(0, 0.19) - ease(0.19, 0.44)}
       {@const catchFood = ease(0.55, 0.79) - ease(0.83, 0.99)}
-      {@render burner(1)}
+      {@render burner(mediumHeat)}
       <g
         transform="translate({144 - 11 * push + 7 * catchFood} {121 -
           15 * push -
@@ -552,7 +512,7 @@
       {@const tilt = ease(0.04, 0.28) - ease(0.74, 0.98)}
       {@const head = phase(0.21, 0.37)}
       {@const tail = phase(0.68, 0.84)}
-      {@render burner(1)}
+      {@render burner(mediumHeat)}
       <g transform="translate(144 121)">
         {@render wok(1)}
         <PadThaiMixture dress={ease(0.36, 0.87)} />
@@ -581,7 +541,7 @@
         >{@render bowl("#995d39", 1 - ease(0.21, 0.68))}</g
       >
     {:else if step === 12}
-      {@render burner(1)}
+      {@render burner(mediumHeat)}
       <g transform="translate(144 121)"
         >{@render wok(1)}<PadThaiMixture fold={1} /></g
       >

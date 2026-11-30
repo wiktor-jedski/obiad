@@ -22,6 +22,8 @@ export interface Messages {
   nutritionHeading: () => string;
 
   ingredientsHeading: () => string;
+  toTaste: () => string;
+  toTasteNote: () => string;
 
   recipeHeading: () => string;
   animationUnavailable: () => string;
@@ -96,6 +98,9 @@ const en = {
   recipesHeading: () => "Recipes",
   nutritionHeading: () => "Nutrition",
   ingredientsHeading: () => "Ingredients",
+  toTaste: () => "to taste",
+  toTasteNote: () =>
+    "The recipe weight and nutrition values exclude ingredients added to taste.",
   recipeHeading: () => "Recipe",
   animationUnavailable: () => "Animation not yet available.",
   previousStep: () => "Previous recipe step",
@@ -144,6 +149,9 @@ const pl = {
   recipesHeading: () => "Przepisy",
   nutritionHeading: () => "Wartości odżywcze",
   ingredientsHeading: () => "Składniki",
+  toTaste: () => "do smaku",
+  toTasteNote: () =>
+    "Składników dodawanych do smaku nie wlicza się do masy ani wartości odżywczych potrawy.",
   recipeHeading: () => "Przepis",
   animationUnavailable: () => "Animacja nie jest jeszcze dostępna.",
   previousStep: () => "Poprzedni krok przepisu",

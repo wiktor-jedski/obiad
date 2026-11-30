@@ -6,6 +6,7 @@ Use [Mushroom soup with buckwheat](../../data/meals/280-mushroom-soup-with-buckw
 
 - Read the complete recipe. Give each step one task the cook can finish and check. Keep ingredients together when the tool, action, and intended result are the same. In the soup recipe, chopping garlic and onion is one task. Slicing mushrooms and rinsing buckwheat are two other tasks.
 - Keep quantities, order, times, temperatures, safety instructions, and stopping conditions. Keep “until soft” with the cooking action. Do not add a measurement to make a drawing easier.
+- Check the original recipe when an ingredient line is ambiguous. One weight can refer to a mixture, not each of its parts. List ingredients with no stated weight under `to_taste` when the amount is up to the cook. Do not assign grams to make them appear on the page.
 - Settle the step list before drawing. Connect each scene to its position in that list. If the list changes, check the drawings against the new captions, including the steps after the change.
 
 ## Draw the action
@@ -18,6 +19,7 @@ Use code-drawn SVG, not video. Show the tool without hands. Keep the drawing sim
 | Separate pieces at blade contact. Truncate the uncut portion; do not scale it. Remove the original shape at its last cut. | Watch a cut in the middle and the final hold. The uncut portion keeps its size and position. Only pieces remain at the end. Chopped pieces and slices look different. | Soup 1–2: onion, garlic, mushrooms |
 | Show what the cook can see. Keep checks of taste, tenderness, and temperature in the instruction. | Small bubbles indicate a gentle simmer. They do not prove that the grain is tender. | Soup 10 and 15: simmering and gentle heat |
 | Keep the food in place across consecutive steps. | After an egg drops, the shell leaves the pan. When the lid comes down, the yolk stays in the same place as the white sets around it. | [Pisto con huevos](../../data/meals/399-pisto-con-huevos.json) 14–16 |
+| Start with the ingredient in the state the recipe specifies. | Cooked, peeled prawns are pink before they enter the pan. Show them warming through, not changing from raw to cooked. | [Pad Thai](../../data/meals/414-pad-thai.json) 5–7 |
 
 ## Use the shared viewer
 

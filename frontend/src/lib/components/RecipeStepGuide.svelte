@@ -3,7 +3,7 @@
   import type { MealRecipe } from "../recipes";
   import RecipeAnimation from "./RecipeAnimation.svelte";
   import PadThai from "./PadThai.svelte";
-  import SalmonNoodleWraps from "./SalmonNoodleWraps.svelte";
+  import SalmonAndNoodleParcels from "./SalmonAndNoodleParcels.svelte";
   import PistoEggs from "./PistoEggs.svelte";
   import PistoVegetables from "./PistoVegetables.svelte";
   import SoupPrep from "./SoupPrep.svelte";
@@ -18,7 +18,7 @@
   const step = $derived(index + 1);
   const Scene = $derived.by(() => {
     if (recipe.id === 414 && step <= 15) return PadThai;
-    if (recipe.id === 480 && step <= 13) return SalmonNoodleWraps;
+    if (recipe.id === 480 && step <= 14) return SalmonAndNoodleParcels;
     if (recipe.id === 399) {
       if (step <= 13) return PistoVegetables;
       if (step <= 18) return PistoEggs;

@@ -14,7 +14,11 @@ def prepare(work: Path) -> None:
     (work / "ingredients").mkdir()
     foods = json.loads((ROOT / "backend/catalog/dummy.json").read_text())["foodObjects"]
     selected = [food for food in foods if food["id"] in (1, 3)]
-    for index, names in enumerate([{"en": "Flour", "pl": "Mąka"}, {"en": "Tomato", "pl": "Pomidor"}], 1):
+    for index, names in enumerate([
+        {"en": "Flour", "pl": "Mąka"},
+        {"en": "Tomato", "pl": "Pomidor"},
+        {"en": "Basil", "pl": "Bazylia"},
+    ], 1):
         (work / "ingredients" / f"{index}.json").write_text(json.dumps({"id": index, "names": names}))
     for food in selected:
         meal_id = food["id"]
@@ -25,6 +29,8 @@ def prepare(work: Path) -> None:
             "composition": [{"ingredient_id": 1, "quantity_g": 600}, {"ingredient_id": 2, "quantity_g": 200}],
             "steps": ["Mix in 200 g of tomato.", "Cook for 15 minutes."],
         }
+        if meal_id == 1:
+            meal["to_taste"] = [3]
         (work / "meals" / f"{meal_id}.json").write_text(json.dumps(meal))
     catalog = work / "catalog.json"
     catalog.write_text(json.dumps({"foodObjects": selected}))

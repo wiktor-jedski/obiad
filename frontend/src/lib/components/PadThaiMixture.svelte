@@ -53,7 +53,6 @@
   import PadThaiBite from "./PadThaiBite.svelte";
 
   let {
-    cooked = 1,
     stir = 0,
     add = 1,
     toss = 1,
@@ -61,7 +60,6 @@
     fold = -1,
     garnish = -1,
   }: {
-    cooked?: number;
     stir?: number;
     add?: number; // Negative before the noodle and spring onion addition.
     toss?: number;
@@ -131,7 +129,7 @@
       29 * sweep -
       t * (122 + i * 7)}) scale({prawn.size})"
   >
-    <PadThaiBite kind="prawn" {cooked} />
+    <PadThaiBite kind="prawn" />
   </g>
 {/each}
 

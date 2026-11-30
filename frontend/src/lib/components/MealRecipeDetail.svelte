@@ -111,12 +111,17 @@
     {#each recipe.ingredients as ingredient (ingredient)}
       <li>
         {ingredient.names[language]} —
-        <span class="whitespace-nowrap"
-          >{ingredientFormat.format(ingredient.grams * scale)} g</span
-        >
+        <span class="whitespace-nowrap">
+          {"grams" in ingredient
+            ? `${ingredientFormat.format(ingredient.grams * scale)} g`
+            : dictionary.toTaste()}
+        </span>
       </li>
     {/each}
   </ul>
+  {#if recipe.ingredients.some((ingredient) => "toTaste" in ingredient)}
+    <p class="mt-3 text-dark-secondary">{dictionary.toTasteNote()}</p>
+  {/if}
 </section>
 
 <section class="mt-8" aria-labelledby="meal-recipe-heading">
