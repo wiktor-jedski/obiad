@@ -2,6 +2,8 @@
   import type { Messages } from "../i18n";
   import type { MealRecipe } from "../recipes";
   import RecipeAnimation from "./RecipeAnimation.svelte";
+  import PistoEggs from "./PistoEggs.svelte";
+  import PistoVegetables from "./PistoVegetables.svelte";
   import SoupPrep from "./SoupPrep.svelte";
   import SoupPot from "./SoupPot.svelte";
   import SoupFinish from "./SoupFinish.svelte";
@@ -13,6 +15,11 @@
   let viewer: HTMLDivElement;
   const step = $derived(index + 1);
   const Scene = $derived.by(() => {
+    if (recipe.id === 399) {
+      if (step <= 13) return PistoVegetables;
+      if (step <= 18) return PistoEggs;
+      return;
+    }
     if (recipe.id !== 280) return;
     if (step <= 3) return SoupPrep;
     if (step <= 10) return SoupPot;
