@@ -24,6 +24,8 @@
     "M-63 2 C-65 -9 -54 -21 -33 -22 C-12 -25 8 -23 28 -21 Q51 -21 60 -13 Q66 -8 63 5 Q62 15 50 18 C24 20 -13 21 -36 21 Q-60 21 -63 2Z";
   const shell =
     "M-74 8 Q-76 -8 -63 -20 Q-52 -30 -35 -29 L36 -28 Q62 -27 71 -12 Q79 0 74 14 Q67 23 48 24 L-52 24 Q-67 23 -74 15Z";
+  const section =
+    "M0 -26 C9 -26 15 -14 15 1 S10 26 0 26 S-15 17 -15 1 S-10 -26 0 -26Z";
   /** Blade contact positions along the pastry, shared with the scoring scene. */
   export const scores = [-59, -46, -33, -20, -7, 6, 19, 32, 45, 58];
   const flecks = Array.from({ length: 65 }, (_, i) => ({
@@ -275,34 +277,21 @@
   </g>
 {/snippet}
 {#snippet cutFace()}
+  <path d={section} fill="#edc47f" stroke="#8d5c36" stroke-width="1.4" />
+  <path d={section} transform="scale(.85 .88)" fill="#cb8b76" stroke="none" />
+  <path d={section} transform="scale(.76 .8)" fill="#655343" stroke="none" />
   <path
-    d="M-13 12 Q-18 2 -14 -12 Q-11 -26 -2 -27 Q8 -28 13 -12 Q19 2 14 15 Q11 23 2 23 Q-8 24 -13 12Z"
-    fill="#edc47f"
-    stroke="#8d5c36"
-    stroke-width="1.4"
-  />
-  <path
-    d="M-11 11 Q-15 -4 -9 -18 Q-3 -28 4 -20 Q13 -10 12 8 Q12 19 3 20 Q-6 21 -11 11Z"
-    fill="#cb8b76"
-    stroke="#ad795b"
-    stroke-width="1"
-  />
-  <path
-    d="M-9 11 Q-13 -2 -8 -16 Q-4 -23 2 -19 Q10 -11 10 6 Q10 18 2 18 Q-4 18 -9 11Z"
-    fill="#655343"
-    stroke="none"
-  />
-  <path
-    d="M-7 8 Q-11 -3 -6 -14 Q-3 -20 2 -16 Q8 -10 8 5 Q9 15 2 15 Q-4 16 -7 8Z"
+    d={section}
+    transform="scale(.65 .70)"
     fill="#bc8479"
     stroke="#805345"
-    stroke-width="2.3"
+    stroke-width="1.7"
   />
   <path
-    d="M-4 -10 q4 4 4 12 m2 2 1 5 M-12 0 q0 9 3 14"
+    d="M-5 -9 q4 3 5 10 m2 3 2 4"
     stroke="#e7b69a"
     fill="none"
-    stroke-width="1.15"
+    stroke-width="1.2"
   />
 {/snippet}
 {#snippet spreader()}

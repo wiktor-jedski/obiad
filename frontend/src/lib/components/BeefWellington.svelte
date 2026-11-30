@@ -50,6 +50,7 @@
     return edges[0];
   }
   const cuts = [-78, -38, 0, 38, 78];
+  const sliceStarts = cuts.slice(0, -1);
 </script>
 
 {#snippet glazeBowl(
@@ -464,8 +465,13 @@
   {@const t = part(p, 0.04, 0.65) * 3}{@const i = Math.min(
     2,
     Math.floor(t),
-  )}{@const f = t - i}{@const cutsDone = Math.min(3, Math.floor(t + 0.45))}
+  )}{@const f = t - i}
   {@const serve = ease(p, 0.69, 0.97)}
+  {@const gaps = [
+    ease(t, 0.55, 0.95),
+    ease(t, 1.55, 1.95),
+    ease(t, 2.55, 2.95),
+  ]}
   <g transform="translate({-140 * serve} 0)" opacity={1 - serve}
     >{@render board()}</g
   >
@@ -473,17 +479,16 @@
     transform="translate({160 + 156 * (1 - serve)} 138) scale(1.86 1.53)"
     opacity={serve}>{@render plate()}</g
   >
-  {#each cuts.slice(0, -1) as left, j (left)}
-    {@const right = cuts[j + 1]}{@const loose = j < cutsDone || cutsDone === 3}
-    {@const gap = j === 3 ? ease(t, 2.55, 2.94) : ease(t, j + 0.55, j + 0.95)}
+  {#each sliceStarts as left, j (left)}
+    {@const right = cuts[j + 1]}
     {@const slide =
-      j === 3
-        ? 6 * gap
-        : -(cutsDone - j > 0 ? (cutsDone - j - 1 + gap) * 6 : 0)}
+      -18 *
+      ((j === 0 ? gaps[0] : 0) +
+        (j <= 1 ? gaps[1] : 0) +
+        (j <= 2 ? gaps[2] : 0))}
     <g
-      transform="translate({160 + slide + (j - 1.5) * 7 * serve} {119 +
-        3 * gap +
-        (7 + (j % 2) * 2) * serve}) rotate({-3 * serve} {(left + right) / 2} 0)"
+      transform="translate({160 + slide + (27 + (j - 1.5) * 3) * serve} {119 +
+        8 * serve})"
     >
       <clipPath id={`${id}-slice${j}`}
         ><rect x={left} y="-35" width={right - left} height="66" /></clipPath
@@ -491,18 +496,14 @@
       <g clip-path={`url(#${id}-slice${j})`}
         >{@render parcel(1, 10, 1, `${id}-piece${j}`)}</g
       >
-      {#if j > 0 && cutsDone >= j}
+      {#if j > 0 && gaps[j - 1] > 0}
+        {@const top = mix(-29, -28, part(left, -35, 36))}
         <g
-          transform="translate({left + 3} 0) scale({0.23 +
-            0.46 * ease(t, j - 0.45, j - 0.03) +
-            0.18 * serve} {j === 3 ? 0.92 : 0.99})">{@render cutFace()}</g
+          transform="translate({left} {(top + 24) / 2}) scale({gaps[j - 1] *
+            0.76} {(24 - top) / 52})"
         >
-      {:else if j === 0 && loose}
-        <g
-          transform="translate({right - 3} 0) scale({0.15 +
-            0.61 * gap +
-            0.11 * serve} .96)">{@render cutFace()}</g
-        >
+          {@render cutFace()}
+        </g>
       {/if}
     </g>
   {/each}
