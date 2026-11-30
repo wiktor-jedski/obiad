@@ -1,10 +1,15 @@
 <svelte:options namespace="svg" />
 
 <script lang="ts">
+  import type { Snippet } from "svelte";
   import Food, { plate, probe, steam } from "./BreadOmeletteFood.svelte";
   import { ease, mix } from "./ZucchiniKitchen.svelte";
 
-  let { step, progress: t }: { step: number; progress: number } = $props();
+  let {
+    step,
+    progress: t,
+    leftovers,
+  }: { step: number; progress: number; leftovers?: Snippet } = $props();
   const ticks = Array.from({ length: 12 }, (_, i) => i * 30);
 </script>
 
@@ -135,7 +140,9 @@
     stroke="#708f8e"
     stroke-width="1.7"
   />
-  <g transform="translate(0 1) scale(.93 .72)"><Food portion /></g>
+  <g transform="translate(0 1) scale(.93 .72)"
+    >{#if leftovers}{@render leftovers()}{:else}<Food portion />{/if}</g
+  >
   <path
     d="M-48 -2 Q0 14 48 -2 L43 16 Q0 30 -43 16Z"
     fill="#b8d9d4"

@@ -17,7 +17,7 @@
   const onion = sites(27, 80, 20);
   const sample = sites(24, 26, 7.5);
   const seasoning = sites(14, 68, 17);
-  export { portion, burner };
+  export { portion, burner, grain };
 </script>
 
 <script lang="ts">

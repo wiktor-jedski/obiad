@@ -1,5 +1,9 @@
 <svelte:options namespace="svg" />
 
+<script module lang="ts">
+  export { spatula };
+</script>
+
 <script lang="ts">
   import Skillet from "./Skillet.svelte";
   import {

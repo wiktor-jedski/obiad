@@ -2,6 +2,7 @@
 
 <script lang="ts">
   import ChefKnife from "./ChefKnife.svelte";
+  import ChickenBreast, { breastOutline } from "./ChickenBreast.svelte";
   import {
     board,
     bowl,
@@ -45,8 +46,6 @@
       next = poses(Math.min(index + 1, cuts.length - 1));
     return `translate(${mix(start.x, next.x, travel) + away * 12} ${mix(start.y, next.y, travel) - 25 * (1 - down) - away * 45}) rotate(${mix(start.a, next.a, travel)}) scale(${mix(start.size, next.size, travel)})`;
   });
-  const breast =
-    "M97 125 Q94 110 107 99 Q122 87 144 92 Q161 95 177 106 Q198 118 209 136 Q214 145 199 148 Q174 153 145 151 Q119 153 105 145 Q99 141 97 125Z";
   const free = (n: number) => ease(t, n + 0.48, n + 0.84);
   function opened(from: number, until: number) {
     let distance = 0;
@@ -105,21 +104,6 @@
   />
 {/snippet}
 
-{#snippet meat()}
-  <path d={breast} fill="#de9791" stroke="#9c6660" />
-  <path
-    d="M99 123 Q97 108 114 99 Q132 89 153 99 C169 105 185 116 198 131 Q166 116 145 123 Q114 135 99 123Z"
-    fill="#efb6ad"
-    stroke="none"
-  />
-  <path
-    d="M107 125 Q119 108 146 103 M108 132 Q131 116 153 113 M117 138 Q141 125 162 122 M150 142 q19 -7 33 -6"
-    stroke="#f2c5b9"
-    stroke-width="1.6"
-    fill="none"
-  />
-{/snippet}
-
 {#if step < 4}
   {@render board()}
   <defs>
@@ -131,7 +115,7 @@
         height="93"
       /></clipPath
     >
-    <clipPath id={`${id}-breast`}><path d={breast} /></clipPath>
+    <clipPath id={`${id}-breast`}><path d={breastOutline} /></clipPath>
   </defs>
   {#if step === 1}
     {#if done < cuts.length}
@@ -195,7 +179,7 @@
             opened(r, 2)})"
         >
           <g clip-path={`url(#${clip})`}>
-            {@render meat()}
+            <ChickenBreast />
             <g clip-path={`url(#${id}-breast)`}>
               {#if c > 0}<path
                   d="M{x + 0.8} {y} V{bottom}"

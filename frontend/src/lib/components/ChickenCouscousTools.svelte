@@ -91,7 +91,7 @@
   {/if}
 {/snippet}
 
-{#snippet thermometer(p: number)}
+{#snippet thermometer(p: number, readout = "74°C")}
   {@const insert = ease(p, 0.68, 0.84)}
   {#if insert > 0}
     <g
@@ -121,7 +121,7 @@
         font-weight="bold"
         text-anchor="middle"
         stroke="none"
-        fill="#263a32">{p >= 0.85 ? "74°C" : "– –"}</text
+        fill="#263a32">{p >= 0.85 ? readout : "– –"}</text
       >
     </g>
   {/if}

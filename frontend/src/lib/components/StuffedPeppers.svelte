@@ -1,5 +1,9 @@
 <svelte:options namespace="svg" />
 
+<script module lang="ts">
+  export { brushHead };
+</script>
+
 <script lang="ts">
   import StuffedPepperPrep from "./StuffedPepperPrep.svelte";
   import StuffedPepperSkillet from "./StuffedPepperSkillet.svelte";

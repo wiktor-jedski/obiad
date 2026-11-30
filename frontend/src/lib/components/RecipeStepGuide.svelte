@@ -1,22 +1,85 @@
+<script module lang="ts">
+  import type { Component } from "svelte";
+
+  type SceneRange = readonly [
+    lastStep: number,
+    load: () => Promise<{
+      default: Component<{ step: number; progress: number }>;
+    }>,
+  ];
+
+  // Alternate catalogs can assign the same meal ID to a different recipe.
+  const scenes: Record<string, readonly SceneRange[]> = {
+    "https://en.wikibooks.org/wiki/Cookbook:Pork_Gyoza": [
+      [11, () => import("./PorkGyoza.svelte")],
+    ],
+    "https://en.wikibooks.org/wiki/Cookbook:Rice_and_Lentils_(Mejadra)": [
+      [13, () => import("./Mejadra.svelte")],
+    ],
+    "https://en.wikibooks.org/wiki/Cookbook:Risotto_(Basic)": [
+      [15, () => import("./Risotto.svelte")],
+    ],
+    "https://en.wikibooks.org/wiki/Cookbook:Spaghetti_alla_Carbonara": [
+      [12, () => import("./Carbonara.svelte")],
+    ],
+    "https://kuchnia-domowa.pl/dania-glowne/186-placki-z-cukinii": [
+      [25, () => import("./ZucchiniPancakes.svelte")],
+    ],
+    "https://kuchnia-domowa.pl/dania-glowne/469-frittata-z-bobem": [
+      [14, () => import("./FavaFrittata.svelte")],
+    ],
+    "https://kuchnia-domowa.pl/dania-glowne/470-ratatouille": [
+      [18, () => import("./Ratatouille.svelte")],
+    ],
+    "https://kuchnia-domowa.pl/dania-glowne/481-pierogi-ruskie": [
+      [21, () => import("./PierogiRuskie.svelte")],
+    ],
+    "https://www.themealdb.com/meal/52773": [
+      [7, () => import("./TeriyakiSalmon.svelte")],
+    ],
+    "https://www.themealdb.com/meal/52780": [
+      [15, () => import("./ChickenGratin.svelte")],
+    ],
+    "https://www.themealdb.com/meal/52797": [
+      [12, () => import("./PotatoSalad.svelte")],
+    ],
+    "https://www.themealdb.com/meal/52820": [
+      [22, () => import("./KatsuChicken.svelte")],
+    ],
+    "https://www.themealdb.com/meal/52850": [
+      [13, () => import("./ChickenCouscous.svelte")],
+    ],
+    "https://www.themealdb.com/meal/53059": [
+      [3, () => import("./SoupPrep.svelte")],
+      [10, () => import("./SoupPot.svelte")],
+      [17, () => import("./SoupFinish.svelte")],
+    ],
+    "https://www.themealdb.com/meal/53067": [
+      [20, () => import("./StuffedPeppers.svelte")],
+    ],
+    "https://www.themealdb.com/meal/53076": [
+      [7, () => import("./BreadOmelette.svelte")],
+    ],
+    "https://www.themealdb.com/meal/53091": [
+      [12, () => import("./FalafelPita.svelte")],
+    ],
+    "https://www.themealdb.com/meal/53160": [
+      [13, () => import("./PistoVegetables.svelte")],
+      [18, () => import("./PistoEggs.svelte")],
+    ],
+    "https://www.themealdb.com/meal/53191": [
+      [15, () => import("./PadThai.svelte")],
+    ],
+    "https://www.themealdb.com/meal/53248": [
+      [14, () => import("./SalmonAndNoodleParcels.svelte")],
+    ],
+  };
+</script>
+
 <script lang="ts">
   import type { Messages } from "../i18n";
   import type { MealRecipe } from "../recipes";
   import RecipeAnimation from "./RecipeAnimation.svelte";
-  import PierogiRuskie from "./PierogiRuskie.svelte";
-  import Carbonara from "./Carbonara.svelte";
-  import BreadOmelette from "./BreadOmelette.svelte";
-  import PotatoSalad from "./PotatoSalad.svelte";
-  import ChickenCouscous from "./ChickenCouscous.svelte";
-  import Risotto from "./Risotto.svelte";
-  import ZucchiniPancakes from "./ZucchiniPancakes.svelte";
-  import StuffedPeppers from "./StuffedPeppers.svelte";
-  import PadThai from "./PadThai.svelte";
-  import SalmonAndNoodleParcels from "./SalmonAndNoodleParcels.svelte";
-  import PistoEggs from "./PistoEggs.svelte";
-  import PistoVegetables from "./PistoVegetables.svelte";
-  import SoupPrep from "./SoupPrep.svelte";
-  import SoupPot from "./SoupPot.svelte";
-  import SoupFinish from "./SoupFinish.svelte";
 
   let { recipe, dictionary }: { recipe: MealRecipe; dictionary: Messages } =
     $props();
@@ -24,27 +87,10 @@
   let index = $state(0);
   let viewer: HTMLDivElement;
   const step = $derived(index + 1);
-  const Scene = $derived.by(() => {
-    if (recipe.id === 1 && step <= 21) return PierogiRuskie;
-    if (recipe.id === 15 && step <= 12) return Carbonara;
-    if (recipe.id === 318 && step <= 7) return BreadOmelette;
-    if (recipe.id === 369 && step <= 12) return PotatoSalad;
-    if (recipe.id === 371 && step <= 13) return ChickenCouscous;
-    if (recipe.id === 13 && step <= 15) return Risotto;
-    if (recipe.id === 76 && step <= 25) return ZucchiniPancakes;
-    if (recipe.id === 367 && step <= 20) return StuffedPeppers;
-    if (recipe.id === 414 && step <= 15) return PadThai;
-    if (recipe.id === 480 && step <= 14) return SalmonAndNoodleParcels;
-    if (recipe.id === 399) {
-      if (step <= 13) return PistoVegetables;
-      if (step <= 18) return PistoEggs;
-      return;
-    }
-    if (recipe.id !== 280) return;
-    if (step <= 3) return SoupPrep;
-    if (step <= 10) return SoupPot;
-    if (step <= 17) return SoupFinish;
-  });
+  const loadScene = $derived(
+    scenes[recipe.source]?.find(([last]) => step <= last)?.[1],
+  );
+  const sceneModule = $derived(loadScene?.());
 
   function fromList(next: number) {
     index = next;
@@ -71,8 +117,12 @@
         <div
           class="mx-auto flex min-h-44 max-w-2xl items-center justify-center px-10 py-3 text-center sm:min-h-64"
         >
-          {#if Scene}
-            {#key step}<RecipeAnimation {Scene} {step} {dictionary} />{/key}
+          {#if sceneModule}
+            {#await sceneModule then { default: Scene }}
+              {#key step}<RecipeAnimation {Scene} {step} {dictionary} />{/key}
+            {:catch}
+              <span>{dictionary.animationUnavailable()}</span>
+            {/await}
           {:else}
             <span>{dictionary.animationUnavailable()}</span>
           {/if}

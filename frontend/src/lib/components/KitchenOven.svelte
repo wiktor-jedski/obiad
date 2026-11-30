@@ -6,12 +6,16 @@
   let {
     heat,
     door = 0,
-    bake = false,
+    setting,
+    fanSetting,
+    timing,
     children,
   }: {
     heat: number;
     door?: number;
-    bake?: boolean;
+    setting: string;
+    fanSetting?: string;
+    timing?: string;
     children?: Snippet;
   } = $props();
 
@@ -76,8 +80,8 @@
   font-size="12"
   font-weight="700"
 >
-  {#if bake}
-    <text x="74" y="52">200°C</text><text x="130" y="52">15–20 min</text>
+  {#if timing}
+    <text x="74" y="52">{setting}</text><text x="136" y="52">{timing}</text>
   {:else}
     <rect
       x="74"
@@ -90,14 +94,16 @@
       stroke-width="1.1"
     />
     <path d="M77 45 h7 m-7 6 h7" stroke="#cbd1bc" stroke-width="1.15" />
-    <text x="92" y="52">{heat > 0.12 ? "200°C" : "–––"}</text>
-    <g transform="translate(149 48)" fill="#cbd1bc">
-      {#each [0, 120, 240] as angle (angle)}<path
-          transform="rotate({angle})"
-          d="M0 0 C-6 0 -7 -4 -4 -6 Q1 -6 0 0Z"
-        />{/each}
-    </g>
-    <text x="161" y="52">{heat > 0.12 ? "180°C" : "–––"}</text>
+    <text x="92" y="52">{heat > 0.12 ? setting : "–––"}</text>
+    {#if fanSetting}
+      <g transform="translate(149 48)" fill="#cbd1bc">
+        {#each [0, 120, 240] as angle (angle)}<path
+            transform="rotate({angle})"
+            d="M0 0 C-6 0 -7 -4 -4 -6 Q1 -6 0 0Z"
+          />{/each}
+      </g>
+      <text x="161" y="52">{heat > 0.12 ? fanSetting : "–––"}</text>
+    {/if}
   {/if}
 </g>
 <circle cx="246" cy="48" r="9.3" fill="#5b6666" />
