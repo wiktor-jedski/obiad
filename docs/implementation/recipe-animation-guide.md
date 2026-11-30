@@ -20,6 +20,7 @@ Use code-drawn SVG, not video. Show the tool without hands. Keep the drawing sim
 | Show what the cook can see. Keep checks of taste, tenderness, and temperature in the instruction. | Small bubbles indicate a gentle simmer. They do not prove that the grain is tender. | Soup 10 and 15: simmering and gentle heat |
 | Keep the food in place across consecutive steps. | After an egg drops, the shell leaves the pan. When the lid comes down, the yolk stays in the same place as the white sets around it. | [Pisto con huevos](../../data/meals/399-pisto-con-huevos.json) 14–16 |
 | Start with the ingredient in the state the recipe specifies. | Cooked, peeled prawns are pink before they enter the pan. Show them warming through, not changing from raw to cooked. | [Pad Thai](../../data/meals/414-pad-thai.json) 5–7 |
+| For a repeated action, show what tells the cook to repeat it. | Show the broth level fall between two ladlefuls. Keep the rice visible so the cook can judge how much broth to add. | [Basic risotto](../../data/meals/13-risotto-basic.json), adding broth |
 
 ## Use the shared viewer
 

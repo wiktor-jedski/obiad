@@ -70,6 +70,10 @@ def write_recipe_assets(
             {"names": ingredients[ingredient_id]["names"], "toTaste": True}
             for ingredient_id in meal.get("to_taste", ())
         )
+        recipe["ingredients"].extend(
+            {"names": ingredients[line["ingredient_id"]]["names"], "amount": line["amount"]}
+            for line in meal.get("recipe_only", ())
+        )
         if "imageKey" in item:
             recipe["imageKey"] = item["imageKey"]
         content = encode(recipe)

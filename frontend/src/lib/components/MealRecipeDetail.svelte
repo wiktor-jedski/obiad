@@ -114,7 +114,9 @@
         <span class="whitespace-nowrap">
           {"grams" in ingredient
             ? `${ingredientFormat.format(ingredient.grams * scale)} g`
-            : dictionary.toTaste()}
+            : "amount" in ingredient
+              ? ingredient.amount[language]
+              : dictionary.toTaste()}
         </span>
       </li>
     {/each}
