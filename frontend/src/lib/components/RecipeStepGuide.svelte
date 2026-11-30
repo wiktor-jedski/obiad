@@ -10,6 +10,30 @@
 
   // Alternate catalogs can assign the same meal ID to a different recipe.
   const scenes: Record<string, readonly SceneRange[]> = {
+    "https://kuchnia-domowa.pl/dania-glowne/231-burek-z-serem": [
+      [24, () => import("./CheeseBurek.svelte")],
+    ],
+    "https://kuchnia-domowa.pl/dania-glowne/471-leczo-z-cukinii": [
+      [18, () => import("./ZucchiniLecso.svelte")],
+    ],
+    "https://kuchnia-domowa.pl/dania-glowne/500-nalesniki-szpinakowe": [
+      [11, () => import("./SpinachPancakes.svelte")],
+    ],
+    "https://kuchnia-domowa.pl/dania-glowne/503-zupa-krem-z-brokulow-dieta-dr-dabrowskiej": [
+      [15, () => import("./BroccoliCreamSoup.svelte")],
+    ],
+    "https://kuchnia-domowa.pl/dania-glowne/504-papryka-nadziewana-szpinakiem-dieta-dr-dabrowskiej": [
+      [20, () => import("./StuffedPepperWithSpinach.svelte")],
+    ],
+    "https://kuchnia-domowa.pl/dania-glowne/518-placki-z-cukinii-niskoweglowodanowe": [
+      [13, () => import("./LowCarbZucchiniPancakes.svelte")],
+    ],
+    "https://kuchnia-domowa.pl/dania-glowne/520-curry-z-cukinii-ciecierzycy-pieczarek": [
+      [15, () => import("./CurryWithZucchiniChickpeasAndMushrooms.svelte")],
+    ],
+    "https://kuchnia-domowa.pl/dania-glowne/532-pieczona-dorada": [
+      [9, () => import("./BakedGiltheadBream.svelte")],
+    ],
     "https://kuchnia-domowa.pl/dania-glowne/128-placki-ziemniaczano-marchewkowe": [
       [15, () => import("./PotatoAndCarrotPancakes.svelte")],
     ],
