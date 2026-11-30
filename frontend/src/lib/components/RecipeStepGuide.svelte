@@ -10,6 +10,30 @@
 
   // Alternate catalogs can assign the same meal ID to a different recipe.
   const scenes: Record<string, readonly SceneRange[]> = {
+    "https://en.wikibooks.org/wiki/Cookbook:Radish_Pie": [
+      [22, () => import("./RadishPie.svelte")],
+    ],
+    "https://en.wikibooks.org/wiki/Cookbook:Spaghetti_alla_Puttanesca": [
+      [15, () => import("./SpaghettiAllaPuttanesca.svelte")],
+    ],
+    "https://en.wikibooks.org/wiki/Cookbook:Tarbes_Salad": [
+      [13, () => import("./TarbesSalad.svelte")],
+    ],
+    "https://kuchnia-domowa.pl/dania-glowne/333-gulasz-paprykowo-smietanowy": [
+      [23, () => import("./PaprikaCreamPorkStew.svelte")],
+    ],
+    "https://kuchnia-domowa.pl/dania-glowne/659-boeuf-stroganow": [
+      [23, () => import("./BeefStroganoff.svelte")],
+    ],
+    "https://kuchnia-domowa.pl/dania-glowne/661-gulasz-wolowy": [
+      [20, () => import("./BeefStew.svelte")],
+    ],
+    "https://kuchnia-domowa.pl/dania-glowne/662-zeberka-pieczone-z-cebula": [
+      [13, () => import("./RoastedPorkRibsWithOnion.svelte")],
+    ],
+    "https://www.themealdb.com/meal/53482": [
+      [17, () => import("./BlackBeanMeatStewFeijoada.svelte")],
+    ],
     "https://en.wikibooks.org/wiki/Cookbook:Cabbage_Kimchi": [
       [17, () => import("./CabbageKimchi.svelte")],
     ],
