@@ -221,10 +221,41 @@
       />{/if}
   {:else}
     {@const transfer = ease(p, 0.05, 0.43)}{@const away = ease(p, 0.36, 0.57)}
+    {@const sauce = ease(p, 0.59, 0.94)}
+    {@const out = ease(p, 0.91, 1)}
+    {@const pourX = 141 + 5 * sauce}
     <g transform="translate({22 - 142 * away} {-3 - 43 * away}) scale(.53)"
       >{@render board()}</g
     >
-    <g transform="translate(158 144) scale(1.52 1.48)">{@render plate()}</g>
+    <g transform="translate(158 144) scale(1.52 1.48)">
+      {@render plate()}
+      {#if sauce > 0}
+        <clipPath id="{id}-rim"><ellipse rx="82" ry="20.5" /></clipPath>
+        <g clip-path={`url(#${id}-rim)`}>
+          <g
+            transform="translate({mix(-11, 0, sauce)} {mix(
+              9,
+              0,
+              sauce,
+            )}) scale({sauce})"
+          >
+            <ellipse
+              rx="84"
+              ry="22"
+              fill="#9a5e31"
+              stroke="#78492c"
+              stroke-width="1"
+            />
+            <path
+              d="M-59 9 q12 5 27 5 m35 2 q13 0 20 -2"
+              stroke="#cc9057"
+              fill="none"
+              stroke-width="1.3"
+            />
+          </g>
+        </g>
+      {/if}
+    </g>
     <g transform="translate(98 132)"
       ><path
         d="M-36 6 Q-37 -2 -32 -8 Q-31 -13 -24 -15 Q-16 -23 -6 -21 Q7 -26 18 -17 Q29 -17 32 -9 Q41 -3 35 5 Q16 17 -16 13Z"
@@ -252,23 +283,9 @@
           >{@render spatula()}</g
         >{/if}{@render slices()}
     </g>
-    {@const sauce = ease(p, 0.58, 0.9)}{@const out = ease(p, 0.88, 1)}
-    {#if sauce > 0}<g
-        transform="translate(156 141) scale({sauce} {Math.sqrt(sauce)})"
-        ><path
-          d="M0 1 Q8 -6 22 -6 Q34 -13 48 -10 Q60 -12 66 -6 Q71 1 61 4 Q61 9 48 7 Q39 12 30 9 Q19 13 11 8 Q1 9 0 1Z"
-          fill="#9a5e31"
-          stroke="#78492c"
-          stroke-width="1.2"
-        /><path
-          d="M13 1 q9 -4 17 -4 m13 -2 9 -1"
-          stroke="#d2995d"
-          fill="none"
-        /></g
-      >{/if}
     {#if p > 0.45 && out < 1}<g
-        transform="translate({mix(152, 218, sauce) + 66 * out} {84 -
-          23 * out}) rotate({-14 + 22 * sauce}) scale(.96)"
+        transform="translate({pourX + 2 + 66 * out} {84 -
+          23 * out}) rotate({-14 + 36 * sauce}) scale(.96)"
         opacity={ease(p, 0.45, 0.53) - out}
         >{@render spoon()}<ellipse
           rx={12 * (1 - sauce)}
@@ -277,11 +294,11 @@
           stroke="none"
         /></g
       >{/if}
-    {#if p > 0.55 && p < 0.92}<path
-        d="M{mix(152, 218, sauce) - 3} 86 q-3 16 1 49"
+    {#if p > 0.55 && p < 0.91}<path
+        d="M{pourX} 86 q-3 15 0 {72 * ease(p, 0.55, 0.59)}"
         stroke="#a3693c"
         fill="none"
-        stroke-width={5 * (ease(p, 0.55, 0.63) - ease(p, 0.85, 0.92))}
+        stroke-width={5 * (ease(p, 0.55, 0.59) - ease(p, 0.85, 0.91))}
       />{/if}
     {#if sauce > 0.3}{@render steam(170, 117, p)}{/if}
   {/if}

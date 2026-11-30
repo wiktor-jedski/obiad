@@ -39,6 +39,7 @@ If a needed tool exists only inside another scene, extract the approved drawing 
 | Start with the ingredient in the state the recipe specifies. | Cooked, peeled prawns are pink before they enter the pan. Show them warming through, not changing from raw to cooked. | [Pad Thai](../../data/meals/414-pad-thai.json) 5–7 |
 | For a repeated action, show what tells the cook to repeat it. | Show the broth level fall between two ladlefuls. Keep the rice visible so the cook can judge how much broth to add. | [Basic risotto](../../data/meals/13-risotto-basic.json), adding broth |
 | Show the order when the same food moves between tools. | Start the next coating with the last one still visible. The flour, egg, and breadcrumb dishes stay separate. | [Katsu chicken curry](../../data/meals/235-katsu-chicken-curry.json), breading the cutlets |
+| Let a poured sauce reach the part of the dish it should cover. | Follow the stream to the plate. The sauce spreads from that point, stays inside the rim, and passes beneath the food instead of hiding it. | [Katsu chicken curry](../../data/meals/235-katsu-chicken-curry.json), final serving step |
 
 ## Use the shared viewer
 
