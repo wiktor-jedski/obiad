@@ -1,5 +1,7 @@
 <svelte:options namespace="svg" />
 
+<script lang="ts"></script>
+
 <g
   stroke="#37372d"
   stroke-width="2"
