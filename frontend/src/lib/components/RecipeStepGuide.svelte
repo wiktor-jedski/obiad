@@ -10,6 +10,30 @@
 
   // Alternate catalogs can assign the same meal ID to a different recipe.
   const scenes: Record<string, readonly SceneRange[]> = {
+    "https://kuchnia-domowa.pl/dania-glowne/128-placki-ziemniaczano-marchewkowe": [
+      [15, () => import("./PotatoAndCarrotPancakes.svelte")],
+    ],
+    "https://kuchnia-domowa.pl/dania-glowne/251-gyros-z-makaronem-warzywami": [
+      [16, () => import("./GyrosWithPastaAndVegetables.svelte")],
+    ],
+    "https://kuchnia-domowa.pl/dania-glowne/552-ryba-po-grecku": [
+      [21, () => import("./FishInGreekStyle.svelte")],
+    ],
+    "https://kuchnia-domowa.pl/dania-glowne/555-kotlety-z-serka-wiejskiego": [
+      [8, () => import("./CottageCheeseCutlets.svelte")],
+    ],
+    "https://kuchnia-domowa.pl/dania-glowne/567-biala-kielbasa-pieczona-z-cebula-jablkami": [
+      [12, () => import("./BakedWhiteSausageWithOnionAndApples.svelte")],
+    ],
+    "https://kuchnia-domowa.pl/dania-glowne/605-ryz-curry-z-kurczakiem": [
+      [18, () => import("./CurryRiceWithChicken.svelte")],
+    ],
+    "https://kuchnia-domowa.pl/dania-glowne/646-krokiety-z-miesem": [
+      [35, () => import("./MeatCroquettes.svelte")],
+    ],
+    "https://kuchnia-domowa.pl/dania-glowne/650-lazanki-z-kiszona-kapusta-kielbasa": [
+      [22, () => import("./LazankiWithSauerkrautAndSausage.svelte")],
+    ],
     "https://kuchnia-domowa.pl/dania-glowne/242-kotlety-schabowe-w-sosie-smietanowo-musztardowym": [
       [24, () => import("./PorkChopsInMustardCreamSauce.svelte")],
     ],

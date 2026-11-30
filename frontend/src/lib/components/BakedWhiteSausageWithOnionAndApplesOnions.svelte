@@ -1,0 +1,110 @@
+<svelte:options namespace="svg" />
+
+<script lang="ts">
+  import ChefKnife from './ChefKnife.svelte';
+  import OnionPrep, { peeledOnion } from './OnionPrep.svelte';
+  import { onionHalf } from './MejadraOnion.svelte';
+  import { board, part, mix, ease } from './ZucchiniKitchen.svelte';
+  import { crescent } from './BakedWhiteSausageWithOnionAndApplesFood.svelte';
+  let {progress:p}:{progress:number}=$props();
+  const id=$props.id();
+  const stations=[0,1,2], halves=[0,1], edges=[-4,10,26,43,59,80];
+  const pieces=[0,1,2,3,4];
+  // Give the first onion a full demonstration before repeating the same cuts.
+  const clock=$derived(part(p,.02,.46)+part(p,.46,.70)+part(p,.70,.94));
+  const active=$derived(Math.min(2,Math.floor(clock)));
+  const finish=$derived(ease(p,.94,1));
+  function pileX(n:number,h:number,i:number) {
+    return mix(n===2?210:79+2*n,80+n*77,finish)+(i-2)*10+(h?3:-3);
+  }
+  function pileY(n:number,h:number,i:number) {
+    return mix(n===0?102:n===1?141:120,120,finish)+(h?8:-8)+3*(i%2);
+  }
+</script>
+
+{#snippet waitingOnion(x:number,y:number,size:number)}
+  <g transform="translate({x} {y}) scale({size}) translate(-148 -115)">
+    <path d="M109 131 C105 115 114 101 129 94 Q141 87 143 78 L148 82 L152 77 Q152 88 165 94 C186 104 191 124 181 137 Q171 147 151 146 Q120 149 109 131Z" fill="#c88a50" />
+    <path d="M143 91 Q119 121 132 143 M150 89 Q138 123 146 145 M156 93 Q174 119 163 141" fill="none" stroke="#996339" />
+  </g>
+{/snippet}
+
+{#snippet slice(i:number)}
+  <g transform="rotate({(i-2)*4}) scale({.78+.22*Math.sin(Math.PI*(i+.5)/5)})">{@render crescent()}</g>
+{/snippet}
+
+{#snippet station(n:number,t:number)}
+  {@const peel=part(t,.02,.28)}
+  {@const split=ease(t,.374,.47)}
+  {@const face=ease(split,.28,1)}
+  {@const time=part(t,.48,.89)*8}
+  {@const k=Math.min(7,Math.floor(time))}
+  {@const f=time-k}
+  {@const down=ease(f,.04,.48)-ease(f,.59,.87)}
+  {@const completed=Math.floor(time+.52)}
+  {#if t<.307}
+    <OnionPrep action="peel" progress={peel} />
+  {/if}
+  {#if t>.28}
+    <g opacity={ease(t,.28,.307)}>
+      {@render board()}
+      {#each halves as h (h)}
+        {@const y=h ? 149 : 105}
+        {@const done=Math.max(0,Math.min(4,completed-h*4))}
+        {#if face<1}
+          <clipPath id="{id}-bulb-{n}-{h}"><rect x={h?148:98} y="73" width="50" height="80" /></clipPath>
+          <g transform="translate({mix(148,162,split)} {mix(115,y-9,split)}) rotate({(h?-84:84)*split}) translate(-148 -115)" opacity={1-face}>
+            <g clip-path="url(#{id}-bulb-{n}-{h})">{@render peeledOnion()}</g>
+          </g>
+        {/if}
+        {#if face>0}
+          <g transform="translate(131 {y})" opacity={face}>
+            {#if done<4}
+              <clipPath id="{id}-uncut-{n}-{h}"><rect x={edges[done]} y="-55" width={90-edges[done]} height="68" /></clipPath>
+              <g transform="scale(.86 .62)"><g clip-path="url(#{id}-uncut-{n}-{h})">{@render onionHalf()}</g></g>
+            {/if}
+            {#each pieces as i (i)}
+              {#if i<done || done===4}
+                {@const event=h*4+Math.min(i,3)}
+                {@const leave=ease(time,event+.48,event+.93)}
+                {@const mid=.43*(edges[i]+edges[i+1])}
+                {@const x=mix(mid,pileX(n,h,i)-131,leave)}
+                <clipPath id="{id}-slice-{n}-{h}-{i}"><rect x={edges[i]} y="-55" width={edges[i+1]-edges[i]} height="68" /></clipPath>
+                <g transform="translate({x-mid} {(pileY(n,h,i)-y)*leave})">
+                  {#if leave<1}<g transform="scale(.86 .62)" opacity={1-leave}><g clip-path="url(#{id}-slice-{n}-{h}-{i})">{@render onionHalf()}</g></g>{/if}
+                  <g transform="translate({mid} 0)" opacity={leave}>{@render slice(i)}</g>
+                </g>
+              {/if}
+            {/each}
+          </g>
+        {/if}
+      {/each}
+      {#if t<.48}
+        {@const press=ease(t,.306,.374)-ease(t,.402,.466)}
+        <ChefKnife transform="translate({148+6*(1-press)} {mix(85,145,press)}) rotate(-90) scale(.64) translate(48 22)" />
+      {:else if t<.96}
+        {@const next=Math.min(7,k+1)}
+        {@const slide=ease(f,.87,1)}
+        {@const x=131+.86*mix(edges[k%4+1],edges[next%4+1],slide)}
+        {@const y=105+44*mix(Math.floor(k/4),Math.floor(next/4),slide)}
+        <g opacity={1-ease(t,.89,.96)}><ChefKnife transform="translate({x} {y-33*(1-down)-20*ease(t,.89,.96)}) rotate(-90) scale(.51) translate(48 22)" /></g>
+      {/if}
+    </g>
+  {/if}
+{/snippet}
+
+<g transform="translate(9.6 7.2) scale(.94)">
+{@render station(active,clock-active)}
+{#each stations as n (n)}
+  {#if n>active}
+    {@const approach=ease(clock,n-.105,n)}
+    {@render waitingOnion(mix(n===1?215:249,148,approach),mix(n===1?102:135,115,approach),mix(.64,1,approach))}
+  {:else if n<active}
+    {#each halves as h (h)}
+      {#each pieces as i (i)}
+        <g transform="translate({pileX(n,h,i)} {pileY(n,h,i)})">{@render slice(i)}</g>
+      {/each}
+    {/each}
+  {/if}
+{/each}
+</g>
