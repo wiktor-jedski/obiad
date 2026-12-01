@@ -10,6 +10,30 @@
 
   // Alternate catalogs can assign the same meal ID to a different recipe.
   const scenes: Record<string, readonly SceneRange[]> = {
+    "https://www.themealdb.com/meal/53444": [
+      [17, () => import("./TiroleanDumplings.svelte")],
+    ],
+    "https://www.themealdb.com/meal/53445": [
+      [13, () => import("./KaspressknodelCheeseDumplings.svelte")],
+    ],
+    "https://www.themealdb.com/meal/53453": [
+      [12, () => import("./BengaliChickenCurryWithPotatoes.svelte")],
+    ],
+    "https://www.themealdb.com/meal/53461": [
+      [14, () => import("./MacaroniPie.svelte")],
+    ],
+    "https://www.themealdb.com/meal/53463": [
+      [18, () => import("./BelgianMeatballsInLiegeSyrupSauce.svelte")],
+    ],
+    "https://www.themealdb.com/meal/53464": [
+      [19, () => import("./FlemishHutsepot.svelte")],
+    ],
+    "https://www.themealdb.com/meal/53467": [
+      [20, () => import("./LiegeoiseSalad.svelte")],
+    ],
+    "https://www.themealdb.com/meal/53468": [
+      [19, () => import("./BelgianStoemp.svelte")],
+    ],
     "https://kuchnia-domowa.pl/dania-glowne/138-omlet-z-szynka-warzywami": [
       [11, () => import("./OmeletWithHamAndVegetables.svelte")],
     ],
