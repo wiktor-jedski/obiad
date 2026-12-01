@@ -10,6 +10,30 @@
 
   // Alternate catalogs can assign the same meal ID to a different recipe.
   const scenes: Record<string, readonly SceneRange[]> = {
+    "https://kuchnia-domowa.pl/dania-glowne/338-chili-con-carne": [
+      [15, () => import("./ChiliConCarne.svelte")],
+    ],
+    "https://kuchnia-domowa.pl/dania-glowne/358-makaron-z-truskawkami": [
+      [9, () => import("./PastaWithStrawberries.svelte")],
+    ],
+    "https://kuchnia-domowa.pl/dania-glowne/362-pieczone-udka-z-kurczaka-z-ziemniakami": [
+      [16, () => import("./BakedChickenDrumsticksWithPotatoes.svelte")],
+    ],
+    "https://kuchnia-domowa.pl/dania-glowne/364-gulasz-z-serc-drobiowych": [
+      [15, () => import("./PoultryHeartGoulash.svelte")],
+    ],
+    "https://kuchnia-domowa.pl/dania-glowne/368-bigos": [
+      [24, () => import("./Bigos.svelte")],
+    ],
+    "https://kuchnia-domowa.pl/dania-glowne/375-piers-z-kaczki-z-sosem-wisniowym": [
+      [18, () => import("./DuckBreastWithCherrySauce.svelte")],
+    ],
+    "https://kuchnia-domowa.pl/dania-glowne/385-bezglutenowe-nalesniki-kukurydziane": [
+      [8, () => import("./GlutenFreeCornPancakes.svelte")],
+    ],
+    "https://kuchnia-domowa.pl/dania-glowne/420-biala-kielbasa-z-cebula-i-piwem": [
+      [10, () => import("./BakedWhiteSausageWithOnionAndBeer.svelte")],
+    ],
     "https://kuchnia-domowa.pl/dania-glowne/421-biala-kielbasa-z-kiszona-kapusta": [
       [18, () => import("./BakedWhiteSausageWithSauerkraut.svelte")],
     ],
