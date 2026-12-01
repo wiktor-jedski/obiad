@@ -10,6 +10,30 @@
 
   // Alternate catalogs can assign the same meal ID to a different recipe.
   const scenes: Record<string, readonly SceneRange[]> = {
+    "https://www.themealdb.com/meal/52765": [
+      [13, () => import("./ChickenEnchiladaCasserole.svelte")],
+    ],
+    "https://www.themealdb.com/meal/52782": [
+      [25, () => import("./LambTomatoAndSweetSpices.svelte")],
+    ],
+    "https://www.themealdb.com/meal/52826": [
+      [15, () => import("./BraisedBeefChilli.svelte")],
+    ],
+    "https://www.themealdb.com/meal/52843": [
+      [21, () => import("./LambTagine.svelte")],
+    ],
+    "https://www.themealdb.com/meal/52870": [
+      [19, () => import("./ChickpeaFajitas.svelte")],
+    ],
+    "https://www.themealdb.com/meal/53050": [
+      [21, () => import("./AyamPercik.svelte")],
+    ],
+    "https://www.themealdb.com/meal/53051": [
+      [26, () => import("./NasiLemak.svelte")],
+    ],
+    "https://www.themealdb.com/meal/53053": [
+      [19, () => import("./BeefRendang.svelte")],
+    ],
     "https://www.themealdb.com/meal/52831": [
       [12, () => import("./ChickenKaraage.svelte")],
     ],
