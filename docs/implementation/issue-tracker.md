@@ -425,3 +425,55 @@ Status: ready-for-human
 Use the action-only viewer from `prototype/meal-step-viewer` at `1f732a4a7b`. The cook selects the step. Only the drawing repeats. Use the same viewer for recipes without drawings. Mushroom soup with buckwheat (meal 280) is the approved reference.
 
 Author and review each complete meal in the working app. Follow the [recipe animation guide](recipe-animation-guide.md) before starting another meal.
+
+## ISSUE-027: Choose a whole-site redesign direction
+
+Type: Improvement
+Status: ready-for-human
+Resolution: Undecided. Three candidates are ready for review.
+
+The four important routes — search page, sources page, post-search results, and
+meal page — need a redesign that goes beyond the current single-column layout.
+Three complete design candidates were built so the whole site can be judged as
+one direction rather than page by page.
+
+### Comments (prototype history)
+
+Prototype: branch `prototype/redesign-candidates`, commit `e5666bf`. The
+prototype lives in `frontend/src/lib/components/redesign-prototype/`. It mounts
+only in development builds, so a production build serves the normal application
+and contains no prototype markup.
+
+Run `python scripts/start.py --catalog data/catalogs/catalog.json`, then open
+one of the four routes with a candidate:
+
+- `/?variant=A` — search page
+- `/results?variant=A` — post-search results
+- `/sources?variant=A` — sources page
+- `/meals/1?variant=A` — meal page
+
+Replace `A` with `B` or `C`. The floating bar at the bottom switches candidates
+and the Left and Right arrow keys do the same. The candidate stays in the
+`variant` query parameter, so each URL is shareable.
+
+- A "Refined" keeps the current dark-green identity and adds a real top bar, a
+  hero on the search page, a two-column substitute grid, a source-card grid and
+  a split meal page.
+- B "Paper" is an editorial light redesign: warm paper, serif headlines,
+  hairline rules, a magazine search page, an index-style sources page and a
+  printed recipe layout.
+- C "Console" is a dense keyboard-first operations console: monospaced
+  interface, a command prompt for search, a substitute data table, a source
+  manifest and a recipe runbook.
+
+The meal pages reuse the production `RecipeStepGuide` unchanged in every
+candidate, so the preparation animations are identical to production. The
+prototype reads live data: suggestions, substitutes, the random example pair and
+recipe assets all come from the running backend.
+
+Verification: `bun run typecheck` passes with no errors or warnings. Lint and
+format report no new findings against the branch baseline. Browser checks
+covered all three candidates on the four routes at 1440 px and 320 px with no
+horizontal overflow and no console errors. Search, suggestion selection,
+portion editing, unit switching, pagination and recipe loading were exercised
+against the live API.
