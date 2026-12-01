@@ -10,6 +10,30 @@
 
   // Alternate catalogs can assign the same meal ID to a different recipe.
   const scenes: Record<string, readonly SceneRange[]> = {
+    "https://kuchnia-domowa.pl/dania-glowne/138-omlet-z-szynka-warzywami": [
+      [11, () => import("./OmeletWithHamAndVegetables.svelte")],
+    ],
+    "https://kuchnia-domowa.pl/dania-glowne/148-zapiekanka-makaronowa-z-szynka": [
+      [13, () => import("./PastaCasseroleWithHam.svelte")],
+    ],
+    "https://kuchnia-domowa.pl/dania-glowne/154-frykadelki-w-sosie-pomidorowym-z-mozzarella": [
+      [16, () => import("./MeatballsInTomatoSauceWithMozzarella.svelte")],
+    ],
+    "https://www.themealdb.com/meal/53106": [
+      [19, () => import("./WarmRoastAsparagusSalad.svelte")],
+    ],
+    "https://www.themealdb.com/meal/53134": [
+      [19, () => import("./Empanadas.svelte")],
+    ],
+    "https://www.themealdb.com/meal/53139": [
+      [8, () => import("./Faina.svelte")],
+    ],
+    "https://www.themealdb.com/meal/53141": [
+      [10, () => import("./CarbonadaCriolla.svelte")],
+    ],
+    "https://www.themealdb.com/meal/53433": [
+      [8, () => import("./MangoChow.svelte")],
+    ],
     "https://kuchnia-domowa.pl/dania-glowne/159-tortilla-z-kurczakiem": [
       [13, () => import("./ChickenTortilla.svelte")],
     ],
