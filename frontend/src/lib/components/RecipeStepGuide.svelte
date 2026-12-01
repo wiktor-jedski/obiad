@@ -10,6 +10,30 @@
 
   // Alternate catalogs can assign the same meal ID to a different recipe.
   const scenes: Record<string, readonly SceneRange[]> = {
+    "https://kuchnia-domowa.pl/dania-glowne/159-tortilla-z-kurczakiem": [
+      [13, () => import("./ChickenTortilla.svelte")],
+    ],
+    "https://kuchnia-domowa.pl/dania-glowne/206-risotto-z-kurczakiem": [
+      [18, () => import("./RisottoWithChicken.svelte")],
+    ],
+    "https://kuchnia-domowa.pl/dania-glowne/215-tortellini-z-brokulem": [
+      [16, () => import("./TortelliniWithBroccoli.svelte")],
+    ],
+    "https://kuchnia-domowa.pl/dania-glowne/223-filety-z-kurczaka-zapiekane-z-krakersami": [
+      [13, () => import("./BakedChickenBreastsWithCrackers.svelte")],
+    ],
+    "https://kuchnia-domowa.pl/dania-glowne/224-kotlety-ziemniaczano-kalafiorowo-brokulowe": [
+      [18, () => import("./PotatoCauliflowerAndBroccoliCutlets.svelte")],
+    ],
+    "https://kuchnia-domowa.pl/dania-glowne/227-makaron-z-miesem-brokulem-w-sosie-pieczarkowym": [
+      [18, () => import("./PastaWithPorkAndBroccoliInMushroomSauce.svelte")],
+    ],
+    "https://kuchnia-domowa.pl/dania-glowne/255-kurczak-w-ziolach": [
+      [20, () => import("./ChickenWithHerbs.svelte")],
+    ],
+    "https://kuchnia-domowa.pl/dania-glowne/332-marchewkowe-pancakes": [
+      [11, () => import("./CarrotPancakes.svelte")],
+    ],
     "https://kuchnia-domowa.pl/dania-glowne/338-chili-con-carne": [
       [15, () => import("./ChiliConCarne.svelte")],
     ],
