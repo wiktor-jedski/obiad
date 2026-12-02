@@ -9,7 +9,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "typecheck": "bun ./tools/prepare-meal-images.ts && NODE_OPTIONS=\"${NODE_OPTIONS:---max-old-space-size=6144}\" svelte-check --tsconfig ./tsconfig.json",
+    "typecheck": "NODE_OPTIONS=\"${NODE_OPTIONS:---max-old-space-size=6144}\" svelte-check --tsconfig ./tsconfig.json",
     "lint": "oxlint",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

@@ -1,9 +1,9 @@
-import "../../tools/prepare-meal-images";
 import {
   animationRegistry,
   animationTools,
+  imageRegistry,
   sceneFiles,
-} from "../../tools/catalog-animations";
+} from "../../tools/catalog-artwork";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
 import { plugin } from "bun";
 import { existsSync, readFileSync } from "node:fs";
@@ -53,9 +53,15 @@ const svelteServerEntryFilter = /svelte[\\/]src[\\/]index-server\.js$/;
 plugin({
   name: "obiad-component-test-svelte",
   setup(build) {
-    build.onResolve({ filter: /^@catalog-animations$/ }, () => ({
-      path: animationRegistry,
-    }));
+    for (const [name, path] of [
+      ["@catalog-images", imageRegistry],
+      ["@catalog-animations", animationRegistry],
+    ]) {
+      build.module(name, () => ({
+        contents: `export * from ${JSON.stringify(path)};`,
+        loader: "js",
+      }));
+    }
     build.onResolve({ filter: /^@catalog-scene-files\// }, ({ path }) => ({
       path: join(sceneFiles, path.slice("@catalog-scene-files/".length)),
     }));

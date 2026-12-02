@@ -9,3 +9,13 @@ interface ImportMetaEnv {
     string,
   ][];
 }
+
+declare module "@catalog-images" {
+  /** Image URLs for the catalog selected by the build. */
+  export const mealImages: ReadonlyMap<string, string>;
+}
+
+declare module "@catalog-animations" {
+  /** Scene loaders for the catalog selected by the build. */
+  export const scenes: ReadonlyMap<number, import("./lib/components/scene-types").SceneLoader>;
+}

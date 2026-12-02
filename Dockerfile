@@ -35,12 +35,12 @@ COPY frontend/ ./
 COPY api/ /src/api/
 COPY .release/images/ /src/.release/images/
 COPY .release/recipe-assets/ /src/.release/recipe-assets/
-COPY .release/generated-meal-images.ts .release/release.json /src/.release/
+COPY .release/release.json /src/.release/
 RUN test -f /src/.release/recipe-assets/generated-meal-animations.ts && \
-    cp /src/.release/generated-meal-images.ts src/lib/assets/generated-meal-images.ts && \
+    test -f /src/.release/recipe-assets/generated-meal-images.ts && \
     bun --bun run generate:api && \
     OBIAD_RECIPE_ASSETS=/src/.release/recipe-assets \
-    OBIAD_CATALOG_ANIMATIONS=1 \
+    OBIAD_CATALOG_ARTWORK=1 \
     VITE_DATA_COMMIT="$(bun -e 'console.log(require("../.release/release.json").dataCommit)')" bun --bun run build && \
     cp /src/.release/release.json dist/
 
