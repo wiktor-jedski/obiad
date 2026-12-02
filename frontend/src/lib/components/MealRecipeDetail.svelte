@@ -124,7 +124,17 @@
 </section>
 
 <section class="mt-8" aria-labelledby="meal-recipe-heading">
-  <h2 id="meal-recipe-heading" class="mb-3 text-xl font-semibold">
+  <h2
+    id="meal-recipe-heading"
+    tabindex="-1"
+    class="mb-3 scroll-mt-3 text-xl font-semibold"
+    {@attach (heading) => {
+      if (window.location.hash === `#${heading.id}`) {
+        heading.focus({ preventScroll: true });
+        heading.scrollIntoView({ block: "start", behavior: "instant" });
+      }
+    }}
+  >
     {dictionary.recipeHeading()}
   </h2>
   {#if Math.abs(scale - 1) > Number.EPSILON}
