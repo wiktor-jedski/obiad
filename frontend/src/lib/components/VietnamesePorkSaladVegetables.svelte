@@ -39,13 +39,13 @@
 {:else if step===22}{@render chilliCut(p)}
 {:else if step===19}
   {@const t=14*part(p,.032,.95)}{@const n=Math.min(13,Math.floor(t))}{@const f=t-n}
+  {@const next=-1+(n+1)*4.88}{@const reach=.06+.53*(52+44*Math.sqrt(Math.max(.04,1-(next/70)**2)))/99}
+  {@const taken=n+(f>=reach?(n===13?2:1):0)}{@const start=-1+taken*4.88}
   {@render board()}
   <defs><clipPath id="{id}-quarter"><rect x="-.9" y="-49" width="73" height="99"/></clipPath>
     <g id="{id}-wedge" clip-path="url(#{id}-quarter)">{@render half()}<path d="M0 -46Q2 -17 0 43" fill="none" stroke="#a8b785" stroke-width="2"/></g>
   </defs>
   <g transform="translate(144 123) scale(1.47 .87)">
-    {@const next=-1+(n+1)*4.88}{@const reach=.06+.53*(52+44*Math.sqrt(Math.max(.04,1-(next/70)**2)))/99}
-    {@const taken=n+(f>=reach?(n===13?2:1):0)}{@const start=-1+taken*4.88}
     <clipPath id="{id}-uncut"><rect x={start} y="-50" width={74-start} height="99"/></clipPath>
     {#if taken<15}<use href="#{id}-wedge" clip-path="url(#{id}-uncut)"/>{/if}
     {#each strips as i (i)}
