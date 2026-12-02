@@ -1,7 +1,7 @@
 <svelte:options namespace="svg" />
 
 <script module lang="ts">
-  import { mushroom } from "./SoupPot.svelte";
+  import { mushroom } from "./ButtonMushroomSlices.svelte";
   import { ease, mix, part } from "./ZucchiniKitchen.svelte";
   import { bowl } from "./KitchenWok.svelte";
 

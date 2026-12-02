@@ -7,7 +7,7 @@
   import { ring } from './PotatoSaladFood.svelte';
   import { bite } from './SamlarKariKhmerRedCurryFood.svelte';
   import { bowl } from './KitchenWok.svelte';
-  import { spatula } from './ZucchiniFrying.svelte';
+  import { spatula } from './SlottedSpatula.svelte';
   export { piece, riceBase, stirrer, drizzle, crumbs };
   export type Kind = 'chicken'|'egg'|'onion'|'carrot'|'pea'|'aromatic'|'white'|'green'|'rice';
   function scatter(kind:Kind,n:number,phase:number,size:number){

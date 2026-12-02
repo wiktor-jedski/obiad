@@ -3,7 +3,7 @@
 <script module lang="ts">
   import { defs as poultryDefs, portion } from './BrownStewChickenFood.svelte';
   import { towel } from './RatatouilleFood.svelte';
-  import { tongs } from './KatsuCoating.svelte';
+  import { tongs } from './TongsAndShaker.svelte';
   import { part } from './ZucchiniKitchen.svelte';
 
   export { definitions, wing, paper, grip };

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Package the pinned production catalog, images, and recipes for Docker builds."""
+"""Package the pinned catalog, images, recipes, and optional animation sources."""
 
 from __future__ import annotations
 
@@ -58,21 +58,50 @@ def export_catalog(path: Path) -> list[dict]:
     return json.loads(path.read_text())["foodObjects"]
 
 
-def prepare_preview_recipes(catalog: Path, temporary: Path) -> Path | None:
+def animation_sources(data: Path, commit: str) -> list[Path]:
+    """Select the pinned flat source tree, never ignored or untracked local artwork."""
+    directory = data / "animations"
+    names = git(data, "ls-tree", "-r", "--name-only", "-z", commit, "--", "animations/")
+    files = [data / name for name in names.split("\0") if name]
+    if directory / "scenes.ts" not in files:
+        return []
+    if any(path.parent != directory or path.is_symlink() or not path.is_file() for path in files):
+        raise ValueError("animation sources must be regular files directly under data/animations")
+    return files
+
+
+def stage_animations(data: Path, commit: str, target: Path) -> None:
+    """Give Docker a directory to copy even when the pinned catalog has no registry."""
+    target.mkdir()
+    for path in animation_sources(data, commit):
+        shutil.copyfile(path, target / path.name)
+
+
+def matching_preview_meals(selected: list[dict], pinned: list[dict]) -> list[dict]:
+    """An ID or source URL alone cannot establish that two recipes are the same."""
+    canonical = {item["id"]: item for item in pinned}
+    return [item for item in selected if item == canonical.get(item["id"])]
+
+
+def prepare_preview_recipes(catalog: Path, temporary: Path) -> tuple[Path, bool] | None:
     """Prepare details only for selected rows identical to the pinned export."""
     if not (DATA / "meals").is_dir():
         return None
     commit = data_commit()
-    canonical = {item["id"]: item for item in export_catalog(temporary / "pinned.json")}
+    pinned = export_catalog(temporary / "pinned.json")
     selected = json.loads(catalog.read_text())["foodObjects"]
-    matches = [item for item in selected if item == canonical.get(item["id"])]
+    matches = matching_preview_meals(selected, pinned)
     if not matches:
         return None
     output = temporary / "recipe-assets"
     write_recipe_assets(output, matches, read_records(DATA / "meals"), DATA / "ingredients")
+    # Vite reads the checkout directly in a preview. Do not resolve ignored local sources.
+    animations = bool(animation_sources(DATA, commit)) and not git(
+        DATA, "ls-files", "--others", "-z", "--", "animations/"
+    )
     if data_commit() != commit:
         raise ValueError("data changed during preview preparation")
-    return output
+    return output, animations
 
 
 def prepare() -> None:
@@ -89,6 +118,7 @@ def prepare() -> None:
             raise ValueError("catalog IDs do not match the pinned Meal records")
         recipes = release / "recipe-assets"
         write_recipe_assets(recipes, objects, meals, DATA / "ingredients")
+        stage_animations(DATA, commit, release / "animations")
         (release / "images").mkdir()
         images = {}
         imports = []

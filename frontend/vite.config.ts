@@ -1,8 +1,12 @@
 import "./tools/prepare-meal-images.ts";
+import {
+  animationRegistry,
+  animationTools,
+} from "./tools/catalog-animations.ts";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
 import tailwindcss from "@tailwindcss/vite";
 import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { dirname, resolve } from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
@@ -13,6 +17,12 @@ const publicDir = recipeAssets ? resolve(recipeAssets, "public") : "public";
 
 export default defineConfig({
   publicDir,
+  resolve: {
+    alias: {
+      "@catalog-animations": animationRegistry,
+      "@animation-tools": animationTools,
+    },
+  },
   define: {
     "import.meta.env.OBIAD_RECIPE_INDEX": recipeAssets
       ? readFileSync(resolve(recipeAssets, "index.json"), "utf8")
@@ -24,6 +34,7 @@ export default defineConfig({
       allow: [
         fileURLToPath(new URL(".", import.meta.url)),
         fileURLToPath(new URL("../data/images", import.meta.url)),
+        dirname(animationRegistry),
         resolve(publicDir),
       ],
     },

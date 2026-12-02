@@ -307,6 +307,7 @@ def run_stack(catalog_path: Path | None = None) -> None:
 
             frontend_env = os.environ.copy()
             frontend_env.pop("OBIAD_RECIPE_ASSETS", None)
+            frontend_env["OBIAD_CATALOG_ANIMATIONS"] = "0"
             if selected_catalog is None:
                 print("Migrations applied and application-owned dummy catalog loaded.")
             else:
@@ -322,9 +323,11 @@ def run_stack(catalog_path: Path | None = None) -> None:
                 )
                 print(f"Migrations applied and selected catalog loaded: {selected_catalog}")
                 try:
-                    assets = prepare_preview_recipes(snapshot, Path(temp_dir))
-                    if assets is not None:
+                    preview = prepare_preview_recipes(snapshot, Path(temp_dir))
+                    if preview is not None:
+                        assets, animations = preview
                         frontend_env["OBIAD_RECIPE_ASSETS"] = str(assets)
+                        frontend_env["OBIAD_CATALOG_ANIMATIONS"] = "1" if animations else "0"
                 except (OSError, ValueError, KeyError, TypeError, subprocess.CalledProcessError) as error:
                     # Catalog search does not require the pinned authoring tools or data.
                     print(f"Recipe details unavailable: {error}", file=sys.stderr)

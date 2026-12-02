@@ -2,9 +2,9 @@
 
 <script module lang="ts">
   import { bowl, ease, mix } from './ZucchiniKitchen.svelte';
-  import { shaker } from './KatsuCoating.svelte';
+  import { shaker } from './TongsAndShaker.svelte';
   import { onion } from './ChickenCouscousFood.svelte';
-  import { mushroomSection } from './SoupPrep.svelte';
+  import { mushroomSection } from './ButtonMushroomSlices.svelte';
   function stirAmount(angle: number) { return Math.min(1,angle); }
   export { strip, stick, butter, fond, vegetables, sauce, beefBowl, seasoning };
   export const batch = [[-37,-5,-16],[-6,-11,6],[28,-7,18],[-28,8,7],[4,6,-13],[37,8,-8]];

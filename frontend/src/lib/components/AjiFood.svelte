@@ -3,7 +3,7 @@
 <script module lang="ts">
   import ChickenBreast from './ChickenBreast.svelte';
   import SoupVessel from './SoupVessel.svelte';
-  import { burner } from './RisottoPot.svelte';
+  import { burner } from './RisottoTools.svelte';
   import { sites } from './MejadraKitchen.svelte';
 
   export { pot, bubbles, meat, bone, chile, cleanedChile, chickenStrip, aromatic, pecan, eggFace, eggQuarter, olive, jug };

@@ -6,7 +6,7 @@
   import { dish } from './PorkChopsInMustardCreamSauceFood.svelte';
   import { seasoningBit } from './ChiliConCarneFood.svelte';
   import { spoon, part, mix, ease } from './ZucchiniKitchen.svelte';
-  import { shaker } from './KatsuCoating.svelte';
+  import { shaker } from './TongsAndShaker.svelte';
 
   export { bread, mixture, meatball, cheese, casserole, scatter };
   export const portions = [[108,114],[161,108],[214,114],[82,130],[133,133],[187,133],[237,130]];

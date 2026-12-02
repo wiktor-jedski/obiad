@@ -2,7 +2,7 @@
 
 <script module lang="ts">
   import { sites } from "./MejadraKitchen.svelte";
-  import { mushroom } from "./SoupPot.svelte";
+  import { mushroom } from "./ButtonMushroomSlices.svelte";
   import { chopped } from "./ChickenCouscousFood.svelte";
   import { bite } from "./StuffedPepperFood.svelte";
   const morsels = sites(39),

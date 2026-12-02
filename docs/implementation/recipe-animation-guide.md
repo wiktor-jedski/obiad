@@ -10,6 +10,8 @@ Use [Mushroom soup with buckwheat](../../data/meals/280-mushroom-soup-with-buckw
 - If a title and an ingredient list disagree, compare the method and quantities with the original author’s recipe. In [Honey teriyaki salmon](../../data/meals/234-honey-teriyaki-salmon.json), the four tablespoons measure the honey, not the sesame garnish.
 - Settle the step list before drawing. Connect each scene to its position in that list. If the list changes, check the drawings against the new captions, including the steps after the change.
 
+Keep the step list and its drawings in the same data repository. Put meal-specific Svelte files in `data/animations/`. In [the catalog registry](../../data/animations/scenes.ts), use the recipe source as the key. Each entry gives the last step a drawing covers and a lazy import of that drawing. Keep the entries in step order.
+
 ## Draw the action
 
 Use code-drawn SVG, not video. Show the tool without hands. Keep the drawing simple enough to read on a phone. Use the same drawing or motion again when it describes the same operation. Do not use the same result for different cuts.
@@ -31,6 +33,8 @@ Check the shared drawings before making a new one:
 - Reuse the [salmon fillet](../../frontend/src/lib/components/SalmonFillet.svelte) and [chicken breast](../../frontend/src/lib/components/ChickenBreast.svelte) drawings. Keep the same outline when the food moves, browns or takes a coating.
 
 If a needed tool exists only inside another scene, extract the approved drawing when a second meal needs it. Share the shape; keep the motion with the cooking step. Before assigning a batch, identify any tools the meals have in common.
+
+Import shared tools from `@animation-tools/` (for example, `@animation-tools/ChefKnife.svelte`). Import other drawings from this catalog with a relative path. The shared viewer and tools must not import meal-specific drawings.
 
 | Rule | What to check | Approved example |
 | --- | --- | --- |

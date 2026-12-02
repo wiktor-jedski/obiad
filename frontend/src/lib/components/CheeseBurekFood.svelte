@@ -3,7 +3,7 @@
 <script module lang="ts">
   import { mix } from './ZucchiniKitchen.svelte';
   import { curd } from './PierogiFood.svelte';
-  import { dough } from './PierogiDough.svelte';
+  import { dough } from './DoughAndRollingPin.svelte';
   import { tray } from './FalafelPitaFood.svelte';
   export { doughHalf, cream, filling, tin, ring, cutFace, foil };
 

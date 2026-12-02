@@ -3,7 +3,7 @@
 <script module lang="ts">
   import { ease, part } from './ZucchiniKitchen.svelte';
   import { sites } from './MejadraKitchen.svelte';
-  import { shaker } from './KatsuCoating.svelte';
+  import { shaker } from './TongsAndShaker.svelte';
 
   export { breast, piece, cherry, thyme, spicePass, fat, gravy, ripples, onionBit };
   export const breasts = [{x:99,y:113}, {x:214,y:124}];

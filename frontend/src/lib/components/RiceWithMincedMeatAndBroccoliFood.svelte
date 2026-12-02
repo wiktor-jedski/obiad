@@ -2,12 +2,12 @@
 
 <script module lang="ts">
   import { sites, rice } from './MejadraKitchen.svelte';
-  import { grain, portion } from './RisottoPot.svelte';
+  import { grain, portion } from './RisottoTools.svelte';
   import { mince } from './CabbageRollFood.svelte';
   import { chunk } from './RatatouilleFood.svelte';
   import { floret } from './TofuStirFryFood.svelte';
   import { bowl, onionDie, part, mix, ease } from './ZucchiniKitchen.svelte';
-  import { shaker } from './KatsuCoating.svelte';
+  import { shaker } from './TongsAndShaker.svelte';
   import WoodenSpoon from './WoodenSpoon.svelte';
 
   export const crumbs = sites(38);

@@ -1,4 +1,8 @@
 import "../../tools/prepare-meal-images";
+import {
+  animationRegistry,
+  animationTools,
+} from "../../tools/catalog-animations";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
 import { plugin } from "bun";
 import { existsSync, readFileSync } from "node:fs";
@@ -48,6 +52,21 @@ const svelteServerEntryFilter = /svelte[\\/]src[\\/]index-server\.js$/;
 plugin({
   name: "obiad-component-test-svelte",
   setup(build) {
+    build.onResolve({ filter: /^@catalog-animations$/ }, () => ({
+      path: animationRegistry,
+    }));
+    build.onResolve({ filter: /^@animation-tools\// }, ({ path }) => ({
+      path: Bun.resolveSync(
+        `./${path.slice("@animation-tools/".length)}`,
+        animationTools,
+      ),
+    }));
+    // Catalog components compile outside frontend/node_modules' lookup tree.
+    build.onResolve({ filter: /^svelte(?:\/|$)/ }, ({ path, importer }) => {
+      if (dirname(importer) === dirname(animationRegistry)) {
+        return { path: Bun.resolveSync(path, import.meta.dir) };
+      }
+    });
     build.onLoad({ filter: svelteServerEntryFilter }, () => ({
       contents: readFileSync(svelteClientEntry, "utf8"),
       loader: "js",

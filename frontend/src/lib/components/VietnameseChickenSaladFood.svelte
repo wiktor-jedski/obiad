@@ -7,7 +7,7 @@
   import { chilli } from './SesameCucumberSaladFood.svelte';
   import { mint } from './PotatoSaladFood.svelte';
   import { halfMoon } from './ThaiRiceNoodleSaladFood.svelte';
-  import { radishSlice } from './BulgarianGreenSaladPrep.svelte';
+  import { radishSlice } from './RadishAndCucumberSlices.svelte';
   import { shred } from './ChickenSaladWithMushroomsAndBaconFood.svelte';
   export { dressing, aromatics, ribbon, kernel, ingredient, noodles, toppings, crumbs, grain, zestBits, chilliBits };
   const zestBits=sites(18), chilliBits=sites(16);

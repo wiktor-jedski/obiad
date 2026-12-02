@@ -2,7 +2,7 @@
 
 <script module lang="ts">
   import { bowl, ease, mix, part } from './ZucchiniKitchen.svelte';
-  import { yolk } from './CarbonaraEggs.svelte';
+  import { yolk } from './EggYolk.svelte';
   import { sites } from './MejadraKitchen.svelte';
   import { longGrain } from './CurryRiceWithChickenFood.svelte';
   export { wedge, curd, eggBowl, oil, eggSheet, juice, crumbs, rice };

@@ -5,7 +5,7 @@
   import { sites } from './MejadraKitchen.svelte';
   import { mash } from './PierogiFood.svelte';
   import { spoon, part, mix, ease } from './ZucchiniKitchen.svelte';
-  import { shaker } from './KatsuCoating.svelte';
+  import { shaker } from './TongsAndShaker.svelte';
 
   export { chop, cap, dish, onions, casserole, glaze, ribbon, cabbageMash, seasoning };
   export const chops = [[98,111],[160,107],[222,111],[98,135],[160,133],[222,135]];

@@ -3,7 +3,7 @@
   import SoupVessel from './SoupVessel.svelte';
   import { bowl, mix, onionDie } from './ZucchiniKitchen.svelte';
   import { sites } from './MejadraKitchen.svelte';
-  import { fridge } from './BreadOmeletteLeftovers.svelte';
+  import { fridge } from './OpenRefrigerator.svelte';
   import { snowflake } from './CurryRiceWithChickenFood.svelte';
   export { shell, meat, frond, bulb, vegetable, prawnBit, pot, surface, simmer, grit, soupBowl, coldCabinet, liddedBowl };
   export const stock = '#bc6142', strained = '#bf694b', blended = '#c87a53', cream = '#e59a70';

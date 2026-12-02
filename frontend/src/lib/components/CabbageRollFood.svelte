@@ -1,7 +1,7 @@
 <svelte:options namespace="svg" />
 
 <script module lang="ts">
-  import { grain } from "./RisottoPot.svelte";
+  import { grain } from "./RisottoTools.svelte";
   import { sites } from "./MejadraKitchen.svelte";
   const grains = sites(46),
     bits = sites(18);

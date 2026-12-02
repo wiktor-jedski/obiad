@@ -4,7 +4,7 @@
   import SoupVessel from './SoupVessel.svelte';
   import { sites } from './MejadraKitchen.svelte';
   import { bowl } from './ZucchiniKitchen.svelte';
-  import { yolk } from './CarbonaraEggs.svelte';
+  import { yolk } from './EggYolk.svelte';
 
   export { elbow, cheddar, pot, egg, saltBowl, filling, heap, crumb };
   export const pasta = sites(38).sort((a,b) => a.y-b.y);

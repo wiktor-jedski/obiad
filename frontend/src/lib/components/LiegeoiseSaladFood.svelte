@@ -4,7 +4,7 @@
   import { sites } from './MejadraKitchen.svelte';
   import { onionDie, part, mix, ease } from './ZucchiniKitchen.svelte';
   import { garnish } from './PotatoSaladFood.svelte';
-  import { shaker } from './KatsuCoating.svelte';
+  import { shaker } from './TongsAndShaker.svelte';
   export { wedge, pod, tip, strip, eggRound, piece, season };
   export const kinds = ['potato','bean','bacon','onion','parsley'] as const;
   type Kind = typeof kinds[number];

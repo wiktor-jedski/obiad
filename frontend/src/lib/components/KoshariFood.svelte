@@ -1,7 +1,7 @@
 <svelte:options namespace="svg" />
 <script module lang="ts">
   import { lentil, sites } from './MejadraKitchen.svelte';
-  import { grain } from './RisottoPot.svelte';
+  import { grain } from './RisottoTools.svelte';
   import { ease, mix, part, spoon } from './ZucchiniKitchen.svelte';
   import { tipPose } from './PastaWithMincedMeatAndSpinachFood.svelte';
   import { bowl } from './ZucchiniKitchen.svelte';

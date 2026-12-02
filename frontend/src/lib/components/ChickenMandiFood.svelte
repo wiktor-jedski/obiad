@@ -3,7 +3,7 @@
   import { defs, portion } from './BrownStewChickenFood.svelte';
   import { pot } from './OssobucoFood.svelte';
   import { rice, cover } from './BeefMandiFood.svelte';
-  import { timer } from './PadThai.svelte';
+  import { timer } from './KitchenTimer.svelte';
   export { definitions, chicken, flock, ricePot, minutes };
   // Leave the middle free for the foil cup. The thick front breast is also the probe site.
   export const pieces = [

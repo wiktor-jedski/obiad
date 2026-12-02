@@ -4,7 +4,7 @@
   import { strip } from './BeefStroganoffFood.svelte';
   import { coin } from './BeefStewFood.svelte';
   import { onionMoon } from './GyrosWithPastaAndVegetablesFood.svelte';
-  import { mushroomSection } from './SoupPrep.svelte';
+  import { mushroomSection } from './ButtonMushroomSlices.svelte';
   import { chunk } from './RatatouilleFood.svelte';
   import { spoon, bowl, ease, part, mix } from './ZucchiniKitchen.svelte';
   import { stream } from './OssobucoFood.svelte';

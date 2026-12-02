@@ -3,7 +3,7 @@
 <script module lang="ts">
   import { cube } from './BeefStewFood.svelte';
   import { bay, pot } from './OssobucoFood.svelte';
-  import { shaker } from './KatsuCoating.svelte';
+  import { shaker } from './TongsAndShaker.svelte';
   import { mix, ease } from './ZucchiniKitchen.svelte';
 
   export { chunk, broth, bulb, leaf, shreds, seasoned, seasoning };
