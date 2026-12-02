@@ -10,10 +10,7 @@
   let index = $state(0);
   let viewer: HTMLDivElement;
   const step = $derived(index + 1);
-  const loadScene = $derived(
-    scenes[recipe.source]?.find(([last]) => step <= last)?.[1],
-  );
-  const sceneModule = $derived(loadScene?.());
+  const sceneModule = $derived(scenes.get(recipe.id)?.());
 
   function fromList(next: number) {
     index = next;

@@ -6,13 +6,19 @@ import { fileURLToPath } from "node:url";
 const frontend = fileURLToPath(new URL("../", import.meta.url));
 /** Directory containing the frontend's shared drawing tools. */
 export const animationTools = resolve(frontend, "src/lib/components");
-const registry = resolve(frontend, "../data/animations/scenes.ts");
-// An explicit recipe bundle need not come from the sibling data checkout.
-const useCheckout =
-  process.env.OBIAD_CATALOG_ANIMATIONS ??
-  (process.env.OBIAD_RECIPE_ASSETS ? "0" : "1");
-/** Registry to use for this build or test run. */
+const assets = process.env.OBIAD_RECIPE_ASSETS;
+/** Directory containing the scene files selected for this build. */
+export const sceneFiles = assets
+  ? resolve(assets, "animations")
+  : resolve(frontend, "../data/animations");
+const registry = resolve(
+  assets ?? resolve(frontend, "src/lib/assets"),
+  "generated-meal-animations.ts",
+);
+// Use a supplied bundle's code only when its caller has enabled it.
+const enabled = process.env.OBIAD_CATALOG_ANIMATIONS ?? (assets ? "0" : "1");
+/** Generated imports for this build, or the empty map for a catalog without artwork. */
 export const animationRegistry =
-  useCheckout === "1" && existsSync(registry)
+  enabled === "1" && existsSync(registry)
     ? realpathSync(registry)
     : resolve(frontend, "src/lib/empty-scenes.ts");

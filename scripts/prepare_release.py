@@ -10,6 +10,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tarfile
 import tempfile
 from pathlib import Path
 
@@ -58,23 +59,46 @@ def export_catalog(path: Path) -> list[dict]:
     return json.loads(path.read_text())["foodObjects"]
 
 
-def animation_sources(data: Path, commit: str) -> list[Path]:
-    """Select the pinned flat source tree, never ignored or untracked local artwork."""
-    directory = data / "animations"
-    names = git(data, "ls-tree", "-r", "--name-only", "-z", commit, "--", "animations/")
-    files = [data / name for name in names.split("\0") if name]
-    if directory / "scenes.ts" not in files:
-        return []
-    if any(path.parent != directory or path.is_symlink() or not path.is_file() for path in files):
-        raise ValueError("animation sources must be regular files directly under data/animations")
-    return files
+def stage_animations(data: Path, commit: str, entries: set[str], output: Path) -> None:
+    """Include pinned sibling components for the selected animation entry points."""
+    if not entries:
+        return
+    with tempfile.TemporaryFile() as archive:
+        subprocess.run(
+            ["git", "-C", str(data), "archive", "--format=tar", commit, "--",
+             ":(top,glob)animations/*.svelte"],
+            stdout=archive, check=True,
+        )
+        archive.seek(0)
+        staged = set()
+        with tarfile.open(fileobj=archive, mode="r:") as sources:
+            for source in sources:
+                if source.isdir():
+                    continue
+                if not source.isfile() or Path(source.name).parent != Path("animations"):
+                    raise ValueError("animation sources must be regular files directly under data/animations")
+                sources.extract(source, output, filter="data")
+                staged.add(source.name)
+    if missing := entries - staged:
+        raise ValueError(f"animation sources absent from the pinned revision: {sorted(missing)}")
 
 
-def stage_animations(data: Path, commit: str, target: Path) -> None:
-    """Give Docker a directory to copy even when the pinned catalog has no registry."""
-    target.mkdir()
-    for path in animation_sources(data, commit):
-        shutil.copyfile(path, target / path.name)
+def write_recipe_bundle(
+    output: Path, data: Path, commit: str, objects: list[dict], meals: dict[int, dict]
+) -> None:
+    """Build public recipes and private import code from exactly the same Meal selection."""
+    write_recipe_assets(output, objects, meals, data / "ingredients")
+    with tempfile.NamedTemporaryFile(mode="w", suffix=".json") as selection:
+        json.dump({"foodObjects": [{"id": item["id"]} for item in objects]}, selection)
+        selection.flush()
+        subprocess.run(
+            ["uv", "run", "--project", str(data), "--frozen", "obiad-generate-meal-animations",
+             "--output", str(output / "generated-meal-animations.ts"), "--catalog", selection.name],
+            cwd=data, check=True,
+        )
+    selected = (meals[item["id"]] for item in objects)
+    entries = {meal["animation_path"] for meal in selected if "animation_path" in meal}
+    stage_animations(data, commit, entries, output)
 
 
 def matching_preview_meals(selected: list[dict], pinned: list[dict]) -> list[dict]:
@@ -83,7 +107,7 @@ def matching_preview_meals(selected: list[dict], pinned: list[dict]) -> list[dic
     return [item for item in selected if item == canonical.get(item["id"])]
 
 
-def prepare_preview_recipes(catalog: Path, temporary: Path) -> tuple[Path, bool] | None:
+def prepare_preview_recipes(catalog: Path, temporary: Path) -> Path | None:
     """Prepare details only for selected rows identical to the pinned export."""
     if not (DATA / "meals").is_dir():
         return None
@@ -94,14 +118,10 @@ def prepare_preview_recipes(catalog: Path, temporary: Path) -> tuple[Path, bool]
     if not matches:
         return None
     output = temporary / "recipe-assets"
-    write_recipe_assets(output, matches, read_records(DATA / "meals"), DATA / "ingredients")
-    # Vite reads the checkout directly in a preview. Do not resolve ignored local sources.
-    animations = bool(animation_sources(DATA, commit)) and not git(
-        DATA, "ls-files", "--others", "-z", "--", "animations/"
-    )
+    write_recipe_bundle(output, DATA, commit, matches, read_records(DATA / "meals"))
     if data_commit() != commit:
         raise ValueError("data changed during preview preparation")
-    return output, animations
+    return output
 
 
 def prepare() -> None:
@@ -117,8 +137,7 @@ def prepare() -> None:
         if set(meals) != {item["id"] for item in objects}:
             raise ValueError("catalog IDs do not match the pinned Meal records")
         recipes = release / "recipe-assets"
-        write_recipe_assets(recipes, objects, meals, DATA / "ingredients")
-        stage_animations(DATA, commit, release / "animations")
+        write_recipe_bundle(recipes, DATA, commit, objects, meals)
         (release / "images").mkdir()
         images = {}
         imports = []

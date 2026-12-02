@@ -2,6 +2,7 @@ import "./tools/prepare-meal-images.ts";
 import {
   animationRegistry,
   animationTools,
+  sceneFiles,
 } from "./tools/catalog-animations.ts";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
 import tailwindcss from "@tailwindcss/vite";
@@ -21,6 +22,7 @@ export default defineConfig({
     alias: {
       "@catalog-animations": animationRegistry,
       "@animation-tools": animationTools,
+      "@catalog-scene-files": sceneFiles,
     },
   },
   define: {
@@ -35,6 +37,7 @@ export default defineConfig({
         fileURLToPath(new URL(".", import.meta.url)),
         fileURLToPath(new URL("../data/images", import.meta.url)),
         dirname(animationRegistry),
+        sceneFiles,
         resolve(publicDir),
       ],
     },

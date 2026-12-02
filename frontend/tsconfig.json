@@ -6,9 +6,10 @@
     "allowImportingTsExtensions": true,
     "paths": {
       "@catalog-animations": [
-        "../data/animations/scenes.ts",
+        "./src/lib/assets/generated-meal-animations.ts",
         "./src/lib/empty-scenes.ts"
       ],
+      "@catalog-scene-files/*": ["../data/animations/*"],
       "@animation-tools/*": ["./src/lib/components/*"]
     },
     "lib": ["ES2024", "DOM", "DOM.Iterable"],

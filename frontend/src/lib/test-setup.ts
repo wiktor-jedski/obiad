@@ -2,6 +2,7 @@ import "../../tools/prepare-meal-images";
 import {
   animationRegistry,
   animationTools,
+  sceneFiles,
 } from "../../tools/catalog-animations";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
 import { plugin } from "bun";
@@ -55,6 +56,9 @@ plugin({
     build.onResolve({ filter: /^@catalog-animations$/ }, () => ({
       path: animationRegistry,
     }));
+    build.onResolve({ filter: /^@catalog-scene-files\// }, ({ path }) => ({
+      path: join(sceneFiles, path.slice("@catalog-scene-files/".length)),
+    }));
     build.onResolve({ filter: /^@animation-tools\// }, ({ path }) => ({
       path: Bun.resolveSync(
         `./${path.slice("@animation-tools/".length)}`,
@@ -63,7 +67,7 @@ plugin({
     }));
     // Catalog components compile outside frontend/node_modules' lookup tree.
     build.onResolve({ filter: /^svelte(?:\/|$)/ }, ({ path, importer }) => {
-      if (dirname(importer) === dirname(animationRegistry)) {
+      if (dirname(importer) === sceneFiles) {
         return { path: Bun.resolveSync(path, import.meta.dir) };
       }
     });

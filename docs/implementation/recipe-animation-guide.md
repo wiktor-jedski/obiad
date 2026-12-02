@@ -10,7 +10,7 @@ Use [Mushroom soup with buckwheat](../../data/meals/280-mushroom-soup-with-buckw
 - If a title and an ingredient list disagree, compare the method and quantities with the original author’s recipe. In [Honey teriyaki salmon](../../data/meals/234-honey-teriyaki-salmon.json), the four tablespoons measure the honey, not the sesame garnish.
 - Settle the step list before drawing. Connect each scene to its position in that list. If the list changes, check the drawings against the new captions, including the steps after the change.
 
-Keep the step list and its drawings in the same data repository. Put meal-specific Svelte files in `data/animations/`. In [the catalog registry](../../data/animations/scenes.ts), use the recipe source as the key. Each entry gives the last step a drawing covers and a lazy import of that drawing. Keep the entries in step order.
+Put meal-specific Svelte files in `data/animations/`. Set `animation_path` in the meal JSON to the entry file, for example `"animations/SnertDutchSplitPeaSoup.svelte"`. The entry receives `step` and `progress`. If different files draw different steps, select the file inside the entry. Preview and release builds generate the imports. For a local frontend map, run `uv run obiad-generate-meal-animations` from `data/`. Do not edit the generated map.
 
 ## Draw the action
 
