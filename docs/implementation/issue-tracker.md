@@ -424,4 +424,4 @@ Status: ready-for-human
 
 Use the action-only viewer from `prototype/meal-step-viewer` at `1f732a4a7b`. The cook selects the step. Only the drawing repeats. Use the same viewer for recipes without drawings. Mushroom soup with buckwheat (meal 280) is the approved reference.
 
-Author and review each complete meal in the working app. Follow the [recipe animation guide](recipe-animation-guide.md) before starting another meal.
+Author and review each complete meal in the working app. Follow the [recipe animation guide](animations/recipe-animation-guide.md) before starting another meal.
