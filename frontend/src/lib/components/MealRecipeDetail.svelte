@@ -141,7 +141,7 @@
     <p class="mb-3 text-dark-secondary">{dictionary.scaledRecipeNote()}</p>
   {/if}
   {#if recipe.steps.length}
-    <RecipeStepGuide {recipe} {language} />
+    <RecipeStepGuide {recipe} {dictionary} />
   {/if}
 </section>
 

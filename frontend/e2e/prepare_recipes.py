@@ -27,10 +27,7 @@ def prepare(work: Path) -> None:
             "id": meal_id, "names": food["names"], "source": food["source"],
             "yield": {"method": "summed_input_mass", "value": 800}, "nutrition_basis": "g",
             "composition": [{"ingredient_id": 1, "quantity_g": 600}, {"ingredient_id": 2, "quantity_g": 200}],
-            "steps": [
-                {"en": "Mix in 200 g of tomato.", "pl": "Dodaj 200 g pomidora i wymieszaj."},
-                {"en": "Cook for 15 minutes.", "pl": "Gotuj przez 15 minut."},
-            ],
+            "steps": ["Mix in 200 g of tomato.", "Cook for 15 minutes."],
         }
         if meal_id == 1:
             meal["to_taste"] = [3]

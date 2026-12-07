@@ -1,14 +1,11 @@
 <script lang="ts">
   import { scenes } from "@catalog-animations";
-  import { getDictionary, type InterfaceLanguage } from "../i18n";
+  import type { Messages } from "../i18n";
   import type { MealRecipe } from "../recipes";
   import RecipeAnimation from "./RecipeAnimation.svelte";
 
-  let {
-    recipe,
-    language,
-  }: { recipe: MealRecipe; language: InterfaceLanguage } = $props();
-  const dictionary = $derived(getDictionary(language));
+  let { recipe, dictionary }: { recipe: MealRecipe; dictionary: Messages } =
+    $props();
   const steps = $derived(recipe.steps);
   let index = $state(0);
   let viewer: HTMLDivElement;
@@ -73,12 +70,12 @@
         aria-live="polite"
         class="mx-auto mt-3 max-w-prose text-center text-lg font-semibold"
       >
-        {steps[index][language]}
+        {steps[index]}
       </figcaption>
     </figure>
   </div>
   <ol class="mt-6 border-t border-dark-secondary/30">
-    {#each steps as instruction, i (instruction)}
+    {#each steps as text, i}
       <li class="border-b border-dark-secondary/20">
         <button
           type="button"
@@ -90,7 +87,7 @@
             : 'border-transparent'}"
         >
           <span aria-hidden="true" class="min-w-[2ch] text-right">{i + 1}</span
-          >{instruction[language]}
+          >{text}
         </button>
       </li>
     {/each}

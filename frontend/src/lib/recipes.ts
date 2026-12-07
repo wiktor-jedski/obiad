@@ -14,7 +14,7 @@ export interface MealRecipe {
   macroProfile: MacroProfile;
   source: string;
   ingredients: RecipeIngredient[];
-  steps: LocalizedNames[];
+  steps: string[];
 }
 
 const recipes = new Map<number, { names: LocalizedNames; file: string }>();
