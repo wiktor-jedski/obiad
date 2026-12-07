@@ -1,6 +1,6 @@
 # Recipe animation review and repair plan
 
-**Status:** Phases 1–3 are complete. The audit covered all 2,616 steps in 166 recipes. Column E in the ledger records coverage and notes. The [work list](animation-work-list.csv) has 1,269 findings. A second developer verified all 21 Beef pho fixes across the complete 19-step meal at desktop and phone widths, including reduced motion on the phone. The other 1,248 findings remain open. No other recipes were changed.
+**Status:** The first-half audit covered 2,616 steps in 166 recipes. Column E in the ledger records coverage and notes. The Beef pho pilot is **not fully approved**. Its first review missed the tilted boards and the order in which the toppings left the plate. The pilot has 26 verified findings, one partial fix, and 11 open findings. The [work list](animation-work-list.csv) also has 1,248 open findings for other meals. Do not start a wider repair batch on the strength of the first pilot review.
 
 ## 1. Audit the first half before making fixes
 
@@ -17,6 +17,8 @@ Use the general remarks in D322–D335 to interpret the feedback. Defer photo mi
 ## 3. Fix and verify one complete recipe
 
 Use **Beef pho (473)** as the pilot and **Mushroom soup with buckwheat (280)** as the drawing reference. Give one agent all in-scope findings for meal 473: overlapping boards and knife depth (step 2), timer and stray handle (4–5), blade orientation (7 and 11), discard bowl (12), icons (13), and transfer direction (15 and 19). A second agent checks the complete meal in the app. Resolve any failed checks before increasing the batch size.
+
+Check the [motion laws](motion-laws.md) on the real page. A playback check proves that the step runs; it does not prove that the movement is correct. Record each failed observation separately.
 
 ## 4. Assign repairs by file ownership
 

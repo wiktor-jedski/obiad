@@ -18,6 +18,8 @@ Put meal-specific Svelte files in `data/animations/`. Set `animation_path` in th
 
 Use code-drawn SVG, not video. Show the tool without hands. Keep the drawing simple enough to read on a phone. Use the same drawing or motion again when it describes the same operation. Do not use the same result for different cuts.
 
+Apply the [motion laws](motion-laws.md) when drawing and reviewing cuts and pours. Check the knife against the board and the food against the low lip, not just the final pose.
+
 Check the shared drawings before making a new one:
 
 - [Chef’s knife](../../../frontend/src/lib/components/ChefKnife.svelte): use the knife from meal 280 for chopping, trimming, and slicing. The blade points left; its tip is at `(-48, -22)`. Move, rotate, mirror, or uniformly scale the drawing in the scene. Keep the blade in contact when the food separates.
