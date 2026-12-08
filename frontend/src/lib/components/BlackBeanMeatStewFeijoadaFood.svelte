@@ -63,10 +63,11 @@
   <path d="M0 -6 -10 4 m10 -10 -3 14 m3 -14 7 12 m-7 -12 12 7" fill="none" stroke="#ffe0a2" stroke-width="1.3" />
 {/snippet}
 {#snippet herbs(i: number)}<path transform="rotate({i*37})" d="M-3 0 Q-6 -4 -2 -3 Q-1 -6 1 -3 Q6 -5 4 -1 L1 2 -1 4 0 1Z" fill={i%2 ? '#509043' : '#387745'} stroke="#345c34" stroke-width=".6" />{/snippet}
-{#snippet clock(x: number, y: number, text: string, elapsed: number)}
+{#snippet clock(x: number, y: number, text: string, elapsed: number, width = 56)}
+  {@const dialX = 11 - width / 2}
   <g transform="translate({x} {y})" stroke-width="1.5">
-    <rect x="-28" y="-11" rx="8" width="56" height="23" fill="#f5e7cc" stroke="#817656" />
-    <circle cx="-17" r="6.3" fill="#fff7de" stroke="#847355" /><path d="M-17 0v-4" transform="rotate({295*elapsed} -17 0)" stroke="#655743" />
+    <rect x={-width / 2} y="-11" rx="8" {width} height="23" fill="#f5e7cc" stroke="#817656" />
+    <circle cx={dialX} r="6.3" fill="#fff7de" stroke="#847355" /><path d="M{dialX} 0v-4" transform="rotate({295*elapsed} {dialX} 0)" stroke="#655743" />
     <text x="7" y="4.5" text-anchor="middle" font-size="11" fill="#574b3e" stroke="none" font-weight="700" font-family="system-ui,sans-serif">{text}</text>
   </g>
 {/snippet}

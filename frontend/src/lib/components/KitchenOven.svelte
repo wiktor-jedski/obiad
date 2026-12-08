@@ -22,6 +22,7 @@
   // The top of the door passes the hinge height as it opens towards the cook.
   const height = $derived(-76 + 119 * door);
   const spread = $derived(8 * door);
+  const combined = $derived(Boolean(timing && fanSetting));
 </script>
 
 {#snippet hingedDoor()}
@@ -72,7 +73,7 @@
     opacity={heat}
   />
 </g>
-<rect x="67" y="38" width="154" height="20" rx="3" fill="#353e3d" />
+<rect x={combined ? 60 : 67} y="38" width={combined ? 169 : 154} height="20" rx="3" fill="#353e3d" />
 <g
   fill="#f3d89a"
   stroke="none"
@@ -81,7 +82,7 @@
   font-weight="700"
 >
   {#if timing}
-    <text x="74" y="52">{setting}</text><text x="136" y="52">{timing}</text>
+    <text x={combined ? 66 : 74} y="52">{setting}</text>
   {:else}
     <rect
       x="74"
@@ -95,15 +96,18 @@
     />
     <path d="M77 45 h7 m-7 6 h7" stroke="#cbd1bc" stroke-width="1.15" />
     <text x="92" y="52">{heat > 0.12 ? setting : "–––"}</text>
-    {#if fanSetting}
-      <g transform="translate(149 48)" fill="#cbd1bc">
-        {#each [0, 120, 240] as angle (angle)}<path
-            transform="rotate({angle})"
-            d="M0 0 C-6 0 -7 -4 -4 -6 Q1 -6 0 0Z"
-          />{/each}
-      </g>
-      <text x="161" y="52">{heat > 0.12 ? fanSetting : "–––"}</text>
-    {/if}
+  {/if}
+  {#if fanSetting}
+    <g transform="translate({combined ? 117 : 149} 48)" fill="#cbd1bc">
+      {#each [0, 120, 240] as angle (angle)}<path
+          transform="rotate({angle})"
+          d="M0 0 C-6 0 -7 -4 -4 -6 Q1 -6 0 0Z"
+        />{/each}
+    </g>
+    <text x={combined ? 128 : 161} y="52">{combined || heat > 0.12 ? fanSetting : "–––"}</text>
+  {/if}
+  {#if timing}
+    <text x={combined ? 223 : 136} y="52" text-anchor={combined ? "end" : "start"}>{timing}</text>
   {/if}
 </g>
 <circle cx="246" cy="48" r="9.3" fill="#5b6666" />
