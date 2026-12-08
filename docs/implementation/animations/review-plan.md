@@ -1,6 +1,6 @@
 # Recipe animation review and repair plan
 
-**Status:** The first-half audit covered 2,616 steps in 166 recipes. Column E in the ledger records coverage and notes. The Beef pho pilot is **not fully approved**. Its first review missed the tilted boards and the order in which the toppings left the plate. The pilot has 26 verified findings, one partial fix, and 11 open findings. The [work list](animation-work-list.csv) also has 1,248 open findings for other meals. Do not start a wider repair batch on the strength of the first pilot review.
+**Status:** The first-half audit covered 2,616 steps in 166 recipes. The [ledger](meal-review-ledger.xlsx) is the working record. On its only sheet, **Meals**, column D contains the original feedback and column E contains the post-review findings. For Beef pho, the reviewer confirmed the step 2 knife handle and marked the other ten outstanding observations N/A. See E312 for the repair result. Another 1,248 findings are open for other meals.
 
 ## 1. Audit the first half before making fixes
 
@@ -10,7 +10,9 @@ Watch every step on the real `/meals/<id>` page. Apply the criteria from the lat
 
 ## 2. Combine the findings into one work list
 
-Keep the original cells and links in the workbook unchanged. Put post-review notes in a new column. Combine the audit findings with the animation comments from **both halves** of the ledger. Record the recipe ID, step, observed defect, expected result, owner, and verification result. Split comments that describe separate defects. Merge duplicate reports for the same defect and step. Keep one-off defects as well as repeated ones.
+Keep columns A–D and the recipe links unchanged. Record every finding in **column E on the meal's existing row**. Give the step, the defect, and its status. When a fix is verified, state what changed. Keep earlier findings visible after a status change. Do not send the reader to another sheet or file for the findings.
+
+Include animation comments from both halves of the original review. Split separate defects. Merge only duplicate reports for the same defect and step. Keep one-off defects.
 
 Use the general remarks in D322–D335 to interpret the feedback. Defer photo mismatches, ingredient rounding (row 323), and recipe alternatives (row 334). Remove gas-mark references from instructions as well as drawings, but preserve the intended temperature. Do not rewrite unrelated recipe text.
 

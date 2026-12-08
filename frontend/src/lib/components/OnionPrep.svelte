@@ -75,7 +75,7 @@
     transform="translate({119 +
       17 * active +
       47 * ease(pass, 0.12, 0.78) +
-      38 * ease(progress, 0.88, 1)} {100 +
+      16 * ease(progress, 0.88, 1)} {100 +
       32 * ease(pass, 0.12, 0.78)}) rotate(-18) scale(.7)"
   >
     <ChefKnife transform="translate(48 22)" />
