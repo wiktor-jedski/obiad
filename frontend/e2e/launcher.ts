@@ -1020,7 +1020,7 @@ async function runStack(
       env: {
         ...process.env,
         OBIAD_RECIPE_ASSETS: join(recipeFixtures, "bundle"),
-        OBIAD_CATALOG_ARTWORK: "0",
+        OBIAD_CATALOG_ARTWORK: "1",
       },
     },
   );

@@ -13,6 +13,8 @@
     "lint": "oxlint",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "review:animations": "bun tools/animation-review/cli.ts",
+    "review:recipes": "bun tools/animation-review/recipes.ts",
     "test:e2e": "bun ./e2e/launcher.ts",
     "test:performance": "bun ./e2e/launcher.ts performance"
   },

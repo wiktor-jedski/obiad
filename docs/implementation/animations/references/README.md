@@ -6,6 +6,17 @@ Each approved rule has one image. Read panels from left to right, then top to bo
 
 For motion, read the frames as a sequence: a starting or ending pose alone cannot prove how the tool or food moved. Times under frames are playback times, not cooking times. Before recording a finding in the ledger, replay the current `/meals/<id>` step and compare it with the rule and the recipe instruction. A FAIL in an old capture is not proof of a current defect.
 
+To check **GAS-1** in every written recipe, run `bun run review:recipes` from `frontend/`. It reads every step in `data/meals/*.json`, including recipes with no animation. It needs no running app or browser. It prints each affected recipe ID and step, then the catalog coverage. Exit codes: `0` clean, `1` findings, `2` incomplete scan.
+
+To check **GAS-1**, **TIMER-2**, and **TIMER-4** against the running app, run this from `frontend/`:
+
+```sh
+bun x playwright install chromium
+bun run review:animations 174/1 75/12 365/11 375/17
+```
+
+Use a meal ID without `/step` to check the whole recipe. Use `--origin URL` if the app is not at `http://127.0.0.1:5173`. The command checks the displayed caption and samples SVG text during playback. It reports the rule, recipe/step, and observed text. Exit codes: `0` no findings, `1` findings, `2` incomplete check. A clean sample is not approval of the step: brief changes between samples, text drawn as paths, and other visual rules still need replay. The command does not edit the ledger.
+
 ## Knife: orientation and motion are separate checks
 
 **CUT-1 — Move the knife, not the board.** In **473/3** and **473/10**, track one board corner while the knife cuts. The corner stays still; the knife moves.
@@ -88,7 +99,7 @@ For motion, read the frames as a sequence: a starting or ending pose alone canno
 
 ## Other approved rules
 
-**GAS-1 — No gas-mark reference in captions or drawings.** In **174/1** (D329), compare the oven display and caption. Keep the conventional and fan temperatures, not the gas mark.
+**GAS-1 — No gas-mark reference in recipe instructions or drawings.** In **174/1** (D329), compare the oven display and written instruction. Keep the conventional and fan temperatures, not the gas mark. Check the written steps even when no animation exists.
 
 ![GAS-1 · 174/1: the oven display shows 140°C and 120°C fan without a gas mark. Panel labels: PASS: no gas mark on display.](GAS-1.webp)
 

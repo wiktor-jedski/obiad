@@ -1,6 +1,7 @@
 """Build two synthetic recipe assets for the browser suite's dummy catalog."""
 
 import json
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -31,11 +32,24 @@ def prepare(work: Path) -> None:
         }
         if meal_id == 1:
             meal["to_taste"] = [3]
+        else:
+            meal["steps"] = [
+                "Preheat the oven to gas mark 4.",
+                "Braise for 2 hours and heat the oil to 190°C.",
+                "Use the cook's timer on the gas hob. Cook for 5 minutes.",
+            ]
         (work / "meals" / f"{meal_id}.json").write_text(json.dumps(meal))
     catalog = work / "catalog.json"
     catalog.write_text(json.dumps({"foodObjects": selected}))
     subprocess.run([sys.executable, str(ROOT / "scripts/recipe_assets.py"), "--data", str(work),
                     "--catalog", str(catalog), "--output", str(work / "bundle")], check=True)
+    bundle = work / "bundle"
+    drawings = bundle / "animations"
+    drawings.mkdir()
+    shutil.copyfile(Path(__file__).parent / "fixtures/ReviewLabels.svelte", drawings / "ReviewLabels.svelte")
+    (bundle / "generated-meal-animations.ts").write_text(
+        'export const scenes = new Map([[3, () => import("./animations/ReviewLabels.svelte")]]);\n'
+    )
 
 
 if __name__ == "__main__":
