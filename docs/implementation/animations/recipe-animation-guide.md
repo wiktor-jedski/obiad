@@ -4,6 +4,8 @@ Use [Mushroom soup with buckwheat](../../../data/meals/280-mushroom-soup-with-bu
 
 Use the [review ledger](meal-review-ledger.xlsx) to find reported defects. Use the [visual references](references/README.md) to identify them during playback. References use **recipe ID and step**, not spreadsheet row. Keep the original review notes unchanged.
 
+The [animation review rules](references/README.md) are the only source of general review criteria. A step-specific ledger note is not a new general rule.
+
 ## Prepare the instructions first
 
 - Read the complete recipe. Give each step one task the cook can finish and check. Keep ingredients together when the tool, action, and intended result are the same. In the soup recipe, chopping garlic and onion is one task. Slicing mushrooms and rinsing buckwheat are two other tasks.
@@ -18,7 +20,7 @@ Put meal-specific Svelte files in `data/animations/`. Set `animation_path` in th
 
 Use code-drawn SVG, not video. Show the tool without hands. Keep the drawing simple enough to read on a phone. Use the same drawing or motion again when it describes the same operation. Do not use the same result for different cuts.
 
-Apply the [motion laws](motion-laws.md) when drawing and reviewing cuts and pours. Check the knife against the board and the food against the low lip, not just the final pose.
+Apply the [approved cutting and pouring rules](references/README.md) to the whole action, not just the final pose.
 
 Check the shared drawings before making a new one:
 
@@ -40,7 +42,7 @@ If a needed tool exists only inside another scene, extract the approved drawing 
 
 Import shared tools from `@animation-tools/` (for example, `@animation-tools/ChefKnife.svelte`). Import other drawings from this catalog with a relative path. The shared viewer and tools must not import meal-specific drawings.
 
-| Rule | What to check | Approved example |
+| Drawing technique | How to inspect the example | Example |
 | --- | --- | --- |
 | Show the tool, action, and visible result. | Cover the caption. Check that the tool has a recognizable shape and that the movement shows what to do with it. | Soup 3 and 11: sieve and whisk |
 | Separate pieces at blade contact. Truncate the uncut portion; do not scale it. Remove the original shape at its last cut. | Watch a cut in the middle and the final hold. The uncut portion keeps its size and position. Only pieces remain at the end. Chopped pieces and slices look different. | Soup 1–2: onion, garlic, mushrooms |
@@ -62,4 +64,4 @@ If a step has no drawing, show “Animation not yet available.” inside the win
 1. In the working app, watch **every step** from start to contact or action, through the final hold and loop reset. Compare each scene with its instruction. Check for early changes, leftover shapes, and jumps while the drawing is visible.
 2. Check the page at phone width and with reduced motion. Use both arrows and the list. Check the first and last steps. A complete animated meal has no missing drawings.
 3. Give the reviewer the meal URL. The reviewer checks **every meal** after the agent checks every scene. Do not require intermediate storyboard approval.
-4. Start with one additional meal. Increase the batch only when previous feedback no longer identifies a repeated problem. When feedback applies to other meals, add a rule, a visible check, and an approved example to the table above. Keep meal-specific corrections with that meal.
+4. Start with one additional meal. Increase the batch only when previous feedback no longer identifies a repeated problem. Record owner-approved general rules in the [review guide](references/README.md). Keep meal-specific decisions in the ledger.
