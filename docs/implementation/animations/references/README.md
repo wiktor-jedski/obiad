@@ -107,6 +107,10 @@ Use a meal ID without `/step` to check the whole recipe. Use `--origin URL` if t
 
 ## Other approved rules
 
+**COOL-1 — Show an ice bath only when the recipe calls for one.** “Cool,” “cool promptly,” “chill,” “refrigerate,” and “freeze” do not instruct the cook to use ice water. In **298/13** (bisque), **401/6** (bravas sauce), and **445/12** (tomato soup), show the food cooling and the stated storage options without lowering bowls into an ice bath. Keep the bath in **450/18–20**: step 18 fills a bowl with ice water beside the pan, step 19 partly cooks the lasagne sheets, and step 20 immediately transfers them to the ice water to stop them cooking.
+
+![COOL-1: compare the bravas sauce bowl sitting in an ice bath in 401/6 with lasagne sheets being transferred to the ice water in 450/20. Panel labels: FAIL: sauce bath not requested; PASS: pasta plunge requested.](COOL-1.webp)
+
 **TEAR-1 — Show food tearing without miniature tongs.** In **202/2** (D335), follow one coriander leaf as it separates. The break should be visible without pincers pulling the leaf. This is not a ban on tongs for other actions.
 
 ![TEAR-1 · 202/2: successive frames show the pincers at the point where the coriander separates. Panel labels: FAIL: pincers approach leaf; FAIL: pincers at tear; FAIL: end of pincer sequence.](TEAR-1.webp)
