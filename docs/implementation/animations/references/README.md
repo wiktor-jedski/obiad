@@ -6,6 +6,22 @@ Each approved rule has one image. Read panels from left to right, then top to bo
 
 For motion, read the frames as a sequence: a starting or ending pose alone cannot prove how the tool or food moved. Times under frames are playback times, not cooking times. Before recording a finding in the ledger, replay the current `/meals/<id>` step and compare it with the rule and the recipe instruction. A FAIL in an old capture is not proof of a current defect.
 
+## Rules checked by linters
+
+**GAS-1 — No gas-mark reference in recipe instructions or drawings.** In **174/1** (D329), compare the oven display and written instruction. Keep the conventional and fan temperatures, not the gas mark. Check the written steps even when no animation exists.
+
+![GAS-1 · 174/1: the oven display shows 140°C and 120°C fan without a gas mark. Panel labels: PASS: no gas mark on display.](GAS-1.webp)
+
+**TIMER-2 — Write minutes as `min`, not `′` or `'`.** In **75/12**, compare the sauce’s five-minute simmer with the badge: `5′` should read `5 min`. See the separate value and unit in **434/16**.
+
+![TIMER-2 · 75/12: the five-minute simmer is labeled with a prime mark instead of min. Panel labels: FAIL: prime mark instead of min.](TIMER-2.webp)
+
+**TIMER-4 — Keep time and temperature static.** Compare two points in **365/11** (braise for 2 hours) and **375/17** (heat oil to 190°C). The labels should show the recipe targets throughout their display, not elapsed time, a countdown, or intermediate temperatures.
+
+![365/11 and 375/17: compare the displayed time and temperature between two frames of each step. Panel labels: FAIL: not the 2 h target; FAIL: time changes; FAIL: not the 190°C target; FAIL: temperature changes.](TIMER-4.webp)
+
+### Run the checks
+
 To check **GAS-1** in every written recipe, run `bun run review:recipes` from `frontend/`. It reads every step in `data/meals/*.json`, including recipes with no animation. It needs no running app or browser. It prints each affected recipe ID and step, then the catalog coverage. Exit codes: `0` clean, `1` findings, `2` incomplete scan.
 
 To check **GAS-1**, **TIMER-2**, and **TIMER-4** against the running app, run this from `frontend/`:
@@ -69,23 +85,15 @@ Use a meal ID without `/step` to check the whole recipe. Use `--origin URL` if t
 
 ![18/5: the knife on the same board at the first and second cuts. Compare both the blade and the handle. Panel labels: PASS: starting size to keep; FAIL: knife shrinks.](SCALE-1.webp)
 
-## Timer label
+## Timer labels checked by visual review
 
 **TIMER-1 — Keep the value and unit readable at phone width.** Compare **42/5** with **434/16** in the label-fit picture below. Neither the clock nor other objects may cover the text.
 
 ![TIMER-1: the clock covers a digit in 42/5; the clock, value, and unit have separate space in 434/16. Panel labels: FAIL: clock covers digit; PASS: full label fits.](TIMER-1.webp)
 
-**TIMER-2 — Write minutes as `min`, not `′` or `'`.** In **75/12**, compare the sauce’s five-minute simmer with the badge: `5′` should read `5 min`. See the separate value and unit in **434/16**.
-
-![TIMER-2 · 75/12: the five-minute simmer is labeled with a prime mark instead of min. Panel labels: FAIL: prime mark instead of min.](TIMER-2.webp)
-
 **TIMER-3 — Show the stated waiting or cooking duration.** Compare **297/5** (“about 10 minutes, until soft”) with **124/9** (“until soft”). The first needs the stated duration. The second gives no duration; do not invent one. The frames show why the instruction, not the appearance of the pan, decides this check.
 
 ![TIMER-3: similar frying scenes, but 297/5 specifies about ten minutes and 124/9 gives no duration. Panel labels: FAIL: stated time missing; PASS: no time invented.](TIMER-3.webp)
-
-**TIMER-4 — Keep time and temperature static.** Compare two points in **365/11** (braise for 2 hours) and **375/17** (heat oil to 190°C). The labels should show the recipe targets throughout their display, not elapsed time, a countdown, or intermediate temperatures.
-
-![365/11 and 375/17: compare the displayed time and temperature between two frames of each step. Panel labels: FAIL: not the 2 h target; FAIL: time changes; FAIL: not the 190°C target; FAIL: temperature changes.](TIMER-4.webp)
 
 ## Taking a pan off the heat
 
@@ -98,10 +106,6 @@ Use a meal ID without `/step` to check the whole recipe. Use `--origin URL` if t
 ![8/6 and 363/10: compare the position of each pan base with its burner. Panel labels: PASS: on heat while cooking; FAIL: still over ring after cooking; PASS: pan rests off ring.](PAN-2.webp)
 
 ## Other approved rules
-
-**GAS-1 — No gas-mark reference in recipe instructions or drawings.** In **174/1** (D329), compare the oven display and written instruction. Keep the conventional and fan temperatures, not the gas mark. Check the written steps even when no animation exists.
-
-![GAS-1 · 174/1: the oven display shows 140°C and 120°C fan without a gas mark. Panel labels: PASS: no gas mark on display.](GAS-1.webp)
 
 **TEAR-1 — Show food tearing without miniature tongs.** In **202/2** (D335), follow one coriander leaf as it separates. The break should be visible without pincers pulling the leaf. This is not a ban on tongs for other actions.
 
