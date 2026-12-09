@@ -1,10 +1,10 @@
 # Meal ingredient decisions
 
-**One decision needs the owner:** approve a named vegan Worcestershire sauce for [meal 443](http://localhost:5173/meals/443), or use the actual bottle. No decision is needed on how to count oil, water, or the two named meal versions.
+**No decisions need the owner.** The remaining flags need measurements or product labels.
 
-## Decision: optional vegan Worcestershire sauce
+## Closed decision: optional vegan Worcestershire sauce
 
-- [ ] Use **Ambrosia vegan Worcestershire, SKU 55923**, as the nutrition substitute for the optional teaspoon in the lentil chilli? The [recipe](https://www.wholeheartedeats.com/smoky-lentil-chili-squash/) specifies vegan sauce. The [manufacturer](https://ambrosia-foods.com/wp-content/uploads/sites/2/2026/08/55923-worcestershire-sauce-spec-sheet.pdf) confirms the product is vegan and gives 11.7 g available carbohydrate per 100 g. Do not use anchovy sauce. If a bottle is available, use its own label and weigh a teaspoon instead. Even if the substitute is approved, its teaspoon mass still needs measurement. [Evidence, flag 206](meal-ingredient-evidence.md#entry-206).
+- [x] Use **Ambrosia vegan Worcestershire sauce, SKU 55923**, for the optional teaspoon in [meal 443](http://localhost:5173/meals/443). The [manufacturer](https://ambrosia-foods.com/wp-content/uploads/sites/2/2026/08/55923-worcestershire-sauce-spec-sheet.pdf) gives nutrition per 100 g, not per teaspoon. Weigh one level teaspoon before adding the sauce to the meal totals. [Evidence, flag 206](meal-ingredient-evidence.md#entry-206).
 
 ## Closed decision: mutually exclusive preparations
 
@@ -12,7 +12,7 @@
 
 ## Work that does not need an owner answer
 
-The original inventory has 241 flags: two version flags, two applications of existing rules, 66 source checks and 171 flags previously assigned to measurement. The [source review](meal-ingredient-research.md) found that 31 more need a measurement or product label: **202 measurement flags**, not questions about what rule to use. The substitute decision is separate. A single measurement or label can resolve several flags.
+The original inventory has 241 flags: two version flags, two applications of existing rules, 66 source checks and 171 flags previously assigned to measurement. Of the 66 [source checks](meal-ingredient-research.md), 32 still need a measurement or product label. That gives **203 measurement flags**. One measurement or label can resolve several flags.
 
 ### Apply the existing rule (2 flags)
 
@@ -24,8 +24,7 @@ The original inventory has 241 flags: two version flags, two applications of exi
 [Research findings and cited sources](meal-ingredient-research.md) · [Expandable HTML report with local meal links](meal-ingredient-audit.html#source-review).
 
 - **34 resolved:** recipe quantities, food identities, sourced estimates, or an instruction to season to taste.
-- **31 need a measurement or product label:** see the measurement section of the source review. It names the exact portion to weigh or label to obtain. Do not use guessed weights or interpret an uncounted amount as zero.
-- **1 needs substitute approval:** the optional vegan Worcestershire sauce described above.
+- **32 need a measurement or product label:** the source review names the portion to weigh or the label to obtain. This includes the teaspoon of Ambrosia sauce. Do not treat an unknown amount as zero.
 
 ### Measure the batch or obtain a measured recipe (171 flags)
 
