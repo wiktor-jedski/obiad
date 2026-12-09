@@ -64,11 +64,11 @@ test("open a full recipe, scale its ingredients, then return to paged results", 
     /amounts in the steps are for the original recipe/i,
   );
   await expect(scalingNote).toBeVisible();
-  await input("calories").fill("1500");
+  await input("calories").fill("1502");
   await input("calories").press("Enter");
-  await expect(input("quantity")).toHaveValue("600");
+  await expect(input("quantity")).toHaveValue("601");
   await expect(ingredients).toHaveText([
-    /Flour.*450\s*g/,
+    /Flour.*451\s*g/,
     /Tomato.*150\s*g/,
     "Basil — to taste",
   ]);

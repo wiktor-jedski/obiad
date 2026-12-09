@@ -23,7 +23,7 @@
   const ingredientFormat = $derived(
     new Intl.NumberFormat(language, {
       useGrouping: false,
-      maximumSignificantDigits: 6,
+      maximumFractionDigits: 0,
     }),
   );
   const source = $derived(URL.parse(recipe.source));
