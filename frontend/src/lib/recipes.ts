@@ -1,9 +1,14 @@
 import type { LocalizedNames, MacroProfile } from "../client/types.gen";
 
 type RecipeIngredient =
-  | { names: LocalizedNames; grams: number }
+  | {
+      names: LocalizedNames;
+      grams: number;
+      estimated?: true;
+      portion?: "retained";
+    }
   | { names: LocalizedNames; toTaste: true }
-  | { names: LocalizedNames; amount: LocalizedNames };
+  | { names: LocalizedNames; amount: LocalizedNames; portion?: "discarded" };
 
 /** A full authored recipe and its validated nutrients per 100 g or ml. */
 export interface MealRecipe {

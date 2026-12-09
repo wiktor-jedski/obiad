@@ -23,6 +23,10 @@ export interface Messages {
 
   ingredientsHeading: () => string;
   toTaste: () => string;
+  retainedPortion: () => string;
+  discardedPortion: () => string;
+  estimatedAmount: () => string;
+  estimationNote: () => string;
 
   recipeHeading: () => string;
   animationUnavailable: () => string;
@@ -98,6 +102,10 @@ const en = {
   nutritionHeading: () => "Nutrition",
   ingredientsHeading: () => "Ingredients",
   toTaste: () => "to taste",
+  retainedPortion: () => "retained in food",
+  discardedPortion: () => "discarded after cooking",
+  estimatedAmount: () => "Estimated amount",
+  estimationNote: () => "This is an estimation. Read recipe for details.",
   recipeHeading: () => "Recipe",
   animationUnavailable: () => "Animation not yet available.",
   previousStep: () => "Previous recipe step",
@@ -147,6 +155,11 @@ const pl = {
   nutritionHeading: () => "Wartości odżywcze",
   ingredientsHeading: () => "Składniki",
   toTaste: () => "do smaku",
+  retainedPortion: () => "część pozostająca w daniu",
+  discardedPortion: () => "część odrzucana",
+  estimatedAmount: () => "Ilość szacunkowa",
+  estimationNote: () =>
+    "To jest wartość szacunkowa. Szczegóły znajdziesz w przepisie.",
   recipeHeading: () => "Przepis",
   animationUnavailable: () => "Animacja nie jest jeszcze dostępna.",
   previousStep: () => "Poprzedni krok przepisu",

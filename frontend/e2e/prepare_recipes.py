@@ -19,6 +19,7 @@ def prepare(work: Path) -> None:
         {"en": "Flour", "pl": "Mąka"},
         {"en": "Tomato", "pl": "Pomidor"},
         {"en": "Basil", "pl": "Bazylia"},
+        {"en": "Water", "pl": "Woda"},
     ], 1):
         (work / "ingredients" / f"{index}.json").write_text(json.dumps({"id": index, "names": names}))
     for food in selected:
@@ -31,7 +32,18 @@ def prepare(work: Path) -> None:
             "steps": ["Mix in 200 g of tomato.", "Cook for 15 minutes."],
         }
         if meal_id == 1:
+            meal["composition"][1] = {
+                "ingredient_id": 2, "quantity_g": 180,
+                "names": {"en": "Drained tomatoes", "pl": "Odsączone pomidory"},
+            }
+            meal["composition"].append(
+                {"ingredient_id": 4, "quantity_g": 20, "portion": "retained", "estimated": True}
+            )
             meal["to_taste"] = [3]
+            meal["recipe_only"] = [{
+                "ingredient_id": 4, "portion": "discarded",
+                "amount": {"en": "remaining cooking water", "pl": "reszta wody z gotowania"},
+            }]
         else:
             meal["steps"] = [
                 "Preheat the oven to gas mark 4.",

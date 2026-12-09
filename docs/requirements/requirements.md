@@ -945,13 +945,13 @@ This document is the source of truth for the active product requirements of the 
 
 ## REQ-088 — Recipe composition
 
-**Statement:** Each production Meal shall contain an ordered composition of resolved Ingredient IDs and positive retained gram quantities. Qualitative salt, dry herbs, and dry spices shall not enter composition or macro calculation.
+**Statement:** Each production Meal shall contain an ordered composition of resolved Ingredient IDs and positive retained gram quantities. Seasonings and leaveners shall appear in the recipe without contributing to meal weight or macros, even when measured.
 
 | Attribute | Value |
 | --- | --- |
 | Type | Constraint |
 | Status | Active |
-| Verification | Production-data validation: A complete Meal succeeds; an unknown or duplicate Ingredient ID, nonpositive quantity, or qualitative item in composition fails. |
+| Verification | Production-data validation and recipe review: Unknown IDs, repeated identical uses and nonpositive quantities fail. A named retained/discarded split succeeds. The recipe lists measured seasonings without counting them in the yield or Macro Profile. |
 
 ## REQ-089 — Agent-authored recipe steps
 

@@ -29,6 +29,20 @@ def encode(value: object) -> bytes:
     return (json.dumps(value, ensure_ascii=False, separators=(",", ":"), allow_nan=False) + "\n").encode()
 
 
+def ingredient_row(line: dict, ingredients: dict[int, dict]) -> dict:
+    """Keep recipe labels and portions separate from the catalog nutrient reference."""
+    row = {"names": line["names"] if "names" in line else ingredients[line["ingredient_id"]]["names"]}
+    if "quantity_g" in line:
+        row["grams"] = line["quantity_g"]
+        if "estimated" in line:
+            row["estimated"] = line["estimated"]
+    else:
+        row["amount"] = line["amount"]
+    if "portion" in line:
+        row["portion"] = line["portion"]
+    return row
+
+
 def write_recipe_assets(
     output: Path, objects: list[dict], meals: dict[int, dict], ingredients_dir: Path
 ) -> None:
@@ -60,10 +74,7 @@ def write_recipe_assets(
                 "carbohydrate": profile["availableCarbohydrate"],
                 "fat": profile["fat"],
             },
-            "ingredients": [
-                {"names": ingredients[line["ingredient_id"]]["names"], "grams": line["quantity_g"]}
-                for line in meal["composition"]
-            ],
+            "ingredients": [ingredient_row(line, ingredients) for line in meal["composition"]],
             "steps": meal["steps"],
         }
         recipe["ingredients"].extend(
@@ -71,11 +82,7 @@ def write_recipe_assets(
             for ingredient_id in meal.get("to_taste", ())
         )
         recipe["ingredients"].extend(
-            {
-                "names": line["names"] if "names" in line else ingredients[line["ingredient_id"]]["names"],
-                "amount": line["amount"],
-            }
-            for line in meal.get("recipe_only", ())
+            ingredient_row(line, ingredients) for line in meal.get("recipe_only", ())
         )
         if "imageKey" in item:
             recipe["imageKey"] = item["imageKey"]

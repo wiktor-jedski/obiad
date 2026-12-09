@@ -33,8 +33,7 @@ test("open a full recipe, scale its ingredients, then return to paged results", 
     source.getByRole("link", { name: "example.org" }),
   ).toHaveAttribute("href", "https://example.org/recipes/1");
   const ingredients = page
-    .locator("ul")
-    .filter({ hasText: "Flour" })
+    .locator("section[aria-labelledby=meal-ingredients-heading]")
     .getByRole("listitem");
   const steps = page.locator("ol").getByRole("button");
   const directions = ["Mix in 200 g of tomato.", "Cook for 15 minutes."];
@@ -56,8 +55,10 @@ test("open a full recipe, scale its ingredients, then return to paged results", 
   await expect(input("fat")).toHaveValue("40");
   await expect(ingredients).toHaveText([
     /Flour.*300\s*g/,
-    /Tomato.*100\s*g/,
+    /Drained tomatoes.*90\s*g/,
+    /Water \(retained in food\).*10\s*g/,
     "Basil — to taste",
+    "Water (discarded after cooking) — remaining cooking water",
   ]);
   await expect(page.locator("figcaption")).toHaveText(directions[1]);
   const scalingNote = page.getByText(
@@ -69,8 +70,10 @@ test("open a full recipe, scale its ingredients, then return to paged results", 
   await expect(input("quantity")).toHaveValue("601");
   await expect(ingredients).toHaveText([
     /Flour.*451\s*g/,
-    /Tomato.*150\s*g/,
+    /Drained tomatoes.*135\s*g/,
+    /Water \(retained in food\).*15\s*g/,
     "Basil — to taste",
+    "Water (discarded after cooking) — remaining cooking water",
   ]);
   await page.reload();
   await expect(input("quantity")).toHaveValue("800");
@@ -85,6 +88,13 @@ test("open a full recipe, scale its ingredients, then return to paged results", 
   await expect(
     page.getByRole("listitem").filter({ hasText: "Bazylia" }),
   ).toHaveText("Bazylia — do smaku");
+  await expect(ingredients.nth(1)).toHaveText("Odsączone pomidory — 180 g");
+  await expect(ingredients.nth(2)).toContainText(
+    "Woda (część pozostająca w daniu)",
+  );
+  await expect(ingredients.nth(4)).toHaveText(
+    "Woda (część odrzucana) — reszta wody z gotowania",
+  );
   await expect(steps.nth(1)).toHaveAccessibleName(directions[1]);
   await chooseLanguage(page, "en");
   await page.goBack();
@@ -105,4 +115,36 @@ test("open a full recipe, scale its ingredients, then return to paged results", 
   await expect(input("quantity")).toHaveValue("2");
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(scroll);
   expect(searches).toBe(requests);
+});
+
+test.describe("ingredient estimates", () => {
+  test.use({ hasTouch: true });
+
+  test("explains an estimated amount on hover, focus and touch", async ({
+    page,
+  }) => {
+    await page.goto("/meals/1");
+    await chooseLanguage(page, "en");
+    const retained = page.getByRole("listitem").filter({
+      hasText: "Water (retained in food)",
+    });
+    const marker = retained.getByRole("button", { name: "Estimated amount" });
+    const explanation = page.getByRole("tooltip");
+    const message = "This is an estimation. Read recipe for details.";
+    await expect(explanation).toBeHidden();
+    await marker.hover();
+    await expect(explanation).toHaveText(message);
+    await page.getByRole("heading", { name: "Ingredients" }).hover();
+    await expect(explanation).toBeHidden();
+    await marker.focus();
+    await expect(marker).toHaveAccessibleDescription(message);
+    await expect(explanation).toBeVisible();
+    await marker.press("Escape");
+    await expect(explanation).toBeHidden();
+    await chooseLanguage(page, "pl");
+    await page.getByRole("button", { name: "Ilość szacunkowa" }).tap();
+    await expect(explanation).toHaveText(
+      "To jest wartość szacunkowa. Szczegóły znajdziesz w przepisie.",
+    );
+  });
 });

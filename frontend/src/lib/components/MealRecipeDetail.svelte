@@ -11,6 +11,7 @@
   import { projectSubstitutePage } from "../substituteProjection";
   import FoodCard from "./FoodCard.svelte";
   import NutritionValueEditor from "./NutritionValueEditor.svelte";
+  import RecipeEstimateNote from "./RecipeEstimateNote.svelte";
   import RecipeStepGuide from "./RecipeStepGuide.svelte";
 
   let {
@@ -110,14 +111,20 @@
   <ul class="list-disc space-y-2 pl-6 marker:text-dark-text-muted">
     {#each recipe.ingredients as ingredient (ingredient)}
       <li>
-        {ingredient.names[language]} —
-        <span class="whitespace-nowrap">
+        {ingredient.names[language]}{"portion" in ingredient &&
+        ingredient.portion
+          ? ` (${ingredient.portion === "retained" ? dictionary.retainedPortion() : dictionary.discardedPortion()})`
+          : ""} —
+        <span class:whitespace-nowrap={"grams" in ingredient}>
           {"grams" in ingredient
             ? `${ingredientFormat.format(ingredient.grams * scale)} g`
             : "amount" in ingredient
               ? ingredient.amount[language]
               : dictionary.toTaste()}
         </span>
+        {#if "estimated" in ingredient && ingredient.estimated}
+          <RecipeEstimateNote {dictionary} />
+        {/if}
       </li>
     {/each}
   </ul>
