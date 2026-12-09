@@ -3,12 +3,39 @@
 <script module lang="ts">
   import { spoon, ease, part, mix } from './ZucchiniKitchen.svelte';
   import { sites } from './MejadraKitchen.svelte';
+  import { stream } from './OssobucoFood.svelte';
+  export { pourCup };
+  export const received = (t:number) => ease(t,.22,.80);
   export { strip, sprinkle, garlicBit };
   export const mushrooms = sites(12);
   export const soupColor = '#e5cdaa';
   export const vinegarColor = '#923f39';
   const grains = sites(17);
 </script>
+
+{#snippet pourCup(id:string,t:number,x:number,y:number,tx:number,ty:number,color:string,level:number,size:number)}
+  {@const reach=ease(t,.04,.22)}
+  {@const drain=received(t)}
+  {@const returnCup=ease(t,.82,1)}
+  {@const depth=44-38*level}
+  {@const firstTip=Math.atan2(depth,27)}
+  {@const angle=mix(firstTip*reach,Math.atan2(46,10),drain)*(1-returnCup)}
+  {@const degrees=angle*180/Math.PI}
+  {@const surface=Math.max(0,depth*Math.cos(angle)-27*Math.sin(angle))}
+  {@const lipY=y-10*(1-reach+returnCup)}
+  {@render stream(x,lipY,tx,ty,color,4.7,ease(t,.22,.28)-ease(t,.67,.80))}
+  <g transform="translate({x} {lipY}) scale({size}) rotate({-degrees})">
+    <path d="M46 6Q69 1 63 23Q61 34 47 34V28Q59 28 59 15Q61 9 49 12Z" fill="#c6d9d4" stroke="#546b6e"/>
+    <path id="{id}-cup" d="M0 0L11 2H49L45 46Q27 50 10 46Z" fill="#cbdedb" stroke="none"/>
+    {#if drain<1}
+      <clipPath id="{id}-inside"><use href="#{id}-cup"/></clipPath>
+      <g clip-path="url(#{id}-inside)"><rect transform="rotate({degrees})" x="-60" y={surface} width="140" height="80" fill={color} stroke="none"/></g>
+    {/if}
+    <path d="M0 0L10 46Q27 50 45 46L49 2H11Z" fill="none" stroke="#546b6e" stroke-width="1.6"/>
+    <path d="M35 6h10M39 16h6M35 25h10M39 34h5" stroke="#506968" stroke-width="1.6"/>
+    <g fill="#384e50" stroke="none" font-size="9" font-weight="bold"><text x="22" y="11">1</text><text x="21" y="29">½</text></g>
+  </g>
+{/snippet}
 
 {#snippet strip(i: number, cooked: number)}
   <g transform="scale({i%2?-1:1} 1)">

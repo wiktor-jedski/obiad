@@ -104,19 +104,21 @@
     : ["#fff8df", "#a45a38", "#97713e", "#a29c68"]}
   {#each colors as color, j (color)}
     {@const sx = 146 + (j - (colors.length - 1) / 2) * 36}
-    {@const begin = (j * 0.53) / (colors.length - 1)}
-    {@const tip = ease(t, begin, begin + 0.1)}
-    {@const leave = ease(t, begin + 0.23, begin + 0.42)}
-    {#if leave < 1}<g
+    {@const phase = t * colors.length - j}
+    {@const arrive = ease(phase, 0, 0.12)}
+    {@const tip = ease(phase, 0.17, 0.48)}
+    {@const leave = ease(phase, 0.7, 0.98)}
+    {#if phase > 0 && leave < 1}<g
         transform="translate({sx} {55 - 57 * leave}) rotate({25 *
           tip}) scale(.52)"
-        opacity={1 - leave}>{@render spoon()}</g
+        opacity={arrive * (1 - leave)}>{@render spoon()}</g
       >{/if}
+    {#if phase > 0}
     {#each pinch as p (p.i)}
       {@const fall = part(
-        t,
-        begin + 0.08 + 0.007 * p.i,
-        begin + 0.24 + 0.007 * p.i,
+        phase,
+        0.32 + 0.022 * p.i,
+        0.66 + 0.022 * p.i,
       )}
       <ellipse
         cx={sx + p.x * mix(5, 15, fall)}
@@ -130,8 +132,10 @@
         fill={color}
         stroke={j === 0 ? "#ab9b78" : "#655640"}
         stroke-width=".45"
+        opacity={arrive}
       />
     {/each}
+    {/if}
   {/each}
 {/snippet}
 

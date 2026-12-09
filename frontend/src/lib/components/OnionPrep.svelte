@@ -6,10 +6,11 @@
 </script>
 
 <script lang="ts">
+  import type { Snippet } from "svelte";
   import ChefKnife from "./ChefKnife.svelte";
   import { board, ease, mix, onionDie, part } from "./ZucchiniKitchen.svelte";
 
-  let { action, progress }: { action: "peel" | "dice"; progress: number } =
+  let { action, progress, drawScores = false, boardProps, surface = board }: { action: "peel" | "dice"; progress: number; drawScores?: boolean; boardProps?: Snippet; surface?: Snippet } =
     $props();
   const id = $props.id();
   const active = $derived(Math.min(2, Math.floor(progress * 3)));
@@ -81,7 +82,8 @@
     <ChefKnife transform="translate(48 22)" />
   </g>
 {:else}
-  {@render board()}
+  {@render surface()}
+  {@render boardProps?.()}
   {#if chopped < diceSites.length}
     <clipPath id="{id}-bulb"
       ><rect
@@ -95,7 +97,7 @@
       {@render onion()}
       {#each [108, 118, 128] as y, i (y)}
         <path
-          d="M181 {y} Q150 {y + 8} 117 {y}"
+          d={drawScores ? `M117 ${y} Q150 ${y + 8} 181 ${y}` : `M181 ${y} Q150 ${y + 8} 117 ${y}`}
           fill="none"
           stroke="#a99b72"
           stroke-width="1.6"
@@ -125,11 +127,9 @@
   {#if progress < 0.34}
     {@const n = Math.min(2, Math.floor((progress / 0.34) * 3))}
     {@const f = (progress / 0.34) * 3 - n}
-    <g
-      transform="translate({189 -
-        50 * (ease(f, 0.08, 0.8) - ease(f, 0.8, 1))} {107 + n * 10})"
-    >
-      <ChefKnife transform="scale(.72) translate(48 22)" />
+    {@const sweep = ease(f, 0.08, 0.8) - ease(f, 0.8, 1)}
+    <g transform="translate({drawScores ? 117 + 64 * sweep : 189 - 50 * sweep} {107 + n * 10 - (drawScores ? 8 * Math.sin(ease(f, .8, 1) * Math.PI) : 0)})">
+      <ChefKnife transform={drawScores ? "scale(.72) translate(-23 2)" : "scale(.72) translate(48 22)"} />
     </g>
   {:else}
     <g

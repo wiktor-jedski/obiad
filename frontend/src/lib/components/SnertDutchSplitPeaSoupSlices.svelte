@@ -1,5 +1,6 @@
 <svelte:options namespace="svg" />
 <script lang="ts">
+  import type { Component, Snippet } from 'svelte';
   import ChefKnife from './ChefKnife.svelte';
   import { whole } from './BrunLapskausNorwegianBeefVegetableStewFood.svelte';
   import { leek,ring } from './FishInGreekStyleFood.svelte';
@@ -7,14 +8,16 @@
   import { pork, belly, sausage, slice, veg, type Meat } from './SnertDutchSplitPeaSoupFood.svelte';
   import { part,mix,ease } from './ZucchiniKitchen.svelte';
   type Kind='carrot'|'leek'|'celery'|Meat;
-  let {kind,progress:p,move=0,toX=0,toY=0}:{kind:Kind;progress:number;move?:number;toX?:number;toY?:number}=$props();
+  type Knife=Component<{x:number;back:number;front:number;phase:number;leave:number}>;
+  let {kind,progress:p,move=0,toX=0,toY=0,drawKnife:DrawKnife,carrier}:{kind:Kind;progress:number;move?:number;toX?:number;toY?:number;drawKnife?:Knife;carrier?:Snippet}=$props();
   const id=$props.id();
   const widths={carrot:143,leek:93,celery:128,chop:80,belly:93,sausage:135};
   const counts={carrot:9,leek:7,celery:7,chop:9,belly:10,sausage:11};
   const w=$derived(widths[kind]), n=$derived(counts[kind]);
   const time=$derived((n-1)*part(p,.035,.94));
   const k=$derived(Math.min(n-2,Math.floor(time))), f=$derived(time-k);
-  const done=$derived(k+Number(f>=.53));
+  const release=$derived(DrawKnife ? .56 : .53);
+  const done=$derived(k+Number(f>=release));
   const visible=$derived(done===n-1?n:done);
   function center(u:number){return kind==='sausage'?-14+24*((u-.50)*2)**2:kind==='celery'?2-6*u:0;}
   function radius(u:number){return kind==='carrot'?2+12*Math.sqrt(u):kind==='chop'?7+12*Math.sin(Math.PI*u):kind==='sausage'?9:kind==='belly'?13:kind==='celery'?6:8;}
@@ -34,11 +37,13 @@
   <clipPath id={id+'-remainder'}><rect x={visible?w*visible/n:-2} y="-32" width={w*(1-visible/n)+4} height="63"/></clipPath>
   <g clip-path={'url(#'+id+'-remainder)'}>{@render source()}</g>
 {/if}
-{#each Array(n) as _,i (i)}
+{#each Array(n) as _,j (j)}
+  {@const i=carrier?(j+3)%n:j}
+  {#if carrier && i===0 && move<1}{@render carrier()}{/if}
   {#if i<visible}
     {@const u=(i+.5)/n}
-    {@const opened=ease(time,Math.min(i,n-2)+.53,Math.min(i,n-2)+.83)}
-    {@const shift=opened*(i-n+1)*1.7}
+    {@const opened=ease(time,Math.min(i,n-2)+release,Math.min(i,n-2)+.83)}
+    {@const shift=opened*(DrawKnife?(i===n-1?1.5:-1.5):(i-n+1)*1.7)}
     {@const reserve=kind==='chop'||(kind==='sausage' && i<3)?move:0}
     {@const x=mix(w*u+shift,toX+i*(kind==='chop'?9:15),reserve)}
     {@const y=mix(center(u)+(i%2?2:-2)*opened,toY+(i%2?1:-1)*3,reserve)-17*Math.sin(Math.PI*reserve)}
@@ -52,11 +57,15 @@
     </g>
   {/if}
 {/each}
+{#if carrier && move===1}{@render carrier()}{/if}
 {#if p>0 && p<.995}
   {@const boundary=(k+1)/n}
   {@const lift=1-ease(f,.04,.53)+ease(f,.63,.87)}
   {@const x=w*(boundary+ease(f,.87,1)*(k<n-2?1/n:0))}
   {@const r=radius(boundary)}
   {@const y=center(boundary)+r+2-(2*r+7)*lift}
-  <g opacity={ease(p,0,.035)-ease(p,.94,.995)}><ChefKnife transform="translate({x} {y}) rotate(-104) scale(.46) translate(48 22)"/></g>
+  <g opacity={ease(p,0,.035)-ease(p,.94,.995)}>
+    {#if DrawKnife}<g transform="translate({x} {center(boundary)}) scale(.65)"><DrawKnife x={0} back={-r/.65} front={r/.65} phase={f} leave={0}/></g>
+    {:else}<ChefKnife transform="translate({x} {y}) rotate(-104) scale(.46) translate(48 22)"/>{/if}
+  </g>
 {/if}

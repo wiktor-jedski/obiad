@@ -16,8 +16,9 @@
   const time = $derived(part(progress, 0.05, 0.92) * 2 * cuts);
   const n = $derived(Math.min(2 * cuts - 1, Math.floor(time)));
   const phase = $derived(time - n);
-  const finished = $derived(Math.min(2 * cuts, Math.floor(time + 0.42)));
-  const down = $derived(ease(phase, 0.1, 0.58) - ease(phase, 0.63, 0.88));
+  const finished = $derived(Math.min(2 * cuts, Math.floor(time + 0.32)));
+  const draw = $derived(ease(phase, 0.08, 0.68) * (1 - ease(phase, 0.76, 1)));
+  const lift = $derived(1 - ease(phase, 0, 0.14) + ease(phase, 0.68, 0.77));
   function blade(c: number) {
     return halves[Math.floor(c / cuts)] + bounds[1 + (c % cuts)];
   }
@@ -61,8 +62,8 @@
       {#if i < count || count === cuts}
         {@const released = ease(
           time,
-          h * cuts + Math.min(i, cuts - 1) + 0.58,
-          h * cuts + Math.min(i, cuts - 1) + 0.95,
+          h * cuts + Math.min(i, cuts - 1) + 0.68,
+          h * cuts + Math.min(i, cuts - 1) + 0.91,
         )}
         {@const a = bounds[i]}
         <clipPath id={`${id}-${h}-${i}`}
@@ -82,7 +83,6 @@
   </g>
 {/each}
 <ChefKnife
-  transform="translate({x + 12 * (1 - down)} {137 -
-    40 * (1 - down) -
-    24 * ease(progress, 0.94, 1)}) rotate(-89) scale(.8) translate(48 22)"
+  transform="translate({x + 13.2 * (1 - draw)} {93 + 44 * draw - 10 * lift -
+    14 * ease(progress, 0.94, 1)}) matrix(-.22 .73 .58 .34 0 0) translate(-24 0)"
 />

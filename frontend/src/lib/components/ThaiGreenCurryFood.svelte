@@ -22,9 +22,9 @@
   const bubbles = [[-.88,-.08],[-.50,.30],[-.29,-.73],[.09,.70],[.45,-.58],[.87,.14]];
   export const vegetables = [...potatoes,...beans];
   // Co-ordinates on the boiling-water surface and in the draining basket.
-  export const vegX = (v:Piece) => v.kind==='potato' ? [-51,-17,16,49,-35,27][v.i] : [-43,-8,24,52,-59,-23,10,42][v.i];
-  export const vegY = (v:Piece) => v.kind==='potato' ? [-5,-9,-8,-4,7,9][v.i] : [1,-2,1,4,4,10,9,-10][v.i];
-  export const inBasket = (v:Piece) => ({x:vegX(v)*.78,y:vegY(v)*.79-2});
+  export const vegX = (v:Piece) => v.kind==='potato' ? [-43,-17,16,42,-30,25][v.i] : [-40,-8,24,39,-42,-23,10,31][v.i];
+  export const vegY = (v:Piece) => v.kind==='potato' ? [-2,-6,-5,-3,4,5][v.i] : [1,-2,1,2,2,5,4,-4][v.i];
+  export const inBasket = (v:Piece) => ({x:vegX(v)*.84,y:vegY(v)*.58});
   export function turned(v:Piece,angle:number) {
     return {x:v.x*Math.cos(angle)-4.5*v.y*Math.sin(angle),y:v.y*Math.cos(angle)+v.x*Math.sin(angle)/4.5};
   }

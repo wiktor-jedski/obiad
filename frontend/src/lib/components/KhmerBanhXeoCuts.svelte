@@ -11,7 +11,7 @@
 <script lang="ts">
   let { onion, progress: t }: { onion: boolean; progress: number } = $props();
   const id = $props.id();
-  const bounds = [-2, 7, 15, 23, 31, 39, 47, 55, 63, 76];
+  const bounds = [-20, 7, 15, 23, 31, 39, 47, 55, 63, 76];
   const slices = [0, 1, 2, 3, 4, 5, 6, 7, 8];
   const time = $derived(
     (onion ? part(t, 0.28, 0.96) : part(t, 0.025, 0.94)) * 8,
@@ -19,8 +19,9 @@
   const n = $derived(Math.min(7, Math.floor(time)));
   const local = $derived(time - n);
   const cut = $derived(Math.min(8, n + Number(local >= 0.56)));
-  const down = $derived(ease(local, 0.12, 0.56) - ease(local, 0.6, 0.83));
-  const travel = $derived(ease(local, 0.81, 1));
+  const draw = $derived(ease(local, .12, .56) * (1 - ease(local, .75, 1)));
+  const lift = $derived(1 - ease(local, 0, .12) + ease(local, .56, .74));
+  const travel = $derived(ease(local, .76, 1));
 </script>
 
 {#snippet porkBelly(cooked = 0)}
@@ -62,7 +63,7 @@
     <g transform="translate(128 136)">
       {#if cut < 8}
         <clipPath id="{id}-remaining"
-          ><rect x={bounds[cut]} y="-55" width="84" height="65" /></clipPath
+          ><path d="M{bounds[cut]-2} 10 l12 -66 H102 V10Z" /></clipPath
         >
         <g clip-path="url(#{id}-remaining)">{@render onionHalf()}</g>
       {/if}
@@ -74,17 +75,10 @@
             Math.min(i, 7) + 0.91,
           )}
           <clipPath id="{id}-onion-{i}"
-            ><rect
-              x={bounds[i]}
-              y="-54"
-              width={bounds[i + 1] - bounds[i]}
-              height="63"
-            /></clipPath
+            ><path d="M{bounds[i]-2} 10 l12 -66 H{bounds[i+1]+10} l-12 66Z" /></clipPath
           >
           <g
-            transform="translate({(i === 8 ? 5 : -30 + i * 2.7) * pull} {(3 +
-              (i % 2) * 2) *
-              pull}) rotate({(i === 8 ? 5 : -8) * pull} {bounds[i]} 0)"
+            transform="translate({(i === 8 ? 1 : -4) * pull} {2 * pull}) rotate({(i === 8 ? 1 : -3) * pull} {bounds[i]} 0)"
             ><g clip-path="url(#{id}-onion-{i})">{@render onionHalf()}</g></g
           >
         {/if}
@@ -106,9 +100,8 @@
     {#if t >= 0.25}
       {@const edge = mix(bounds[n + 1], bounds[Math.min(n + 2, 8)], travel)}
       <ChefKnife
-        transform="translate({128 + edge} {136 -
-          43 * (1 - down) -
-          24 * ease(t, 0.96, 1)}) rotate(-89) scale(.8) translate(48 22)"
+        transform="translate({128 + edge + 8*(1-draw)} {92 + 44*draw -
+          12*lift - 24*ease(t,.96,1)}) matrix(-.14 .76 .59 .34 0 0) translate(-24 0)"
       />
     {/if}
   {:else}
@@ -148,19 +141,17 @@
             Math.min(i, 7) + 0.98,
           )}
           <g
-            transform="translate({i * 1.35 + (72 + i * 3) * release} {-i *
-              4.65 +
-              (11 + i * 0.5) * release}) rotate({(-9 + i) * release})"
+            transform="translate({i * 1.35 + 2 * release} {-i * 4.65 +
+              (i===8 ? 0 : 6)*release}) rotate({-2*release})"
             >{@render porkBelly()}</g
           >
         {/if}
       {/each}
     </g>
     <ChefKnife
-      transform="translate({123 + (n + travel) * 1.35} {130 -
-        (n + travel) * 4.65 -
-        40 * (1 - down) -
-        26 * ease(t, 0.94, 1)}) rotate(-9) scale(1.2)"
+      transform="translate({78 + (n + travel)*1.35 + 61*draw} {133 -
+        (n + travel)*4.65 + 2*draw - 15*lift -
+        26*ease(t,.94,1)}) rotate(-3) scale(1.2)"
     />
   {/if}
 </g>

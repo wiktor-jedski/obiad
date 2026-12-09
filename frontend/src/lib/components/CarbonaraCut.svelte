@@ -29,8 +29,9 @@
   let current = $derived(cuts[pass]);
   let prev = $derived(cuts[Math.max(0, pass - 1)]);
   let travel = $derived(ease(stroke, 0, 0.24));
+  let angle = $derived(mix(prev.angle, current.angle, travel));
   let height = $derived(
-    31 * (1 - ease(stroke, 0.25, 0.58) + ease(stroke, 0.66, 0.97)),
+    (32 + 0.35 * angle) * (1 - ease(stroke, 0.25, 0.58) + ease(stroke, 0.66, 0.97)),
   );
 </script>
 
@@ -82,5 +83,5 @@
     prev.y,
     current.y,
     travel,
-  ) - height}) rotate({mix(prev.angle, current.angle, travel)}) scale(1.05)"
+  ) - height}) rotate({angle}) scale(1.05)"
 />

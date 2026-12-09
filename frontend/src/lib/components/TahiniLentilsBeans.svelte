@@ -4,15 +4,15 @@
   import { board, mix, ease, part } from './ZucchiniKitchen.svelte';
   import { pod, tip } from './LiegeoiseSaladFood.svelte';
 
-  let { progress }: { progress: number } = $props();
+  let { progress, compactLayout=false }: { progress: number; compactLayout?: boolean } = $props();
   const id = $props.id();
-  const rows = [96, 111, 126, 141, 156];
+  const rows = $derived(compactLayout ? [102,114,126,138,150] : [96,111,126,141,156]);
   const bands = [-56, -38, -2, 33, 47];
   const cuts = [-38, 33, -2];
   const clock = $derived(3 * part(progress, .035, .945));
   const cut = $derived(Math.min(2, Math.floor(clock)));
   const f = $derived(clock - cut);
-  const width = 1.65;
+  const width = $derived(compactLayout ? 1.36 : 1.65);
   // The pointed end curves upwards: the blade clears that boundary earlier than the heel.
   const raisedY = 84, travel = 80;
   const hit = (row:number, pass:number) => .08 + .55 * (row + [2, -8, 3][pass] - raisedY) / travel;

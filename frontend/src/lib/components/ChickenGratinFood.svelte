@@ -73,6 +73,7 @@
   cheese: number,
   gold: number,
   stir = 0,
+  spreadLiquid = false,
 )}
   <!-- Handles, glazed rim and the near wall stay put while the layers are built in one dish. -->
   <path
@@ -96,7 +97,8 @@
   {#if liquid > 0}<path
       d="M66 103 Q126 97 247 103 l7 23 Q159 135 61 125Z"
       fill="#cfb070"
-      opacity={liquid * 0.8}
+      transform={spreadLiquid ? `translate(166 113) scale(${Math.sqrt(liquid)}) translate(-166 -113)` : undefined}
+      opacity={spreadLiquid ? 0.8 : liquid * 0.8}
       stroke="none"
     />{/if}
   {#each onionBed as item, i (item)}<g

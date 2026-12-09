@@ -2,6 +2,7 @@
 
 <script module lang="ts">
   import { sites } from "./MejadraKitchen.svelte";
+  import BalloonWhisk from "./BalloonWhisk.svelte";
   import { mushroom } from "./ButtonMushroomSlices.svelte";
   import { chopped } from "./ChickenCouscousFood.svelte";
   import { bite } from "./StuffedPepperFood.svelte";
@@ -11,7 +12,12 @@
   export { egg, eggBit, mushroomFace, filling };
   /** The same rolled crêpe receives egg, breadcrumbs and then an all-around fried crust. */
   export { roll, crumbLayer };
+  export { whiteWhisk };
 </script>
+
+{#snippet whiteWhisk()}
+  <g class="croquette-whisk"><BalloonWhisk /></g>
+{/snippet}
 
 {#snippet egg(shell: boolean)}
   <path
@@ -117,3 +123,7 @@
       opacity={brown}
     />{/if}
 {/snippet}
+
+<style>
+  .croquette-whisk :global(path[fill="none"]:not([stroke])) { stroke: white; }
+</style>

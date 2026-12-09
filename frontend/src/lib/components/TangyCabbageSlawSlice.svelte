@@ -8,7 +8,7 @@
   let { progress:p }: {progress:number} = $props();
   const id=$props.id();
   const heads=[{x:107,purple:false},{x:210,purple:true}];
-  const startX=250, endX=55;
+  const startX=250, endX=70;
   const wedge='M-34 -22Q-27 -25 -19 -23Q-6 -26 5 -19Q19 -17 25 -6Q37 2 38 20Q38 23 34 24L-34 24Z';
   const bands=[-26,-20,-15,-10,-5,0,5,10,15,20,26];
   const strips=bands.slice(0,-1);
@@ -65,7 +65,7 @@
   </g>
 {/each}
 {#each ribs as y,r (y)}
-  {@const hit=.10+.51*(y+7-118)/54}
+  {@const hit=.10+.51*(173-(y-7))/55}
   {@const cuts=Math.min(slices.length-1,Math.floor(chops+1-hit))}
   <g transform="translate(172 {y})">
     {#if cuts<slices.length-1}
@@ -92,11 +92,11 @@
   {@const back=ease(f,.69,1)}
   {@const x=mix(startX,endX,part(f,.08,.67)-back)}
   {@const y=96+mix(bands[n+1],bands[Math.min(strips.length-1,n+2)],back)}
-  <g opacity={1-ease(p,.505,.53)}><ChefKnife transform="translate({x} {y-12*(1-ease(f,0,.08))-16*Math.sin(Math.PI*back)}) rotate(-15) scale(.52) translate(48 22)"/></g>
+  <g opacity={1-ease(p,.505,.53)}><ChefKnife transform="translate({x} {y-12*(1-ease(f,0,.08))-16*Math.sin(Math.PI*back)}) rotate(14) scale(-.48 .48) translate(48 22)"/></g>
 {:else if p<.993}
   {@const n=Math.min(slices.length-2,Math.floor(chops))}
   {@const f=chops-n}
   {@const x=172+mix(slices[n+1],slices[Math.min(slices.length-1,n+2)],ease(f,.81,1))}
-  {@const y=118+54*(part(f,.1,.61)-ease(f,.66,.85))}
-  <g opacity={ease(p,.53,.54)-ease(p,.96,.993)}><ChefKnife transform="translate({x} {y}) rotate(-104) scale(.59) translate(48 22)"/></g>
+  {@const y=173-55*(part(f,.1,.61)-ease(f,.66,.85))}
+  <g opacity={ease(p,.53,.54)-ease(p,.96,.993)}><ChefKnife transform="translate({x} {y}) rotate(-89) scale(.59) translate(48 22)"/></g>
 {/if}

@@ -5,6 +5,7 @@
   import { tray } from './FalafelPitaFood.svelte';
   import { garlicMash } from './PaprikaCreamPorkStewFood.svelte';
   export { defs, drumstick, vegetable, bigBowl, smallBowl, herbBits, coating, roastingPan };
+  export { mixingBowl };
   // Bowl and pan positions, in back-to-front order. Keep the same three legs through the roast.
   export const legs = [
     {bx:123,by:105,ba:-18,x:109,y:100,a:-22},
@@ -79,6 +80,13 @@
 {/snippet}
 {#snippet bigBowl(sauce:number)}
   <g transform="translate(160 119) scale(1.43 1.22)">{@render bowl()}{#if sauce>0}<g transform="scale({Math.sqrt(sauce)})">{@render coating(63,14)}</g>{/if}</g>
+{/snippet}
+{#snippet mixingBowl(sauce:number)}
+  <path d="M58 115 C61 151 100 181 160 181 S259 151 262 115Z" fill="#62999a" />
+  <path d="M84 146 Q96 160 122 168" fill="none" stroke="#b9d6c7" stroke-width="4" />
+  <ellipse cx="160" cy="115" rx="102" ry="44" fill="#c4dace" />
+  <ellipse cx="160" cy="115" rx="95" ry="40" fill="#7da5a1" stroke-width="1.4" />
+  {#if sauce>0}<g transform="translate(160 115) scale({Math.sqrt(sauce)})">{@render coating(92,38)}</g>{/if}
 {/snippet}
 {#snippet roastingPan(sauce:number)}
   <path d="M37 140 Q37 149 42 160 Q43 165 49 165 H267 Q274 165 276 158 L279 141Z" fill="#657e83" stroke="#475c62"/>

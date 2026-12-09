@@ -10,6 +10,8 @@
   import { garnish } from './PotatoSaladFood.svelte';
 
   export { piece, feedPlate, stoemp, link, drippings, liquor, onion, foam };
+  export { cupPour };
+  export const received = (t:number) => ease(t-.065,.22,.73);
   // The cut potatoes and the smaller ivory pieces of garlic travel together.
   export const roots = [[-36,-4],[-14,-7],[8,-7],[30,-5],[-45,3],[-24,4],[-1,3],[22,4],[42,4],[-13,10],[14,10],[-33,8],[39,-2],[-2,-1],[27,10],[2,9]];
   export const greens = sites(38);
@@ -30,6 +32,34 @@
     return `translate(${mix(x+lx*Math.cos(a)-ly*Math.sin(a),toX,fall)} ${mix(y+lx*Math.sin(a)+ly*Math.cos(a),toY,fall*fall)})`;
   }
 </script>
+
+{#snippet cupPour(t:number,x:number,y:number,color:string,fraction:number,height:number)}
+  {@const drained=ease(t,.22,.73)}
+  {@const left=fraction*(1-drained)}
+  {@const slopeAtLip=(v:number)=>v>=.5?2*(1-v):1/(2*v)}
+  {@const tip=(drained===1?Math.PI/2:Math.atan(slopeAtLip(left)))*ease(t,0,.22)*(1-ease(t,.80,1))}
+  {@const slope=Math.tan(tip)}
+  <!-- In jug coordinates the horizontal free surface rises by tan(tip).
+       Conserve the initial area up to lip contact, then pivot the surface at the lip. -->
+  {@const top=t>=.22?0:36*(slope>2*fraction?1-Math.sqrt(2*fraction*slope):1-fraction-slope/2)}
+  {@const end=Math.min(36,(36-top)/(slope || 1e-12))}
+  {@const endY=Math.min(36,top+36*slope)}
+  {@const away=ease(t,.80,1)}
+  {@const front=part(t,.22,.285)}
+  {@const tail=part(t,.73,.795)}
+  {#if front>tail}
+    <path d="M{x} {y-height} Q{x-4} {y-height+8} {x-4} {y}" fill="none" stroke={color} stroke-width="4" pathLength="1" stroke-dasharray="{front-tail} 2" stroke-dashoffset={-tail} />
+  {/if}
+  <g transform="translate({x+62*away} {y-height-34*away}) rotate({-tip*180/Math.PI})" opacity={1-away} stroke="#52696d" stroke-width="1.7">
+    <path d="M35 5 Q53 0 49 15 Q47 23 35 25 L35 21 Q45 19 45 12 Q46 6 36 10Z" fill="#c6d9d4" />
+    <path d="M0 0 H36 V36 H0Z" fill="#dbe9e6" />
+    {#if left>0}
+      <path d="M0 {top} L{end} {endY} V36 H0Z" fill={color} stroke="none" />
+      <path d="M0 {top} L{end} {endY}" stroke={color} stroke-width=".8" />
+    {/if}
+    <path d="M0 0 V36 H36 V0 M29 10h6 m-4 8h4 m-6 8h6" fill="none" />
+  </g>
+{/snippet}
 
 {#snippet feedPlate(t:number,x:number,y:number)}
   {@const leave=ease(t,.78,1)}

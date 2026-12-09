@@ -12,12 +12,14 @@
     section,
     count = 8,
     knife = true,
+    drawKnife,
   }: {
     progress: number;
     whole: Snippet;
     section: Snippet<[number]>;
     count?: number;
     knife?: boolean;
+    drawKnife?: Snippet<[number, number]>;
   } = $props();
   const id = $props.id();
   const cuts = $derived(
@@ -26,7 +28,8 @@
   const t = $derived(part(progress, 0.035, 0.94) * count);
   const index = $derived(Math.min(count - 1, Math.floor(t)));
   const phase = $derived(t - index);
-  const done = $derived(Math.min(count, Math.floor(t + 0.51)));
+  const releaseAt = $derived(drawKnife ? 0.55 : 0.49);
+  const done = $derived(Math.min(count, Math.floor(t + 1 - releaseAt)));
   const positions = $derived([...cuts, 40]);
   const edge = $derived(done ? cuts[done - 1] : -43);
   const bladeX = $derived(
@@ -47,11 +50,11 @@
 {#each positions as right, i (right)}
   {#if i < done || (i === count && done === count)}
     {@const cut = Math.min(i, count - 1)}
-    {@const release = ease(t, cut + 0.49, cut + 0.84)}
+    {@const release = ease(t, cut + releaseAt, cut + 0.84)}
     {@const dx =
       i === count
         ? 3 * release
-        : -(Math.max(0, done - cut - 1) + release) * 3.1}
+        : -(release + (drawKnife ? 0 : Math.max(0, done - cut - 1))) * 3.1}
     {@const size = 0.52 + 0.48 * Math.sin((Math.PI * (i + 0.5)) / (count + 1))}
     <g
       transform="translate({right - 40 / (count + 1) + dx} {5 *
@@ -60,7 +63,9 @@
     >
   {/if}
 {/each}
-{#if knife && progress < 1}
+{#if drawKnife && progress < 1}
+  <g opacity={1 - ease(progress, 0.94, 1)}>{@render drawKnife(bladeX, phase)}</g>
+{:else if knife && progress < 1}
   {@const down = ease(phase, 0.04, 0.49) - ease(phase, 0.56, 0.81)}
   <g opacity={1 - ease(progress, 0.94, 1)}
     ><ChefKnife

@@ -1,6 +1,7 @@
 <svelte:options namespace="svg" />
 
 <script module lang="ts">
+  import type { Snippet } from "svelte";
   import { ease, part, mix, bowl, spoon } from "./ZucchiniKitchen.svelte";
   import { paste } from "./ChickenCouscousFood.svelte";
   import SoupVessel from "./SoupVessel.svelte";
@@ -127,7 +128,7 @@
   {/if}
 {/snippet}
 
-{#snippet gingerGrater(p: number)}
+{#snippet gingerGrater(p: number, peeled = false)}
   {@const exit = ease(p, 0.84, 0.99)}
   {@const t = part(p, 0.07, 0.82) * 3}
   {@const stroke = t - Math.floor(t)}
@@ -142,8 +143,8 @@
       >
         <path
           d="M-6 6 Q-9 0 -7 -8 Q-1 -13 8 -11 L11 -17 Q13 -22 18 -20 Q24 -19 20 -12 L18 -6 Q23 -6 29 -12 Q35 -16 39 -10 Q43 -4 36 0 Q28 6 22 5 Q15 7 11 14 Q7 18 2 14Z"
-          fill="#c99a63"
-          stroke="#775635"
+          fill={peeled ? "#f2d189" : "#c99a63"}
+          stroke={peeled ? "#b08b54" : "#775635"}
         />
         <path
           d="M-7 7 Q-11 -.5 -7 -7 Q-3 -9 .2 -5 Q3 -1 -.5 5Z"
@@ -152,7 +153,7 @@
         />
         <path
           d="M9 -8 l4 4 M17 -3 l4 2 M28 -5 l3 2"
-          stroke="#9e784e"
+          stroke={peeled ? "#fbe4a7" : "#9e784e"}
           fill="none"
         />
       </g>
@@ -187,11 +188,13 @@
     >{/if}
 {/snippet}
 
-{#snippet stockpot(p: number)}
+{#snippet stockpot(p: number, source?: Snippet)}
   {@const tilt = ease(p, 0.005, 0.19) - ease(p, 0.44, 0.6)}
   {@const out = ease(p, 0.47, 0.65)}
   {@const stream = ease(p, 0.13, 0.2) - ease(p, 0.42, 0.49)}
-  {#if out < 1}
+  {#if source}
+    {@render source()}
+  {:else if out < 1}
     <g
       transform="translate({112 - 115 * out} {63 - 20 * out}) rotate({32 *
         tilt}) scale(.60) translate(-225 -112)"

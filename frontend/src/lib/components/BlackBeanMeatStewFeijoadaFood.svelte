@@ -2,11 +2,12 @@
 
 <script module lang="ts">
   import { sites } from './MejadraKitchen.svelte';
-  import { mix } from './ZucchiniKitchen.svelte';
+  import { ease, mix, part } from './ZucchiniKitchen.svelte';
   import { bacon } from './ChickenGratinFood.svelte';
   import { bay } from './OssobucoFood.svelte';
   import SoupVessel from './SoupVessel.svelte';
-  export { bean, meat, rasher, pan, contents, orange, herbs, clock };
+  export { bean, meat, rasher, pan, contents, orange, herbs, clock, waterPour };
+  export const waterDelivered = (t: number) => ease(t, .21, .75);
   export const beans = sites(44);
   export const aromatics = sites(43);
   export const strips = [[-46,-5],[-5,-9],[38,-4],[-28,8],[21,9]];
@@ -19,6 +20,36 @@
   export type Meat = typeof cuts[number]['kind'];
   export const broth = '#533335';
 </script>
+
+{#snippet waterPour(t: number, x: number, y: number, id: string)}
+  {@const approach = ease(t, 0, .19)}
+  {@const tipped = ease(t, .19, .73)}
+  {@const away = ease(t, .76, 1)}
+  {@const angle = (24 * approach + (Math.atan2(46,10)*180/Math.PI-24) * tipped) * (1 - away)}
+  {@const radians = angle * Math.PI / 180}
+  {@const surface = tipped === 0 ? Math.max(0, 28 * (Math.tan(24 * Math.PI / 180) * Math.cos(radians) - Math.sin(radians))) : 0}
+  {@const head = part(t, .19, .21)}
+  {@const tail = part(t, .73, .75)}
+  {#if head > tail}
+    <path d="M{x-4*tail} {y-60+60*tail} Q{x-4*head} {y-60+60*tail+18*(head-tail)} {x-4*head} {y-60+60*head}" fill="none" stroke="#90c3d0" stroke-width={5.5*(1-.65*tipped)} />
+  {/if}
+  {#if away < 1}
+    <g transform="translate({x+80*away} {y-60-68*away}) scale(.77) rotate({-angle}) translate(27 25)">
+      <path d="M19 -19 Q42 -24 36 -2 Q34 9 20 9 L20 3 Q32 3 32 -10 Q34 -16 22 -13Z" fill="#c6d9d4" stroke="#546b6e" />
+      <path id="{id}-glass" d="M-27 -25 L-16 -23 H22 L18 21 Q0 25 -17 21Z" fill="#cbdedb" stroke="#546b6e" />
+      {#if tipped < 1}
+        <clipPath id="{id}-water"><use href="#{id}-glass" /></clipPath>
+        <g clip-path="url(#{id}-water)" style="mix-blend-mode:multiply">
+          <g transform="translate(-27 -25) rotate({angle})">
+            <rect x="-80" y={surface} width="160" height="100" fill="#9acdd9" stroke="none" />
+          </g>
+        </g>
+      {/if}
+      <path d="M8 -19h10 M12 -9h6 M8 0h10 M12 9h5" fill="none" stroke="#506968" stroke-width="1.6" />
+      <g fill="#384e50" stroke="none" font-size="9" font-family="sans-serif" font-weight="bold"><text x="-5" y="-14">1</text><text x="-6" y="4">½</text></g>
+    </g>
+  {/if}
+{/snippet}
 
 {#snippet bean(i: number, plump = 1)}
   <g transform="scale({.77+.23*plump})">

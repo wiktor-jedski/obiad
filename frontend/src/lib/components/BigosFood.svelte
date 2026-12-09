@@ -6,6 +6,7 @@
   import { meat } from './BlackBeanMeatStewFeijoadaFood.svelte';
   import { bay } from './OssobucoFood.svelte';
   import SoupVessel from './SoupVessel.svelte';
+  import { ease, part } from './ZucchiniKitchen.svelte';
 
   const counts = { kraut:30, white:28, mushroom:10, spice:13, pork:7, onion:11, bacon:9, sausage:9, plum:8 };
   type Kind = keyof typeof counts;
@@ -29,8 +30,35 @@
   export const dx=(s:Piece)=>52*s.x;
   export const dy=(s:Piece)=>s.y*10-3*(1-s.x*s.x);
   export const gravy='#8a5939';
+  export const delivered=(t:number)=>ease(t,.23,.77);
+  export { pourJug };
   export { morsel, surface, vessel, cabbageStrand, cap, prune };
 </script>
+
+<!-- Jug coordinates start at the pouring lip. The liquid is clipped to the
+     glass, but its free surface stays in the room's coordinate system. -->
+{#snippet pourJug(t:number,x:number,y:number,destY:number,color:string,id:string,initialDepth:number)}
+  {@const startAngle=Math.atan2(initialDepth,27)}
+  {@const drain=ease(t,.20,.74)}
+  {@const leave=ease(t,.78,1)}
+  {@const angle=(startAngle*ease(t,.02,.20)+(Math.atan2(46,10)-startAngle)*drain)*(1-leave)}
+  {@const deg=angle*180/Math.PI}
+  {@const top=Math.max(0,initialDepth*Math.cos(angle)-27*Math.sin(angle))}
+  {@const head=part(t,.20,.23)}
+  {@const tail=part(t,.74,.77)}
+  {#if head>tail}
+    <path d="M{x-4*tail} {y+(destY-y)*tail} L{x-4*head} {y+(destY-y)*head}" stroke={color} fill="none" stroke-width={5-2.5*drain}/>
+  {/if}
+  <g transform="translate({x+52*leave} {y-24*leave}) rotate({-deg}) scale(.9)" opacity={1-leave}>
+    <path d="M46 7 Q69 2 63 23 Q61 34 47 34 L47 28 Q59 28 59 15 Q61 9 49 12Z" fill="#c6d9d4" stroke="#546b6e"/>
+    <path id="{id}-glass" d="M0 0 L11 2 H49 L45 46 Q28 50 10 46Z" fill="#cbdedb" stroke="#546b6e"/>
+    {#if drain<1}
+      <clipPath id="{id}-liquid"><use href="#{id}-glass"/></clipPath>
+      <g clip-path="url(#{id}-liquid)"><rect transform="rotate({deg})" x="-60" y={top} width="150" height="100" fill={color} stroke="none"/></g>
+    {/if}
+    <path d="M35 7h10 M39 17h6 M35 26h10 M39 35h5" fill="none" stroke="#58706f" stroke-width="1.6"/>
+  </g>
+{/snippet}
 
 {#snippet cabbageStrand(i:number, cooked:number, braised:number)}
   <g transform="scale({.91+.06*(i%3)} {1-.23*cooked})" fill="none">
