@@ -130,3 +130,9 @@ Use a meal ID without `/step` to check the whole recipe. Use `--origin URL` if t
 **ICON-1 — Remove decorative ingredient icons.** In **473/13**, show the fish sauce being added to the stock, not a separate drawing of a fish to label it. Keep the actual food.
 
 ![ICON-1 · 473/13: the spoon and sauce show the seasoning action without a fish icon. Panel labels: PASS: sauce without fish icon.](ICON-1.webp)
+
+## Owner findings from the animation repairs
+
+1. **Reuse existing assets.** If the required asset exists, use it. Do not redraw it or create a local substitute. This applies to the complete asset, including its label. **13/9** and **13/12** introduced a different timer. **1/19** dropped the standard timer label. Use the existing timer and its label; change the displayed duration, not the design.
+2. **A fix must not break another part of the same step.** In **8/6**, the pan was moved off the burner, but the result introduced another visual problem. Passing PAN-2 alone does not make the step acceptable. Watch the whole step after the change, including the transition and the final position. Preserve what already worked.
+3. **Judge the knife in use, not just its direction of travel.** A knife can move toward its handle and still look too small or too thin to cut the food. In **377/5**, compare the knife with the carrot during the stroke: the blade and handle should be easy to distinguish, and the slice should separate as the edge passes. Use the food and board as scale references when watching at phone width.
