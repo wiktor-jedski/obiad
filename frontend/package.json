@@ -9,10 +9,12 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "typecheck": "bun ./tools/prepare-meal-images.ts && svelte-check --tsconfig ./tsconfig.json",
+    "typecheck": "NODE_OPTIONS=\"${NODE_OPTIONS:---max-old-space-size=6144}\" svelte-check --tsconfig ./tsconfig.json",
     "lint": "oxlint",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "review:animations": "bun tools/animation-review/cli.ts",
+    "review:recipes": "bun tools/animation-review/recipes.ts",
     "test:e2e": "bun ./e2e/launcher.ts",
     "test:performance": "bun ./e2e/launcher.ts performance"
   },

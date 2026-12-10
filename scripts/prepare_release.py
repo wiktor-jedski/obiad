@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Package the pinned production catalog, images, and recipes for Docker builds."""
+"""Package the pinned catalog, images, recipes, and optional animation sources."""
 
 from __future__ import annotations
 
@@ -10,6 +10,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tarfile
 import tempfile
 from pathlib import Path
 
@@ -58,18 +59,112 @@ def export_catalog(path: Path) -> list[dict]:
     return json.loads(path.read_text())["foodObjects"]
 
 
+def stage_animations(data: Path, commit: str, entries: set[str], output: Path) -> None:
+    """Include pinned sibling components for the selected animation entry points."""
+    if not entries:
+        return
+    with tempfile.TemporaryFile() as archive:
+        subprocess.run(
+            ["git", "-C", str(data), "archive", "--format=tar", commit, "--",
+             ":(top,glob)animations/*.svelte"],
+            stdout=archive, check=True,
+        )
+        archive.seek(0)
+        staged = set()
+        with tarfile.open(fileobj=archive, mode="r:") as sources:
+            for source in sources:
+                if source.isdir():
+                    continue
+                if not source.isfile() or Path(source.name).parent != Path("animations"):
+                    raise ValueError("animation sources must be regular files directly under data/animations")
+                sources.extract(source, output, filter="data")
+                staged.add(source.name)
+    if missing := entries - staged:
+        raise ValueError(f"animation sources absent from the pinned revision: {sorted(missing)}")
+
+
+def write_meal_images(
+    output: Path, data: Path, objects: list[dict], meals: dict[int, dict], *, stage_images: bool
+) -> dict[str, dict[str, str]]:
+    """Import selected originals for preview, or stage and checksum them for release."""
+    originals = data.resolve() / "images"
+    staged = (output.parent if stage_images else output) / "images"
+    if stage_images:
+        staged.mkdir()
+    manifest = {}
+    imports = []
+    entries = []
+    for item in sorted(objects, key=lambda row: row["id"]):
+        key = item.get("imageKey")
+        if key is None:
+            continue
+        identifier = item["id"]
+        if key != f"meal-{identifier}":
+            raise ValueError("catalog image key does not match the Meal ID")
+        image = (data / meals[identifier]["image_path"]).resolve(strict=True)
+        if not image.is_relative_to(originals) or not image.is_file():
+            raise ValueError("Meal image must be a file within the data images directory")
+        # A Vite import is a URL: delimiters, escapes and stripped whitespace are not literal.
+        if stage_images or re.search(r"[?#%\t\r\n]", str(image)):
+            if not stage_images:
+                staged.mkdir(exist_ok=True)
+            target = staged / f"{key}{image.suffix.lower()}"
+            shutil.copyfile(image, target)
+            image = target
+        if stage_images:
+            manifest[key] = {"file": image.relative_to(output.parent).as_posix(), "sha256": digest(image)}
+        relative = Path(os.path.relpath(image, output)).as_posix()
+        if not relative.startswith(("./", "../")):
+            relative = f"./{relative}"
+        variable = f"mealImage{identifier}"
+        imports.append(f"import {variable} from {json.dumps(relative)};")
+        entries.append(f"  [{json.dumps(key)}, {variable}],")
+    (output / "generated-meal-images.ts").write_text("\n".join([
+        *imports, "", "/** Maps selected Meal keys to their bundled images. */",
+        "export const mealImages: ReadonlyMap<string, string> = new Map([",
+        *entries, "]);", "",
+    ]), encoding="utf-8")
+    return manifest
+
+
+def write_recipe_bundle(
+    output: Path, data: Path, commit: str, objects: list[dict], meals: dict[int, dict],
+    *, stage_images: bool = False,
+) -> dict[str, dict[str, str]]:
+    """Build recipes and artwork from one selection, returning any staged image manifest."""
+    write_recipe_assets(output, objects, meals, data / "ingredients")
+    with tempfile.NamedTemporaryFile(mode="w", suffix=".json") as selection:
+        json.dump({"foodObjects": [{"id": item["id"]} for item in objects]}, selection)
+        selection.flush()
+        subprocess.run(
+            ["uv", "run", "--project", str(data), "--frozen", "obiad-generate-meal-animations",
+             "--output", str(output / "generated-meal-animations.ts"), "--catalog", selection.name],
+            cwd=data, check=True,
+        )
+    selected = (meals[item["id"]] for item in objects)
+    entries = {meal["animation_path"] for meal in selected if "animation_path" in meal}
+    stage_animations(data, commit, entries, output)
+    return write_meal_images(output, data, objects, meals, stage_images=stage_images)
+
+
+def matching_preview_meals(selected: list[dict], pinned: list[dict]) -> list[dict]:
+    """An ID or source URL alone cannot establish that two recipes are the same."""
+    canonical = {item["id"]: item for item in pinned}
+    return [item for item in selected if item == canonical.get(item["id"])]
+
+
 def prepare_preview_recipes(catalog: Path, temporary: Path) -> Path | None:
     """Prepare details only for selected rows identical to the pinned export."""
     if not (DATA / "meals").is_dir():
         return None
     commit = data_commit()
-    canonical = {item["id"]: item for item in export_catalog(temporary / "pinned.json")}
+    pinned = export_catalog(temporary / "pinned.json")
     selected = json.loads(catalog.read_text())["foodObjects"]
-    matches = [item for item in selected if item == canonical.get(item["id"])]
+    matches = matching_preview_meals(selected, pinned)
     if not matches:
         return None
     output = temporary / "recipe-assets"
-    write_recipe_assets(output, matches, read_records(DATA / "meals"), DATA / "ingredients")
+    write_recipe_bundle(output, DATA, commit, matches, read_records(DATA / "meals"))
     if data_commit() != commit:
         raise ValueError("data changed during preview preparation")
     return output
@@ -88,31 +183,7 @@ def prepare() -> None:
         if set(meals) != {item["id"] for item in objects}:
             raise ValueError("catalog IDs do not match the pinned Meal records")
         recipes = release / "recipe-assets"
-        write_recipe_assets(recipes, objects, meals, DATA / "ingredients")
-        (release / "images").mkdir()
-        images = {}
-        imports = []
-        entries = []
-        for item in objects:
-            key = item.get("imageKey")
-            if key is None:
-                continue
-            if key != f"meal-{item['id']}":
-                raise ValueError("catalog image key does not match the Meal ID")
-            source = (DATA / meals[item["id"]]["image_path"]).resolve(strict=True)
-            if not source.is_relative_to((DATA / "images").resolve()):
-                raise ValueError("Meal image escapes the data images directory")
-            target = Path("images") / f"{key}{source.suffix.lower()}"
-            shutil.copyfile(source, release / target)
-            images[key] = {"file": target.as_posix(), "sha256": digest(release / target)}
-            variable = f"mealImage{item['id']}"
-            imports.append(f'import {variable} from "../../../../.release/{target.as_posix()}";')
-            entries.append(f'  ["{key}", {variable}],')
-        image_map = "\n".join([
-            *imports, "", "/** Maps released Meal keys to their bundled images. */",
-            "export const mealImages: ReadonlyMap<string, string> = new Map([", *entries, "]);", "",
-        ])
-        (release / "generated-meal-images.ts").write_text(image_map)
+        images = write_recipe_bundle(recipes, DATA, commit, objects, meals, stage_images=True)
         manifest = {
             "schemaVersion": 2, "dataCommit": commit,
             "catalogSha256": digest(release / "catalog.json"),

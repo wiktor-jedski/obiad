@@ -535,6 +535,7 @@ for (const language of ["en", "pl"] as const) {
     page,
   }) => {
     test.setTimeout(90000);
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await useBrowserLanguages(page, [language]);
     const gates = gateSubstitutePosts(page);
     await page.goto("/");

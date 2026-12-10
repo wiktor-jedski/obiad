@@ -22,6 +22,7 @@ from urllib.request import urlopen
 from prepare_release import prepare_preview_recipes
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_CATALOG = REPO_ROOT / "data" / "catalogs" / "catalog.json"
 BACKEND_ROOT = REPO_ROOT / "backend"
 FRONTEND_ROOT = REPO_ROOT / "frontend"
 DATABASE_SETUP = REPO_ROOT / "scripts" / "setup_local_database.sh"
@@ -40,17 +41,19 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--catalog",
         type=Path,
-        help="validated application catalog for a private local preview",
+        default=DEFAULT_CATALOG,
+        help="catalog file (default: data/catalogs/catalog.json); use dummy data if missing",
     )
     return parser.parse_args()
 
 
-def resolve_catalog_path(catalog_path: Path | None) -> Path | None:
-    """Resolve one selected catalog before any owned resource starts."""
-    if catalog_path is None:
-        return None
+def resolve_catalog_path(catalog_path: Path) -> Path | None:
+    """Resolve the selected catalog, or keep dummy data if the file is missing."""
     try:
         resolved = catalog_path.expanduser().resolve(strict=True)
+    except FileNotFoundError:
+        print(f"Warning: catalog file not found: {catalog_path}. Using dummy data.", file=sys.stderr)
+        return None
     except OSError as error:
         raise RuntimeError(f"selected catalog is unavailable: {catalog_path}") from error
     if not resolved.is_file():
@@ -241,7 +244,7 @@ def prepare_sources() -> None:
     run_checked(["bun", "run", "generate:api"], cwd=FRONTEND_ROOT)
 
 
-def run_stack(catalog_path: Path | None = None) -> None:
+def run_stack(catalog_path: Path) -> None:
     """Own the disposable database and both application processes until interrupted."""
 
     selected_catalog = resolve_catalog_path(catalog_path)
@@ -307,6 +310,7 @@ def run_stack(catalog_path: Path | None = None) -> None:
 
             frontend_env = os.environ.copy()
             frontend_env.pop("OBIAD_RECIPE_ASSETS", None)
+            frontend_env["OBIAD_CATALOG_ARTWORK"] = "0"
             if selected_catalog is None:
                 print("Migrations applied and application-owned dummy catalog loaded.")
             else:
@@ -325,9 +329,10 @@ def run_stack(catalog_path: Path | None = None) -> None:
                     assets = prepare_preview_recipes(snapshot, Path(temp_dir))
                     if assets is not None:
                         frontend_env["OBIAD_RECIPE_ASSETS"] = str(assets)
+                        frontend_env["OBIAD_CATALOG_ARTWORK"] = "1"
                 except (OSError, ValueError, KeyError, TypeError, subprocess.CalledProcessError) as error:
                     # Catalog search does not require the pinned authoring tools or data.
-                    print(f"Recipe details unavailable: {error}", file=sys.stderr)
+                    print(f"Recipe details and artwork unavailable: {error}", file=sys.stderr)
             backend_env = os.environ.copy()
             backend_env["OBIAD_RUNTIME_DATABASE_URL"] = runtime_url
             backend = spawn(

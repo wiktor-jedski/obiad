@@ -57,7 +57,7 @@
       value: food.macronutrients.fat,
     },
   ]);
-  const imageSource = $derived(resolveFoodImage(food.imageKey));
+  const imageSource = $derived(resolveFoodImage(food));
   let imageElement: HTMLImageElement | undefined = $state();
   let imageReady = $state(false);
   let imageFailed = $state(false);

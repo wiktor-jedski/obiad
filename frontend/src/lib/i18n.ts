@@ -22,8 +22,19 @@ export interface Messages {
   nutritionHeading: () => string;
 
   ingredientsHeading: () => string;
+  toTaste: () => string;
+  retainedPortion: () => string;
+  discardedPortion: () => string;
+  estimatedAmount: () => string;
+  estimationNote: () => string;
 
   recipeHeading: () => string;
+  animationUnavailable: () => string;
+  previousStep: () => string;
+  nextStep: () => string;
+  stepPosition: (step: number, total: number) => string;
+  beforeStep: () => string;
+  stepResult: () => string;
 
   recipeSourceLabel: () => string;
 
@@ -90,7 +101,18 @@ const en = {
   recipesHeading: () => "Recipes",
   nutritionHeading: () => "Nutrition",
   ingredientsHeading: () => "Ingredients",
+  toTaste: () => "to taste",
+  retainedPortion: () => "retained in food",
+  discardedPortion: () => "discarded after cooking",
+  estimatedAmount: () => "Estimated amount",
+  estimationNote: () => "This is an estimation. Read recipe for details.",
   recipeHeading: () => "Recipe",
+  animationUnavailable: () => "Animation not yet available.",
+  previousStep: () => "Previous recipe step",
+  nextStep: () => "Next recipe step",
+  stepPosition: (step, total) => `Step ${step} of ${total}`,
+  beforeStep: () => "BEFORE",
+  stepResult: () => "RESULT",
   recipeSourceLabel: () => "Source",
   scaledRecipeNote: () =>
     "The ingredient list is scaled. Amounts in the steps are for the original recipe.",
@@ -132,7 +154,19 @@ const pl = {
   recipesHeading: () => "Przepisy",
   nutritionHeading: () => "Wartości odżywcze",
   ingredientsHeading: () => "Składniki",
+  toTaste: () => "do smaku",
+  retainedPortion: () => "część pozostająca w daniu",
+  discardedPortion: () => "część odrzucana",
+  estimatedAmount: () => "Ilość szacunkowa",
+  estimationNote: () =>
+    "To jest wartość szacunkowa. Szczegóły znajdziesz w przepisie.",
   recipeHeading: () => "Przepis",
+  animationUnavailable: () => "Animacja nie jest jeszcze dostępna.",
+  previousStep: () => "Poprzedni krok przepisu",
+  nextStep: () => "Następny krok przepisu",
+  stepPosition: (step, total) => `Krok ${step} z ${total}`,
+  beforeStep: () => "PRZED",
+  stepResult: () => "WYNIK",
   recipeSourceLabel: () => "Źródło",
   scaledRecipeNote: () =>
     "Ilości na liście składników zostały przeliczone. Ilości podane w instrukcjach dotyczą oryginalnego przepisu.",

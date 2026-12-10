@@ -57,7 +57,7 @@
     quantity: FoodQuantity;
     calories: number;
     macros: ProjectedMacronutrients;
-    imageKey?: string;
+    imageUrl: string;
   }
   type DialogueLine = { id: number; side: "left" | "right" } & (
     | { kind: "bubble"; text: LocalizedNames; face: "rage" | "boss" | "gusta" }
@@ -141,14 +141,14 @@
           quantity,
           calories: projected.inputCalories,
           macros: projected.inputMacronutrients,
-          imageKey: response.selectedFood.imageKey,
+          imageUrl: resolveFoodImage(response.selectedFood),
         };
         const swap: MealCard = {
           names: alternative.names,
           quantity: alternative.matchedQuantity,
           calories: alternative.calories,
           macros: alternative.macronutrients,
-          imageKey: alternative.imageKey,
+          imageUrl: resolveFoodImage(alternative),
         };
         const script: DialogueLine[] = [
           {
@@ -286,7 +286,7 @@
             class="mx-auto flex w-[calc(100%-4.25rem)] max-w-[480px] items-center gap-3 rounded-xl border border-dark-primary/60 bg-dark-surface px-3 py-3 sm:w-[calc(100%-5.75rem)]"
           >
             <img
-              src={resolveFoodImage(line.meal.imageKey)}
+              src={line.meal.imageUrl}
               alt=""
               onerror={onImageError}
               class="h-14 w-14 shrink-0 rounded-lg object-cover sm:h-[72px] sm:w-[72px]"

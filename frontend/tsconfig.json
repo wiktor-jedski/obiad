@@ -4,14 +4,24 @@
     "module": "ESNext",
     "moduleResolution": "bundler",
     "allowImportingTsExtensions": true,
+    "paths": {
+      "@catalog-scene-files/*": ["../data/animations/*"],
+      "@animation-tools/*": ["./src/lib/components/*"]
+    },
     "lib": ["ES2024", "DOM", "DOM.Iterable"],
     "strict": true,
     "noEmit": true,
     "skipLibCheck": true,
     "isolatedModules": true,
     "forceConsistentCasingInFileNames": true,
+    "typeRoots": ["./node_modules/@types", "./node_modules"],
     "types": ["svelte", "bun"]
   },
-  "include": ["**/*.ts", "**/*.svelte"],
+  "include": [
+    "**/*.ts",
+    "**/*.svelte",
+    "../data/animations/*.ts",
+    "../data/animations/*.svelte"
+  ],
   "exclude": ["node_modules", "dist", "test-results", "playwright-report"]
 }

@@ -14,7 +14,7 @@ This document is the source of truth for the active product requirements of the 
 
 ## REQ-002 — Seeded catalog source
 
-**Statement:** The POC shall load every runtime Food Object from a validated application catalog into local PostgreSQL. `scripts/start.py` shall use the application-owned dummy catalog by default. WHERE a caller supplies `--catalog`, `scripts/start.py` shall load that validated source-agnostic catalog for a private local preview before Fiber starts. CI and integration checks shall use only application-owned dummy catalog data.
+**Statement:** The POC shall load every runtime Food Object from a validated application catalog into local PostgreSQL. `scripts/start.py` shall select `data/catalogs/catalog.json` by default and accept `--catalog PATH` to override it. If the selected file is missing, the launcher shall warn and use the application-owned dummy catalog. Otherwise, it shall load the selected valid catalog before Fiber starts. CI and integration checks shall use only application-owned dummy catalog data.
 
 **Catalog contract:** The source-agnostic application catalog shall require exactly `schemaVersion: 1`, at least one `foodObjects` entry, and a `foodFamilies` array that may be empty. It shall not accept `dataCommit`, another provenance field, or a catalog-kind discriminator. The offline `catalogload` command shall accept one required catalog-file path and connect through `OBIAD_SCHEMA_OWNER_DATABASE_URL`. This variable selects the target database, not the catalog file. It shall share the `dbsetup` advisory-lock key `0x0B1AD0001` to prevent concurrent database mutation.
 
@@ -22,7 +22,7 @@ This document is the source of truth for the active product requirements of the 
 | --- | --- |
 | Type | Constraint |
 | Status | Active |
-| Verification | Catalog validation: Version `1` and a one-Food-Object catalog with no Food Families succeed; other versions, empty Food Object arrays, and provenance fields fail. Launcher integration: Default startup loads only the application-owned dummy catalog without an initialized production-data submodule; `scripts/start.py --catalog PATH` loads the selected valid catalog before Fiber starts and rejects a missing or invalid file before Fiber starts. CI and integration stacks continue to load dummy data. |
+| Verification | Catalog validation: Version `1` and a one-Food-Object catalog with no Food Families succeed; other versions, empty Food Object arrays, and provenance fields fail. Launcher integration: The default or explicit catalog loads before Fiber starts. A missing file produces a warning and leaves the dummy data loaded. A present but invalid file stops startup. CI and integration stacks continue to load dummy data. |
 
 ## REQ-003 — Single-column Search page
 
@@ -945,23 +945,23 @@ This document is the source of truth for the active product requirements of the 
 
 ## REQ-088 — Recipe composition
 
-**Statement:** Each production Meal shall contain an ordered composition of resolved Ingredient IDs and positive retained gram quantities. Qualitative salt, dry herbs, and dry spices shall not enter composition or macro calculation.
+**Statement:** Each production Meal shall contain an ordered composition of resolved Ingredient IDs and positive retained gram quantities. Seasonings and leaveners shall appear in the recipe without contributing to meal weight or macros, even when measured.
 
 | Attribute | Value |
 | --- | --- |
 | Type | Constraint |
 | Status | Active |
-| Verification | Production-data validation: A complete Meal succeeds; an unknown or duplicate Ingredient ID, nonpositive quantity, or qualitative item in composition fails. |
+| Verification | Production-data validation and recipe review: Unknown IDs, repeated identical uses and nonpositive quantities fail. A named retained/discarded split succeeds. The recipe lists measured seasonings without counting them in the yield or Macro Profile. |
 
 ## REQ-089 — Agent-authored recipe steps
 
-**Statement:** Each production Meal shall contain one or more ordered short agent-authored steps. Source instruction prose shall not be stored or published.
+**Statement:** Each production Meal shall contain one or more ordered short agent-authored steps. Each step shall contain nonempty English and Polish instructions that describe the same action, quantities, times, and temperatures. Source instruction prose shall not be stored or published.
 
 | Attribute | Value |
 | --- | --- |
 | Type | Constraint |
 | Status | Active |
-| Verification | Production-data validation and review: Empty steps fail; a complete ordered agent-authored fixture succeeds; no source instruction prose is emitted. |
+| Verification | Production-data validation and review: Empty or single-language steps fail; a complete ordered bilingual fixture succeeds; no source instruction prose is emitted in either language. |
 
 ## REQ-090 — Stable production record identity
 

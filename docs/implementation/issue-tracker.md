@@ -414,3 +414,14 @@ Use the matching language disclosure on both pages. Ship neither the prototype s
 Prototype: branch `prototype/source-placement`, commit `58e2ebb49e`. From `frontend/`, run `bun run prototype:sources`. Open `/?variant=A` and use the arrow buttons to compare A–E. The preview uses the demo catalog.
 
 Variant F (`ea36ebe2e0` on the same branch): open `/?variant=F`. The wordmark opens a menu instead of linking home. Search links to `/`. Sources links to `/sources`, which describes the food and recipe sources in English and Polish.
+
+## ISSUE-026: Show one preparation step at a time on meal pages
+
+Type: Improvement
+Status: ready-for-human
+
+### Decision
+
+Use the action-only viewer from `prototype/meal-step-viewer` at `1f732a4a7b`. The cook selects the step. Only the drawing repeats. Use the same viewer for recipes without drawings. Mushroom soup with buckwheat (meal 280) is the approved reference.
+
+Author and review each complete meal in the working app. Follow the [recipe animation guide](animations/recipe-animation-guide.md) before starting another meal.

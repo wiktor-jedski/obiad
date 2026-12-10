@@ -11,6 +11,8 @@
   import { projectSubstitutePage } from "../substituteProjection";
   import FoodCard from "./FoodCard.svelte";
   import NutritionValueEditor from "./NutritionValueEditor.svelte";
+  import RecipeEstimateNote from "./RecipeEstimateNote.svelte";
+  import RecipeStepGuide from "./RecipeStepGuide.svelte";
 
   let {
     recipe,
@@ -22,7 +24,7 @@
   const ingredientFormat = $derived(
     new Intl.NumberFormat(language, {
       useGrouping: false,
-      maximumSignificantDigits: 6,
+      maximumFractionDigits: 0,
     }),
   );
   const source = $derived(URL.parse(recipe.source));
@@ -62,6 +64,13 @@
     const maximum = (100_000 * perHundred[field]) / 100;
     if (value > maximum) return { field, reason: "limit", maximum };
     editedQuantity = (value * 100) / perHundred[field];
+  }
+
+  function focusLinkedHeading(heading: HTMLElement): void {
+    if (window.location.hash === `#${heading.id}`) {
+      heading.focus({ preventScroll: true });
+      heading.scrollIntoView({ block: "start", behavior: "instant" });
+    }
   }
 </script>
 
@@ -109,27 +118,40 @@
   <ul class="list-disc space-y-2 pl-6 marker:text-dark-text-muted">
     {#each recipe.ingredients as ingredient (ingredient)}
       <li>
-        {ingredient.names[language]} —
-        <span class="whitespace-nowrap"
-          >{ingredientFormat.format(ingredient.grams * scale)} g</span
-        >
+        {ingredient.names[language]}{"portion" in ingredient &&
+        ingredient.portion
+          ? ` (${ingredient.portion === "retained" ? dictionary.retainedPortion() : dictionary.discardedPortion()})`
+          : ""} —
+        <span class:whitespace-nowrap={"grams" in ingredient}>
+          {"grams" in ingredient
+            ? `${ingredientFormat.format(ingredient.grams * scale)} g`
+            : "amount" in ingredient
+              ? ingredient.amount[language]
+              : dictionary.toTaste()}
+        </span>
+        {#if "estimated" in ingredient && ingredient.estimated}
+          <RecipeEstimateNote {dictionary} />
+        {/if}
       </li>
     {/each}
   </ul>
 </section>
 
 <section class="mt-8" aria-labelledby="meal-recipe-heading">
-  <h2 id="meal-recipe-heading" class="mb-3 text-xl font-semibold">
+  <h2
+    id="meal-recipe-heading"
+    tabindex="-1"
+    class="mb-3 scroll-mt-3 text-xl font-semibold"
+    use:focusLinkedHeading
+  >
     {dictionary.recipeHeading()}
   </h2>
   {#if Math.abs(scale - 1) > Number.EPSILON}
     <p class="mb-3 text-dark-secondary">{dictionary.scaledRecipeNote()}</p>
   {/if}
-  <ol class="list-decimal space-y-3 pl-6">
-    {#each recipe.steps as step}
-      <li class="whitespace-pre-wrap">{step}</li>
-    {/each}
-  </ol>
+  {#if recipe.steps.length}
+    <RecipeStepGuide {recipe} {language} />
+  {/if}
 </section>
 
 {#if source && (source.protocol === "https:" || source.protocol === "http:") && !source.username && !source.password}

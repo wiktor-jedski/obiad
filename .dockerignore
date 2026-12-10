@@ -10,11 +10,13 @@
 **/playwright-report
 **/*.test
 **/*.log
+# Catalog assets enter the build through the pinned .release/ snapshot only.
 data
 backups
 .git
 .github
 frontend/src/lib/assets/generated-meal-images.ts
+frontend/src/lib/assets/generated-meal-animations.ts
 frontend/src/client
 backend/internal/transport/suggestions.gen.go
 .release-next

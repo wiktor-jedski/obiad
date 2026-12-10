@@ -20,7 +20,10 @@ FROM postgres:17.10-alpine AS setup
 RUN apk add --no-cache python3
 COPY --from=go-build /out/dbsetup /out/catalogload /out/catalogcheck /out/dbbootstrap /usr/local/bin/
 COPY deploy/validate_release.py deploy/setup.sh /opt/obiad/
-COPY --chown=postgres:postgres .release/ /opt/obiad/release/
+COPY --chown=postgres:postgres .release/catalog.json .release/release.json /opt/obiad/release/
+COPY --chown=postgres:postgres .release/images/ /opt/obiad/release/images/
+COPY --chown=postgres:postgres .release/recipe-assets/index.json /opt/obiad/release/recipe-assets/
+COPY --chown=postgres:postgres .release/recipe-assets/public/ /opt/obiad/release/recipe-assets/public/
 USER postgres
 ENTRYPOINT ["/bin/sh", "/opt/obiad/setup.sh"]
 
@@ -32,10 +35,12 @@ COPY frontend/ ./
 COPY api/ /src/api/
 COPY .release/images/ /src/.release/images/
 COPY .release/recipe-assets/ /src/.release/recipe-assets/
-COPY .release/generated-meal-images.ts .release/release.json /src/.release/
-RUN cp /src/.release/generated-meal-images.ts src/lib/assets/generated-meal-images.ts && \
+COPY .release/release.json /src/.release/
+RUN test -f /src/.release/recipe-assets/generated-meal-animations.ts && \
+    test -f /src/.release/recipe-assets/generated-meal-images.ts && \
     bun --bun run generate:api && \
     OBIAD_RECIPE_ASSETS=/src/.release/recipe-assets \
+    OBIAD_CATALOG_ARTWORK=1 \
     VITE_DATA_COMMIT="$(bun -e 'console.log(require("../.release/release.json").dataCommit)')" bun --bun run build && \
     cp /src/.release/release.json dist/
 
