@@ -10,13 +10,13 @@ Maybe the better way would be to put it in the frontend, handled by the browser?
 
 This way we do not need to make a new request and the update should be faster.
 
-## IDEA-002
+## IDEA-002 - deprecated
 
 Animation should block the MORE! button until it finishes.
 
 This should be done when we do stylistic revamp.
 
-## IDEA-003
+## IDEA-003 - implemented
 
 Currently, the website is a bit... uninspiring for cooking.
 
@@ -28,11 +28,11 @@ I was wondering if adding some kind of a cat type chef waiting for prompt would 
 
 Also, the website misses some kind of welcome text.
 
-## IDEA-004
+## IDEA-004 - implemented
 
 We can improve the product by enabling us to change not only weight, but also calories and macros. this way if someone is looking for a meal and notices 'hey, I would like to find out what is the portion for 20 g of protein' then they just edit it and get the answer. We need to get rid of input boxes. They work, but look sad. uninspiring.
 
-## IDEA-005
+## IDEA-005 - implemented
 
 When user clicks on a card, they can be taken to a separate page with a recipe for the meal. I am not a cook, no idea how to; but we can find some of them for sure in the internet and reference them at the top. We will not copy the recipe, that's bad; instead, we will provide a chart - see `docs/requirements/cooking-chart.jpeg`
 
@@ -42,4 +42,20 @@ Sometimes, someone wants to simply have an idea for a meal, not to search for re
 
 ## IDEA-007
 
-generate pics for foods
+update pics for foods
+
+## IDEA-008
+
+Anti expanding design - currently step text pushes down the list
+
+## IDEA-009
+
+search by typing the macronutrients and weights directly
+
+## IDEA-010
+
+search goes to the meal first
+
+## IDEA-011
+
+search scrollable
