@@ -4,26 +4,14 @@ Record grams for the whole recipe, or get the product label where specified. Mea
 
 | Meal                                                                                                      | What to measure or obtain                                                                                                                                                            |
 | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| [5 · French Toast](http://localhost:5173/meals/5)                                                         | fat used to grease the skillet (record the type).                                                                                                                                    |
-| rapeseed oil, 1 tbsp                                                                                      |
 | [6 · Fresh Mozzarella Bruschetta](http://localhost:5173/meals/6)                                          | balsamic vinegar drizzled on top; olive oil drizzled on top.                                                                                                                         |
 | 1/4 cup, 1/4 cup                                                                                          |
 | [8 · Ossobuco alla Milanese](http://localhost:5173/meals/8)                                               | water added to the shanks, including top-ups; flour that coats the shanks.                                                                                                           |
 | 50 g flour, ignore water                                                                                  |
 | [9 · Paella de Marisco](http://localhost:5173/meals/9)                                                    | edible meat from the eight Norway lobsters, without shells.                                                                                                                          |
 | search                                                                                                    |
-| [11 · Pork Gyoza](http://localhost:5173/meals/11)                                                         | oil brushed onto the pan.                                                                                                                                                            |
-| 1 tbsp                                                                                                    |
-| [14 · Rice and Lentils (Mejadra)](http://localhost:5173/meals/14)                                         | olive oil for all three frying steps.                                                                                                                                                |
-| 3 tbsp                                                                                                    |
 | [17 · Tarbes Salad](http://localhost:5173/meals/17)                                                       | Blue cheese; lemon juice for the onion and dressing.                                                                                                                                 |
 | 120 g turek camembert, ignore                                                                             |
-| [18 · Black bean & meat stew - feijoada](http://localhost:5173/meals/18)                                  | extra olive oil if the pan is dry.                                                                                                                                                   |
-| 1 tbsp                                                                                                    |
-| [25 · Potato casserole](http://localhost:5173/meals/25)                                                   | extra butter to grease the dish, not the flakes already counted.                                                                                                                     |
-| 1 tbsp                                                                                                    |
-| [30 · Cabbage and minced meat casserole](http://localhost:5173/meals/30)                                  | extra butter to grease the dish, not the butter for the meat.                                                                                                                        |
-| 1 tbsp                                                                                                    |
 | [32 · Gyros with pasta and vegetables](http://localhost:5173/meals/32)                                    | broth retained by the vegetables from the initial 250 ml.                                                                                                                            |
 | use 250 ml broth or half a stock cube                                                                     |
 | [33 · Meat croquettes](http://localhost:5173/meals/33)                                                    | breadcrumbs that stick to the croquettes; extra oil for the crêpe pan and croquettes, excluding the oil for the onion.                                                               |
@@ -36,72 +24,32 @@ Record grams for the whole recipe, or get the product label where specified. Mea
 | ignore, 28 g of oil, 20 g wheat flour                                                                     |
 | [40 · Potato and carrot pancakes](http://localhost:5173/meals/40)                                         | frying oil retained after draining; spring onion or chives used.                                                                                                                     |
 | 1 tbsp, 20 g spring onion                                                                                 |
-| [41 · Baked gilthead bream](http://localhost:5173/meals/41)                                               | oil rubbed onto the two fish.                                                                                                                                                        |
-| 2 tbsp                                                                                                    |
-| [43 · Low-carb zucchini pancakes](http://localhost:5173/meals/43)                                         | frying oil retained after draining the pancakes.                                                                                                                                     |
-| 1 tbsp                                                                                                    |
-| [46 · Spinach pancakes](http://localhost:5173/meals/46)                                                   | oil or clarified butter brushed onto the pan.                                                                                                                                        |
-| 1 tbsp                                                                                                    |
 | [50 · Fava bean frittata](http://localhost:5173/meals/50)                                                 | two handfuls of sliced spring onion.                                                                                                                                                 |
 | 40 g spring onion                                                                                         |
 | [51 · Pasta with fava beans](http://localhost:5173/meals/51)                                              | Raw spring onion.                                                                                                                                                                    |
 | 20 g spring onion                                                                                         |
-| [52 · Chickpea pancakes](http://localhost:5173/meals/52)                                                  | extra oil brushed onto the pan, not the oil in the batter.                                                                                                                           |
-| 1 tbsp                                                                                                    |
-| [53 · Gluten-free buckwheat pancakes](http://localhost:5173/meals/53)                                     | oil for the pan.                                                                                                                                                                     |
-| 1 tbsp                                                                                                    |
 | [54 · Pierogi with sauerkraut and mushrooms](http://localhost:5173/meals/54)                              | extra oil for coating or frying after storage, if used; hot water mixed into the dough.                                                                                              |
 | ignore; 250 g                                                                                             |
-| [55 · Cannelloni with pumpkin and béchamel](http://localhost:5173/meals/55)                               | extra butter to grease the dish, not the butter in the béchamel.                                                                                                                     |
-| 1 tbsp                                                                                                    |
-| [59 · Baked white sausage with sauerkraut](http://localhost:5173/meals/59)                                | extra oil to coat the dish, not the marinade or frying oil.                                                                                                                          |
-| 1 tbsp                                                                                                    |
-| [61 · Gluten-free corn pancakes](http://localhost:5173/meals/61)                                          | oil for the pan.                                                                                                                                                                     |
-| 1 tbsp                                                                                                    |
 | [62 · Duck breast with cherry sauce](http://localhost:5173/meals/62)                                      | potato starch in the optional slurry; two raw skin-on duck breasts and the rendered fat discarded (do not add retained fat twice); cold water in the optional starch slurry.         |
 | 30 g, ignore, 100 g                                                                                       |
-| [63 · Bigos](http://localhost:5173/meals/63)                                                              | oil for frying the pork.                                                                                                                                                             |
-| 1 tbsp                                                                                                    |
 | [64 · Poultry heart goulash](http://localhost:5173/meals/64)                                              | cold water for the flour slurry.                                                                                                                                                     |
 | 100 g                                                                                                     |
-| [71 · Pasta with pork and broccoli in mushroom sauce](http://localhost:5173/meals/71)                     | oil for the whole frying pan.                                                                                                                                                        |
-| 1 tbsp                                                                                                    |
-| [72 · Potato, cauliflower, and broccoli cutlets](http://localhost:5173/meals/72)                          | extra oil for frying the cutlets.                                                                                                                                                    |
-| 1 tbsp                                                                                                    |
 | [75 · Tortellini with broccoli](http://localhost:5173/meals/75)                                           | pinch of sugar in the cream sauce.                                                                                                                                                   |
 | to taste                                                                                                  |
-| [76 · Zucchini pancakes](http://localhost:5173/meals/76)                                                  | optional bell pepper and sunflower seeds, separately; oil for frying the batch.                                                                                                      |
-| 1 tbsp                                                                                                    |
-| [77 · Chicken tortilla](http://localhost:5173/meals/77)                                                   | oil for frying.                                                                                                                                                                      |
-| 1 tbsp                                                                                                    |
-| [90 · Tirolean Dumplings](http://localhost:5173/meals/90)                                                 | butter for frying and for the browned-butter garnish, separately.                                                                                                                    |
-| 2 tbsp                                                                                                    |
 | [91 · Kaspressknödel - Cheese Dumplings](http://localhost:5173/meals/91)                                  | type and amount of broth added to the dish, excluding broth served on the side; butter for both frying steps.                                                                        |
 | meat broth, 1 kg; 2 tbsp                                                                                  |
-| [94 · Macaroni Pie](http://localhost:5173/meals/94)                                                       | type and amount of fat used for greasing.                                                                                                                                            |
-| 1 tbsp butter                                                                                             |
-| [96 · Flemish Hutsepot](http://localhost:5173/meals/96)                                                   | type and amount of fat used to fry the sausages; Water (if needed).                                                                                                                  |
-| 1 tbsp butter, ignore                                                                                     |
 | [111 · Potato Moussaka Recipe](http://localhost:5173/meals/111)                                           | type and amount of extra grated cheese on the crust, if used.                                                                                                                        |
 | 50 g gouda cheese                                                                                         |
 | [114 · Bulgarian Green Salad](http://localhost:5173/meals/114)                                            | eggs and olives added, if used (record the olive type).                                                                                                                              |
 | remove the last step of recipe and animation                                                              |
 | [149 · Sesame Cucumber Salad](http://localhost:5173/meals/149)                                            | two tablespoons of seasoned rice vinegar and its nutrition label.                                                                                                                    |
 | search                                                                                                    |
-| [159 · Pollo en Salsa](http://localhost:5173/meals/159)                                                   | olive oil for sautéing.                                                                                                                                                              |
-| 1 tbsp                                                                                                    |
 | [166 · Chicken Salad With Mushrooms and Bacon](http://localhost:5173/meals/166)                           | Extra Dijon mustard (optional).                                                                                                                                                      |
-| 1 tbsp                                                                                                    |
-| [174 · Pork Cassoulet](http://localhost:5173/meals/174)                                                   | Oil for the topping.                                                                                                                                                                 |
 | 1 tbsp                                                                                                    |
 | [175 · Tuna Nicoise](http://localhost:5173/meals/175)                                                     | drained yellowfin tuna from both cans, without the packing water.                                                                                                                    |
 | search                                                                                                    |
-| [178 · Beef Bourguignon](http://localhost:5173/meals/178)                                                 | extra goose fat beyond the counted tablespoon, if used; finishing olive oil in the mash.                                                                                             |
-| ignore, 1 tbsp                                                                                            |
 | [186 · Chicken Basquaise](http://localhost:5173/meals/186)                                                | Tomato purée.                                                                                                                                                                        |
 | search                                                                                                    |
-| [193 · Gigantes Plaki](http://localhost:5173/meals/193)                                                   | Finishing olive oil.                                                                                                                                                                 |
-| 1 tbsp                                                                                                    |
 | [200 · Nutty Chicken Curry](http://localhost:5173/meals/200)                                              | Fresh ginger; Water for the chilli paste.                                                                                                                                            |
 | 1 tbsp, ignore                                                                                            |
 | [202 · Kidney Bean Curry](http://localhost:5173/meals/202)                                                | Fresh ginger.                                                                                                                                                                        |
@@ -116,38 +64,24 @@ Record grams for the whole recipe, or get the product label where specified. Mea
 | search, 20 g, 200 ml                                                                                      |
 | [226 · Brown Stew Chicken](http://localhost:5173/meals/226)                                               | Lime juice retained after rubbing; oil from the tablespoon that stays in the stew; raw meat and skin from the small chicken, without bones.                                          |
 | ignore, all, search                                                                                       |
-| [233 · Teriyaki Chicken Casserole](http://localhost:5173/meals/233)                                       | type and amount of nonstick spray.                                                                                                                                                   |
-| 1 tbsp                                                                                                    |
-| [235 · Katsu Chicken curry](http://localhost:5173/meals/235)                                              | frying oil retained by the four breaded cutlets.                                                                                                                                     |
-| 1 tbsp                                                                                                    |
-| [238 · Tonkatsu pork](http://localhost:5173/meals/238)                                                    | frying oil retained by the breaded chops; Sauce water.                                                                                                                               |
-| 1 tbsp                                                                                                    |
 | [241 · Cucumber sushi rolls](http://localhost:5173/meals/241)                                             | cooked unseasoned sushi rice; subtract the 300 g dry rice to get retained water.                                                                                                     |
 | search                                                                                                    |
 | [268 · Beef Caldereta](http://localhost:5173/meals/268)                                                   | nutrition label for one dry 10 g Philippine Knorr beef cube (same label as meal 382); product label and amount of liver spread for the 2 kg beef batch.                              |
 | search                                                                                                    |
-| [274 · Portuguese fish stew (Caldeirada de peixe)](http://localhost:5173/meals/274)                       | Olive oil.                                                                                                                                                                           |
-| 1 tbsp                                                                                                    |
 | [275 · Cabbage soup (Shchi)](http://localhost:5173/meals/275)                                             | Sour cream garnish.                                                                                                                                                                  |
 | 2 tbsp                                                                                                    |
 | [277 · Lamb Pilaf (Plov)](http://localhost:5173/meals/277)                                                | Raisins.                                                                                                                                                                             |
 | change to 60 g prunes and 60 g raisings                                                                   |
 | [280 · Mushroom soup with buckwheat](http://localhost:5173/meals/280)                                     | Flour; water retained in the broth.                                                                                                                                                  |
 | 20 g, 500 ml                                                                                              |
-| [283 · Koshari](http://localhost:5173/meals/283)                                                          | oil left on the crisp onions after draining.                                                                                                                                         |
-| 1 tbsp                                                                                                    |
 | [284 · Shawarma](http://localhost:5173/meals/284)                                                         | Extra lemon juice in yogurt sauce; lettuce and tomato in all six wraps, separately; Optional pan or grill grease.                                                                    |
 | ignore, 200 g lettuce, 150 g tomato, 1 tbsp                                                               |
 | [285 · Quark and Rhubarb Pie](http://localhost:5173/meals/285)                                            | Butter for the springform pan; Optional icing sugar; sugar scattered over the rhubarb filling, excluding dough and icing sugar.                                                      |
 | 1 tbsp, ignore, ignore                                                                                    |
 | [293 · Summer Pistou](http://localhost:5173/meals/293)                                                    | basil leaves used for the pistou.                                                                                                                                                    |
 | 20 g                                                                                                      |
-| [295 · Fennel Dauphinoise](http://localhost:5173/meals/295)                                               | Butter for greasing.                                                                                                                                                                 |
-| 1 tbsp                                                                                                    |
 | [297 · Provençal Omelette Cake](http://localhost:5173/meals/297)                                          | extra olive oil for frying the omelettes and finishing the cake; Rocket and shaved Parmesan.                                                                                         |
 | 1 tbsp, 20 g rocket, 20 g parmesan                                                                        |
-| [298 · Prawn & Fennel Bisque](http://localhost:5173/meals/298)                                            | Butter for optional garnish.                                                                                                                                                         |
-| 1 tbsp                                                                                                    |
 | [303 · Stuffed Lamb Tomatoes](http://localhost:5173/meals/303)                                            | one pinch of sugar across all four tomatoes.                                                                                                                                         |
 | 5 g                                                                                                       |
 | [304 · Lamb and Lemon Souvlaki](http://localhost:5173/meals/304)                                          | Pita or flatbread.                                                                                                                                                                   |
@@ -174,16 +108,10 @@ Record grams for the whole recipe, or get the product label where specified. Mea
 | <https://foodcaloriecalculator.co.uk/calories/tonkatsu-deep-fried-pork-cutlet/>                           |
 | [360 · Mee goreng mamak](http://localhost:5173/meals/360)                                                 | one block of already fried tofu; Lime and green chilli garnish; Optional fresh prawns; weight and recipe or label of the cooked prawn fritters; four dry egg-noodle blocks together. |
 | search                                                                                                    |
-| [361 · Nasi lemak](http://localhost:5173/meals/361)                                                       | oil retained on peanuts and anchovies after draining; Water for chilli paste and tamarind juice.                                                                                     |
-| 1 tbsp, ignore                                                                                            |
 | [362 · Beef Rendang](http://localhost:5173/meals/362)                                                     | peeled ginger and galangal, separately.                                                                                                                                              |
 | 1 tbsp, 1 tbsp                                                                                            |
 | [363 · Ayam Percik](http://localhost:5173/meals/363)                                                      | Fresh ginger; Optional frying/greasing oil or water.                                                                                                                                 |
 | 1 tbsp, 1 tbsp of oil                                                                                     |
-| [365 · Braised Beef Chilli](http://localhost:5173/meals/365)                                              | Additional oil for browning chorizo.                                                                                                                                                 |
-| 1 tbsp                                                                                                    |
-| [367 · Stuffed Bell Peppers with Quinoa and Black Beans](http://localhost:5173/meals/367)                 | Greasing fat.                                                                                                                                                                        |
-| 1 tbsp                                                                                                    |
 | [368 · Lamb tomato and sweet spices](http://localhost:5173/meals/368)                                     | Braising water; Fresh ginger.                                                                                                                                                        |
 | ignore, 1 tbsp                                                                                            |
 | [371 · Chicken Couscous](http://localhost:5173/meals/371)                                                 | Fresh ginger.                                                                                                                                                                        |
@@ -196,8 +124,6 @@ Record grams for the whole recipe, or get the product label where specified. Mea
 | ignore, search                                                                                            |
 | [382 · Beef Asado](http://localhost:5173/meals/382)                                                       | nutrition label for one dry 10 g Philippine Knorr beef cube (same label as meal 268); Potato and carrot.                                                                             |
 | search, search, search                                                                                    |
-| [383 · Eggplant Adobo](http://localhost:5173/meals/383)                                                   | Additional browning oil.                                                                                                                                                             |
-| 1 tbsp                                                                                                    |
 | [395 · Arroz con gambas y calamar](http://localhost:5173/meals/395)                                       | Optional extra rice water.                                                                                                                                                           |
 | it says 150 ml                                                                                            |
 | [403 · Spanish-style slow-cooked lamb shoulder & beans](http://localhost:5173/meals/403)                  | pitted black olives after draining the 300 g jar.                                                                                                                                    |
@@ -214,38 +140,24 @@ Record grams for the whole recipe, or get the product label where specified. Mea
 | search                                                                                                    |
 | [433 · Thai green chicken soup](http://localhost:5173/meals/433)                                          | the whole trimmed bunch of spring onions; count greens and whites once.                                                                                                              |
 | 20 g                                                                                                      |
-| [434 · Kafteji](http://localhost:5173/meals/434)                                                          | oil retained by drained vegetables and extra oil for the pepper and onions, separately.                                                                                              |
-| 1 tbsp                                                                                                    |
 | [438 · Tuna and Egg Briks](http://localhost:5173/meals/438)                                               | drained tuna from one can.                                                                                                                                                           |
 | search                                                                                                    |
-| [442 · Rosemary braised red cabbage with kabanos](http://localhost:5173/meals/442)                        | Butter; Extra water if braise dries.                                                                                                                                                 |
-| 1 tbsp, ignore                                                                                            |
 | [443 · Smoky Lentil Chili with Squash](http://localhost:5173/meals/443)                                   | Jalapeño topping; Olive oil for roasting squash; Spring onion topping; one level teaspoon of Ambrosia vegan Worcestershire sauce (SKU 55923), if used.                               |
 | 20 g, 1 tbsp, 20 g, search                                                                                |
-| [446 · Broccoli & Stilton soup](http://localhost:5173/meals/446)                                          | Butter; Water if onion sticks.                                                                                                                                                       |
-| 1 tbsp, ignore                                                                                            |
 | [451 · Vegetarian Chilli](http://localhost:5173/meals/451)                                                | net weight and nutrition label for the whole can of kidney beans in chilli sauce, including sauce.                                                                                   |
 | search                                                                                                    |
 | [452 · Beef Dumpling Stew](http://localhost:5173/meals/452)                                               | Water for dumpling dough; Worcestershire sauce and balsamic vinegar, separately.                                                                                                     |
 | 70 g, list sauce and vinegar 'to taste'                                                                   |
-| [454 · Stovetop Eggplant With Harissa, Chickpeas, and Cumin Yogurt](http://localhost:5173/meals/454)      | Finishing olive oil; Water to loosen sauce.                                                                                                                                          |
-| 1 tbsp, ignore                                                                                            |
 | [455 · Chicken Fajita Mac and Cheese](http://localhost:5173/meals/455)                                    | Roasted peppers.                                                                                                                                                                     |
 | add 62 to raw peppers in ingredients                                                                      |
 | [460 · Vietnamese Grilled Pork (bun-thit-nuong)](http://localhost:5173/meals/460)                         | Cucumber; Peanuts.                                                                                                                                                                   |
 | search, 20 g                                                                                              |
 | [461 · Beef Banh Mi Bowls with Sriracha Mayo, Carrot & Pickled Cucumber](http://localhost:5173/meals/461) | Cooking oil; Mayonnaise; type and amount of sriracha in the dressing; dry white rice for the bowls.                                                                                  |
 | 1 tbsp, 200 g, standard sriracha, to taste, 100 g dry rice                                                |
-| [465 · Purple sprouting broccoli tempura with nuoc cham](http://localhost:5173/meals/465)                 | broccoli and adhering batter entering the fryer, or measured retained oil.                                                                                                           |
-| 1 tbsp oil                                                                                                |
-| [468 · Salt & pepper squid](http://localhost:5173/meals/468)                                              | squid and adhering coating entering the fryer, or measured retained oil.                                                                                                             |
-| 1 tbsp oil                                                                                                |
 | [469 · Salmon noodle soup](http://localhost:5173/meals/469)                                               | pinch of brown sugar in the soup; two skinless salmon fillets together.                                                                                                              |
 | 5 g, search                                                                                               |
 | [471 · Vietnamese-style veggie hotpot](http://localhost:5173/meals/471)                                   | peeled, seeded chunks from half a large butternut squash; Fresh ginger.                                                                                                              |
 | search, 1 tbsp                                                                                            |
-| [472 · Vietnamese pork salad](http://localhost:5173/meals/472)                                            | Vegetable oil for brushing.                                                                                                                                                          |
-| 1 tbsp                                                                                                    |
 | [474 · Tofu, greens & cashew stir-fry](http://localhost:5173/meals/474)                                   | one trimmed bunch of spring onions, whites and greens; Water if broccoli sticks.                                                                                                     |
 | 20 g, ignore                                                                                              |
 | [476 · Prawn & noodle salad with crispy shallots](http://localhost:5173/meals/476)                        | flour coating that sticks to the shallots and the total coated weight entering the fryer, or measured retained oil.                                                                  |
