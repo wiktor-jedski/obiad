@@ -97,7 +97,9 @@
   {#if liquid > 0}<path
       d="M66 103 Q126 97 247 103 l7 23 Q159 135 61 125Z"
       fill="#cfb070"
-      transform={spreadLiquid ? `translate(166 113) scale(${Math.sqrt(liquid)}) translate(-166 -113)` : undefined}
+      transform={spreadLiquid
+        ? `translate(166 113) scale(${Math.sqrt(liquid)}) translate(-166 -113)`
+        : undefined}
       opacity={spreadLiquid ? 0.8 : liquid * 0.8}
       stroke="none"
     />{/if}

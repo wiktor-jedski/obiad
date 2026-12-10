@@ -78,7 +78,10 @@ function resolveImages(assets?: string, artwork?: string): string[] {
 const placeholders = Array<string>(4).fill("placeholder");
 
 test("standalone development uses its optional locally generated map", () => {
-  expect(resolveImages()).toEqual(["/standalone.png", ...placeholders.slice(1)]);
+  expect(resolveImages()).toEqual([
+    "/standalone.png",
+    ...placeholders.slice(1),
+  ]);
 });
 
 test("an opted-in bundle supplies artwork only for the owning food", () => {

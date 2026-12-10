@@ -20,7 +20,7 @@
   export { cutFace };
   /** Offset spreader; the rounded blade meets the food at the origin. */
   export { spreader };
-  const beefShape =
+  const tenderloinOutline =
     "M-63 2 C-65 -9 -54 -21 -33 -22 C-12 -25 8 -23 28 -21 Q51 -21 60 -13 Q66 -8 63 5 Q62 15 50 18 C24 20 -13 21 -36 21 Q-60 21 -63 2Z";
   const shell =
     "M-74 8 Q-76 -8 -63 -20 Q-52 -30 -35 -29 L36 -28 Q62 -27 71 -12 Q79 0 74 14 Q67 23 48 24 L-52 24 Q-67 23 -74 15Z";
@@ -31,17 +31,17 @@
   const flecks = Array.from({ length: 65 }, (_, i) => ({
     x: ((i * 37) % 109) - 54,
     y: ((i * 29) % 63) - 31,
-    shape: i % 3,
+    fleckStyle: i % 3,
   }));
 </script>
 
 {#snippet fillet(sear: number, mustard: number, id: string)}
   <path
-    d={beefShape}
+    d={tenderloinOutline}
     fill={`hsl(${2 + 20 * sear} ${51 - 14 * sear}% ${46 - 13 * sear}%)`}
     stroke="#633d34"
   />
-  <clipPath id={`${id}-beef`}><path d={beefShape} /></clipPath>
+  <clipPath id={`${id}-beef`}><path d={tenderloinOutline} /></clipPath>
   <g clip-path={`url(#${id}-beef)`}>
     <path
       d="M-61 7 Q-26 16 1 11 Q43 8 66 0 L66 24 H-63Z"
@@ -67,7 +67,7 @@
           ><rect x="-66" y="-29" width={135 * mustard} height="55" /></clipPath
         >
         <g clip-path={`url(#${id}-mustard)`}
-          ><path d={beefShape} fill="#c79d36" opacity=".85" /><path
+          ><path d={tenderloinOutline} fill="#c79d36" opacity=".85" /><path
             d="M-57 -6 q12 -7 33 -7 m7 3 q19 -4 36 0 m-32 9 q15 -2 35 -1 M-42 9 q18 -4 33 -1"
             fill="none"
             stroke="#ebc55d"
@@ -117,12 +117,16 @@
   />
   {#each flecks as f (f)}<path
       transform="translate({f.x} {f.y * 0.87})"
-      d={f.shape === 0
+      d={f.fleckStyle === 0
         ? "M-2 0 l2 -2 3 1 -1 2Z"
-        : f.shape === 1
+        : f.fleckStyle === 1
           ? "M-2 -1 l3 -.6 1.5 2 -3 .3Z"
           : "M-1 -2 l3 1 -1 2 -3 -.5Z"}
-      fill={f.shape === 0 ? "#ab9274" : f.shape === 1 ? "#594639" : "#79644e"}
+      fill={f.fleckStyle === 0
+        ? "#ab9274"
+        : f.fleckStyle === 1
+          ? "#594639"
+          : "#79644e"}
       stroke="none"
     />{/each}
 {/snippet}

@@ -65,6 +65,13 @@
     if (value > maximum) return { field, reason: "limit", maximum };
     editedQuantity = (value * 100) / perHundred[field];
   }
+
+  function focusLinkedHeading(heading: HTMLElement): void {
+    if (window.location.hash === `#${heading.id}`) {
+      heading.focus({ preventScroll: true });
+      heading.scrollIntoView({ block: "start", behavior: "instant" });
+    }
+  }
 </script>
 
 <svelte:head>
@@ -135,12 +142,7 @@
     id="meal-recipe-heading"
     tabindex="-1"
     class="mb-3 scroll-mt-3 text-xl font-semibold"
-    {@attach (heading) => {
-      if (window.location.hash === `#${heading.id}`) {
-        heading.focus({ preventScroll: true });
-        heading.scrollIntoView({ block: "start", behavior: "instant" });
-      }
-    }}
+    use:focusLinkedHeading
   >
     {dictionary.recipeHeading()}
   </h2>

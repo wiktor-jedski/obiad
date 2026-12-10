@@ -17,5 +17,8 @@ declare module "@catalog-images" {
 
 declare module "@catalog-animations" {
   /** Scene loaders for the catalog selected by the build. */
-  export const scenes: ReadonlyMap<number, import("./lib/components/scene-types").SceneLoader>;
+  export const scenes: ReadonlyMap<
+    number,
+    import("./lib/components/scene-types").SceneLoader
+  >;
 }

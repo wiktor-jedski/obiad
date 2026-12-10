@@ -147,14 +147,14 @@
     stroke-width="1.5"
   />
   {#each [-1, 1] as side (side)}
-    <g transform="translate(156 {118 + side * 34.8 * .70}) scale(1.02 .70)"
+    <g transform="translate(156 {118 + side * 34.8 * 0.7}) scale(1.02 .70)"
       >{@render pepperHalf(id)}</g
     >
   {/each}
   {#each [-1, 1] as side, i (side)}
     {@const t = Math.max(0, Math.min(1, progress * 2 - i))}
     {@const travel = ease(t, 0.35, 0.8)}
-    {@const startY = 118 + side * 34.8 * .70}
+    {@const startY = 118 + side * 34.8 * 0.7}
     {@const x = 156 + (125 + 3 * i) * travel}
     {@const y =
       startY +
@@ -171,8 +171,8 @@
       </g>
     {/if}
     <g
-      transform="translate({x} {y}) scale({1.02 - .39 * travel} {.70 -
-        .12 * travel}) rotate({travel * (i ? 10 : -10)})">{@render core()}</g
+      transform="translate({x} {y}) scale({1.02 - 0.39 * travel} {0.7 -
+        0.12 * travel}) rotate({travel * (i ? 10 : -10)})">{@render core()}</g
     >
   {/each}
 {:else}

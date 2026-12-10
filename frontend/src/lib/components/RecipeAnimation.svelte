@@ -15,11 +15,11 @@
   const reduced = new MediaQuery("prefers-reduced-motion: reduce");
   const actionMs = 4200;
   const fadeMs = 450;
-  let surface: HTMLDivElement;
+  let surface = $state<HTMLDivElement>();
   let progress = $state(0);
 
   $effect(() => {
-    if (reduced.current) return;
+    if (reduced.current || !surface) return;
     const fadeStart = actionMs + 1000;
     const rewind = fadeStart + fadeMs;
     const cycle = rewind + fadeMs;

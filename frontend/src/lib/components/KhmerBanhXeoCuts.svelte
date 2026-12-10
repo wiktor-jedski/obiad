@@ -19,9 +19,9 @@
   const n = $derived(Math.min(7, Math.floor(time)));
   const local = $derived(time - n);
   const cut = $derived(Math.min(8, n + Number(local >= 0.56)));
-  const draw = $derived(ease(local, .12, .56) * (1 - ease(local, .75, 1)));
-  const lift = $derived(1 - ease(local, 0, .12) + ease(local, .56, .74));
-  const travel = $derived(ease(local, .76, 1));
+  const draw = $derived(ease(local, 0.12, 0.56) * (1 - ease(local, 0.75, 1)));
+  const lift = $derived(1 - ease(local, 0, 0.12) + ease(local, 0.56, 0.74));
+  const travel = $derived(ease(local, 0.76, 1));
 </script>
 
 {#snippet porkBelly(cooked = 0)}
@@ -63,7 +63,7 @@
     <g transform="translate(128 136)">
       {#if cut < 8}
         <clipPath id="{id}-remaining"
-          ><path d="M{bounds[cut]-2} 10 l12 -66 H102 V10Z" /></clipPath
+          ><path d="M{bounds[cut] - 2} 10 l12 -66 H102 V10Z" /></clipPath
         >
         <g clip-path="url(#{id}-remaining)">{@render onionHalf()}</g>
       {/if}
@@ -75,10 +75,13 @@
             Math.min(i, 7) + 0.91,
           )}
           <clipPath id="{id}-onion-{i}"
-            ><path d="M{bounds[i]-2} 10 l12 -66 H{bounds[i+1]+10} l-12 66Z" /></clipPath
+            ><path
+              d="M{bounds[i] - 2} 10 l12 -66 H{bounds[i + 1] + 10} l-12 66Z"
+            /></clipPath
           >
           <g
-            transform="translate({(i === 8 ? 1 : -4) * pull} {2 * pull}) rotate({(i === 8 ? 1 : -3) * pull} {bounds[i]} 0)"
+            transform="translate({(i === 8 ? 1 : -4) * pull} {2 *
+              pull}) rotate({(i === 8 ? 1 : -3) * pull} {bounds[i]} 0)"
             ><g clip-path="url(#{id}-onion-{i})">{@render onionHalf()}</g></g
           >
         {/if}
@@ -100,8 +103,10 @@
     {#if t >= 0.25}
       {@const edge = mix(bounds[n + 1], bounds[Math.min(n + 2, 8)], travel)}
       <ChefKnife
-        transform="translate({128 + edge + 8*(1-draw)} {92 + 44*draw -
-          12*lift - 24*ease(t,.96,1)}) matrix(-.14 .76 .59 .34 0 0) translate(-24 0)"
+        transform="translate({128 + edge + 8 * (1 - draw)} {92 +
+          44 * draw -
+          12 * lift -
+          24 * ease(t, 0.96, 1)}) matrix(-.14 .76 .59 .34 0 0) translate(-24 0)"
       />
     {/if}
   {:else}
@@ -142,16 +147,18 @@
           )}
           <g
             transform="translate({i * 1.35 + 2 * release} {-i * 4.65 +
-              (i===8 ? 0 : 6)*release}) rotate({-2*release})"
+              (i === 8 ? 0 : 6) * release}) rotate({-2 * release})"
             >{@render porkBelly()}</g
           >
         {/if}
       {/each}
     </g>
     <ChefKnife
-      transform="translate({78 + (n + travel)*1.35 + 61*draw} {133 -
-        (n + travel)*4.65 + 2*draw - 15*lift -
-        26*ease(t,.94,1)}) rotate(-3) scale(1.2)"
+      transform="translate({78 + (n + travel) * 1.35 + 61 * draw} {133 -
+        (n + travel) * 4.65 +
+        2 * draw -
+        15 * lift -
+        26 * ease(t, 0.94, 1)}) rotate(-3) scale(1.2)"
     />
   {/if}
 </g>

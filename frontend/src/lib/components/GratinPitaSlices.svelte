@@ -64,7 +64,8 @@
   {/if}
 {/each}
 {#if drawKnife && progress < 1}
-  <g opacity={1 - ease(progress, 0.94, 1)}>{@render drawKnife(bladeX, phase)}</g>
+  <g opacity={1 - ease(progress, 0.94, 1)}>{@render drawKnife(bladeX, phase)}</g
+  >
 {:else if knife && progress < 1}
   {@const down = ease(phase, 0.04, 0.49) - ease(phase, 0.56, 0.81)}
   <g opacity={1 - ease(progress, 0.94, 1)}

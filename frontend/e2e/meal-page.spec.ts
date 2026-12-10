@@ -83,6 +83,7 @@ test("open a full recipe, scale its ingredients, then return to paged results", 
   await page.reload();
   await expect(input("quantity")).toHaveValue("800");
   await expect(scalingNote).toHaveCount(0);
+  await steps.nth(1).click();
   await chooseLanguage(page, "pl");
   await expect(
     page.getByRole("heading", { name: "Przepis", exact: true }),

@@ -11,13 +11,11 @@
   const cuts = [
     { x: 154, y: 108, angle: -3 },
     { x: 149, y: 123, angle: -3 },
-    ...columns
-      .slice(0, -1)
-      .map((column) => ({
-        x: 94 + (column + 1) * width - 9,
-        y: 113,
-        angle: -59,
-      })),
+    ...columns.slice(0, -1).map((column) => ({
+      x: 94 + (column + 1) * width - 9,
+      y: 113,
+      angle: -59,
+    })),
   ];
   let clock = $derived(part(progress, 0.025, 0.93) * cuts.length);
   let pass = $derived(Math.min(6, Math.floor(clock)));
@@ -31,7 +29,8 @@
   let travel = $derived(ease(stroke, 0, 0.24));
   let angle = $derived(mix(prev.angle, current.angle, travel));
   let height = $derived(
-    (32 + 0.35 * angle) * (1 - ease(stroke, 0.25, 0.58) + ease(stroke, 0.66, 0.97)),
+    (32 + 0.35 * angle) *
+      (1 - ease(stroke, 0.25, 0.58) + ease(stroke, 0.66, 0.97)),
   );
 </script>
 

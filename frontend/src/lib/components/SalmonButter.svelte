@@ -14,6 +14,9 @@
   {@const offset = (first + i) % 2 ? 3 : 0}
   <g transform="translate({i * 21 + offset} 0)" stroke="none">
     <path d="M9 -6 l4 -4 3 2 -4 4Z M14 12 l3 1 -1 4 -3 -1Z" fill="#bb4f37" />
-    <path d="M18 -4 q0 -5 6 -5 q-1 5 -6 5Z M3 10 q0 -5 6 -4 q-1 4 -6 4Z" fill="#517747" />
+    <path
+      d="M18 -4 q0 -5 6 -5 q-1 5 -6 5Z M3 10 q0 -5 6 -4 q-1 4 -6 4Z"
+      fill="#517747"
+    />
   </g>
 {/each}

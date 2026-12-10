@@ -11,12 +11,13 @@
   const dictionary = $derived(getDictionary(language));
   const steps = $derived(recipe.steps);
   let index = $state(0);
-  let viewer: HTMLDivElement;
+  let viewer = $state<HTMLDivElement>();
   const step = $derived(index + 1);
   const sceneModule = $derived(scenes.get(recipe.id)?.());
 
   function fromList(next: number) {
     index = next;
+    if (!viewer) return;
     viewer.scrollIntoView({ block: "start", behavior: "instant" });
     viewer.focus({ preventScroll: true });
   }

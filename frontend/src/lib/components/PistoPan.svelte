@@ -16,7 +16,7 @@
   type Piece = [x: number, y: number, angle: number, kind: Bite];
 
   /** Ingredient positions shared by the transfer and pan scenes. */
-  export const pistoLayers: Record<number, Piece[]> = {
+  export const pistoLayers = {
     2: [
       [102, 110, -16, "onion"],
       [125, 103, 16, "onion"],
@@ -66,7 +66,8 @@
       [209, 113, 16, "tomato"],
       [146, 126, 4, "tomato"],
     ],
-  };
+  } satisfies Record<number, Piece[]>;
+  const layerOrder = [2, 4, 5, 6, 7, 8] as const;
   /** Landing positions for the pinch of salt. */
   export const pistoSaltSites = [
     [132, 108],
@@ -309,7 +310,7 @@
       />
     </g>
   {/if}
-  {#each [2, 4, 5, 6, 7, 8] as layer (layer)}
+  {#each layerOrder as layer (layer)}
     {#if stage >= layer}
       {#each pistoLayers[layer] as [x, y, angle, kind] (x)}
         <g

@@ -1,7 +1,9 @@
 <svelte:options namespace="svg" />
 
 <script lang="ts">
-  let { kind }: {
+  let {
+    kind,
+  }: {
     kind: "prawn" | "onion" | "sprout" | "peanut" | "coriander" | "lime";
   } = $props();
 </script>

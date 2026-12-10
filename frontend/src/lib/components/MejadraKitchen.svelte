@@ -114,27 +114,23 @@
         opacity={arrive * (1 - leave)}>{@render spoon()}</g
       >{/if}
     {#if phase > 0}
-    {#each pinch as p (p.i)}
-      {@const fall = part(
-        phase,
-        0.32 + 0.022 * p.i,
-        0.66 + 0.022 * p.i,
-      )}
-      <ellipse
-        cx={sx + p.x * mix(5, 15, fall)}
-        cy={mix(
-          53 + p.y * 2,
-          119 + compressed * (12 * p.y + (j % 2) * 4),
-          fall * fall,
-        )}
-        rx={1.5 + fall * 0.2}
-        ry="1.15"
-        fill={color}
-        stroke={j === 0 ? "#ab9b78" : "#655640"}
-        stroke-width=".45"
-        opacity={arrive}
-      />
-    {/each}
+      {#each pinch as p (p.i)}
+        {@const fall = part(phase, 0.32 + 0.022 * p.i, 0.66 + 0.022 * p.i)}
+        <ellipse
+          cx={sx + p.x * mix(5, 15, fall)}
+          cy={mix(
+            53 + p.y * 2,
+            119 + compressed * (12 * p.y + (j % 2) * 4),
+            fall * fall,
+          )}
+          rx={1.5 + fall * 0.2}
+          ry="1.15"
+          fill={color}
+          stroke={j === 0 ? "#ab9b78" : "#655640"}
+          stroke-width=".45"
+          opacity={arrive}
+        />
+      {/each}
     {/if}
   {/each}
 {/snippet}

@@ -125,5 +125,7 @@
 {/snippet}
 
 <style>
-  .croquette-whisk :global(path[fill="none"]:not([stroke])) { stroke: white; }
+  .croquette-whisk :global(path[fill="none"]:not([stroke])) {
+    stroke: white;
+  }
 </style>

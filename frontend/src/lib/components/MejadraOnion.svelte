@@ -83,6 +83,9 @@
   </g>
 {/each}
 <ChefKnife
-  transform="translate({x + 13.2 * (1 - draw)} {93 + 44 * draw - 10 * lift -
-    14 * ease(progress, 0.94, 1)}) matrix(-.22 .73 .58 .34 0 0) translate(-24 0)"
+  transform="translate({x + 13.2 * (1 - draw)} {93 +
+    44 * draw -
+    10 * lift -
+    14 *
+      ease(progress, 0.94, 1)}) matrix(-.22 .73 .58 .34 0 0) translate(-24 0)"
 />
