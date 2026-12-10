@@ -29,7 +29,10 @@ def prepare(work: Path) -> None:
             "id": meal_id, "names": food["names"], "source": food["source"],
             "yield": {"method": "summed_input_mass", "value": 800}, "nutrition_basis": "g",
             "composition": [{"ingredient_id": 1, "quantity_g": 600}, {"ingredient_id": 2, "quantity_g": 200}],
-            "steps": ["Mix in 200 g of tomato.", "Cook for 15 minutes."],
+            "steps": [
+                {"en": "Mix in 200 g of tomato.", "pl": "Dodaj 200 g pomidora i wymieszaj."},
+                {"en": "Cook for 15 minutes.", "pl": "Gotuj przez 15 minut."},
+            ],
         }
         if meal_id == 1:
             meal["composition"][1] = {
@@ -46,9 +49,9 @@ def prepare(work: Path) -> None:
             }]
         else:
             meal["steps"] = [
-                "Preheat the oven to gas mark 4.",
-                "Braise for 2 hours and heat the oil to 190°C.",
-                "Use the cook's timer on the gas hob. Cook for 5 minutes.",
+                {"en": "Preheat the oven to gas mark 4.", "pl": "Rozgrzej piekarnik do gazu 4."},
+                {"en": "Braise for 2 hours and heat the oil to 190°C.", "pl": "Duś przez 2 godziny i rozgrzej olej do 190°C."},
+                {"en": "Use the cook's timer on the gas hob. Cook for 5 minutes.", "pl": "Użyj minutnika na kuchence gazowej. Gotuj przez 5 minut."},
             ]
         (work / "meals" / f"{meal_id}.json").write_text(json.dumps(meal))
     catalog = work / "catalog.json"

@@ -955,13 +955,13 @@ This document is the source of truth for the active product requirements of the 
 
 ## REQ-089 — Agent-authored recipe steps
 
-**Statement:** Each production Meal shall contain one or more ordered short agent-authored steps. Source instruction prose shall not be stored or published.
+**Statement:** Each production Meal shall contain one or more ordered short agent-authored steps. Each step shall contain nonempty English and Polish instructions that describe the same action, quantities, times, and temperatures. Source instruction prose shall not be stored or published.
 
 | Attribute | Value |
 | --- | --- |
 | Type | Constraint |
 | Status | Active |
-| Verification | Production-data validation and review: Empty steps fail; a complete ordered agent-authored fixture succeeds; no source instruction prose is emitted. |
+| Verification | Production-data validation and review: Empty or single-language steps fail; a complete ordered bilingual fixture succeeds; no source instruction prose is emitted in either language. |
 
 ## REQ-090 — Stable production record identity
 

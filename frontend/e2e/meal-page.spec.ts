@@ -36,13 +36,18 @@ test("open a full recipe, scale its ingredients, then return to paged results", 
     .locator("section[aria-labelledby=meal-ingredients-heading]")
     .getByRole("listitem");
   const steps = page.locator("ol").getByRole("button");
-  const directions = ["Mix in 200 g of tomato.", "Cook for 15 minutes."];
-  await expect(steps.nth(0)).toHaveAccessibleName(directions[0]);
+  const directions = {
+    en: ["Mix in 200 g of tomato.", "Cook for 15 minutes."],
+    pl: ["Dodaj 200 g pomidora i wymieszaj.", "Gotuj przez 15 minut."],
+  };
+  const caption = page.locator("figcaption");
+  await expect(caption).toHaveText(directions.en[0]);
+  await expect(steps.nth(0)).toHaveAccessibleName(directions.en[0]);
   await expect(
     page.getByText("Animation not yet available.", { exact: true }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Next recipe step" }).click();
-  await expect(page.locator("figcaption")).toHaveText(directions[1]);
+  await expect(caption).toHaveText(directions.en[1]);
   await expect(steps.nth(1)).toHaveAttribute("aria-current", "step");
   await expect(
     page.getByRole("button", { name: "Next recipe step" }),
@@ -60,7 +65,7 @@ test("open a full recipe, scale its ingredients, then return to paged results", 
     "Basil — to taste",
     "Water (discarded after cooking) — remaining cooking water",
   ]);
-  await expect(page.locator("figcaption")).toHaveText(directions[1]);
+  await expect(caption).toHaveText(directions.en[1]);
   const scalingNote = page.getByText(
     /amounts in the steps are for the original recipe/i,
   );
@@ -95,8 +100,13 @@ test("open a full recipe, scale its ingredients, then return to paged results", 
   await expect(ingredients.nth(4)).toHaveText(
     "Woda (część odrzucana) — reszta wody z gotowania",
   );
-  await expect(steps.nth(1)).toHaveAccessibleName(directions[1]);
+  await expect(steps.nth(0)).toHaveAccessibleName(directions.pl[0]);
+  await expect(steps.nth(1)).toHaveAccessibleName(directions.pl[1]);
+  await expect(steps.nth(1)).toHaveAttribute("aria-current", "step");
+  await expect(caption).toHaveText(directions.pl[1]);
   await chooseLanguage(page, "en");
+  await expect(caption).toHaveText(directions.en[1]);
+  await expect(steps.nth(1)).toHaveAccessibleName(directions.en[1]);
   await page.goBack();
   await expect(search).toHaveValue("Pizza Margherita");
   await expect(input("quantity")).toHaveValue("2");

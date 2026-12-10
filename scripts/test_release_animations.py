@@ -156,7 +156,8 @@ class ReleaseAnimationsTest(TestCase):
             source = f"https://example.org/{identifier}"
             meal = {
                 "id": identifier, "names": names, "source": source, "nutrition_basis": "g",
-                "composition": [{"ingredient_id": 1, "quantity_g": 100}], "steps": ["Cook."],
+                "composition": [{"ingredient_id": 1, "quantity_g": 100}],
+                "steps": [{"en": "Cook.", "pl": "Ugotuj."}],
                 "yield": {"method": "summed_input_mass", "value": 100},
             }
             if artwork:
@@ -188,7 +189,9 @@ class ReleaseAnimationsTest(TestCase):
         self.assertNotIn("meal-2", image_module)
         self.assertFalse((output.parent / "images").exists())
         for path in (output / "public" / "recipes").iterdir():
-            self.assertNotIn("animation_path", json.loads(path.read_text()))
+            recipe = json.loads(path.read_text())
+            self.assertNotIn("animation_path", recipe)
+            self.assertEqual(recipe["steps"], meals[recipe["id"]]["steps"])
 
         plain = self.root / "plain-assets"
         write_recipe_bundle(plain, self.data, commit, [pinned[2]], meals)

@@ -2,8 +2,19 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { gasMarkReferences } from "./rules";
 
+interface RecipeStep {
+  en: string;
+  pl: string;
+}
+
+interface RecipeRecord {
+  id: number;
+  steps: RecipeStep[];
+}
+
 function checkRecipe(path: string) {
-  const { id, steps } = JSON.parse(readFileSync(path, "utf8"));
+  // SAFETY: Production validation checks every Meal before this review.
+  const { id, steps } = JSON.parse(readFileSync(path, "utf8")) as RecipeRecord;
   if (
     !Number.isSafeInteger(id) ||
     id < 1 ||
@@ -13,10 +24,16 @@ function checkRecipe(path: string) {
     throw new Error("Expected a recipe ID and a nonempty steps array");
   }
   let affected = 0;
-  for (const [index, instruction] of steps.entries()) {
+  for (const [index, step] of steps.entries()) {
     let evidence = "";
-    for (const reference of gasMarkReferences(instruction)) {
-      evidence += evidence ? `, ${reference}` : reference;
+    for (const language of ["en", "pl"] as const) {
+      const instruction = step[language];
+      if (!instruction.trim())
+        throw new Error(`Step ${index + 1} requires ${language} text`);
+      for (const reference of gasMarkReferences(instruction)) {
+        const label = `${language}: ${reference}`;
+        evidence += evidence ? `, ${label}` : label;
+      }
     }
     if (evidence) {
       console.log(`GAS-1 ${id}/${index + 1}: ${evidence}`);
