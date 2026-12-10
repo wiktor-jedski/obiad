@@ -52,7 +52,7 @@ type SubstituteItem struct {
 	BaseUnit Unit
 	// Serving is the optional serving base quantity.
 	Serving *float64
-	// Similarity is the unrounded cosine similarity.
+	// Similarity is the unrounded Nutritional Similarity.
 	Similarity float64
 	// SimilarityPercent is the displayed similarity.
 	SimilarityPercent int32
@@ -106,12 +106,18 @@ const (
 	CodePageOutOfRange Code = "PAGE_OUT_OF_RANGE"
 )
 
-// cosineSimilarity computes full-precision profile similarity.
-func cosineSimilarity(a, b macroProfile) float64 {
-	dot := a.protein*b.protein + a.carbohydrate*b.carbohydrate + a.fat*b.fat
-	normA := math.Sqrt(a.protein*a.protein + a.carbohydrate*a.carbohydrate + a.fat*a.fat)
-	normB := math.Sqrt(b.protein*b.protein + b.carbohydrate*b.carbohydrate + b.fat*b.fat)
-	return dot / (normA * normB)
+// manhattanSimilarity computes full-precision calorie-share similarity.
+func manhattanSimilarity(a, b macroProfile) float64 {
+	energyA := 4*a.protein + 4*a.carbohydrate + 9*a.fat
+	energyB := 4*b.protein + 4*b.carbohydrate + 9*b.fat
+	if !isFiniteDerived(energyA) || !isFiniteDerived(energyB) || energyA <= 0 || energyB <= 0 {
+		return math.NaN()
+	}
+	distance := math.Abs(4*a.protein/energyA-4*b.protein/energyB) +
+		math.Abs(4*a.carbohydrate/energyA-4*b.carbohydrate/energyB) +
+		math.Abs(9*a.fat/energyA-9*b.fat/energyB)
+	similarity := 1 - distance/2
+	return math.Min(math.Max(similarity, 0), 1)
 }
 
 func projectSimilarityPercent(similarity float64) int32 {
@@ -135,7 +141,7 @@ func rankEligible(inputID int32, inputFamily *int32, inputProfile macroProfile, 
 			continue
 		}
 		profile := macroProfile{protein: object.protein, carbohydrate: object.carbohydrate, fat: object.fat}
-		similarity := cosineSimilarity(inputProfile, profile)
+		similarity := manhattanSimilarity(inputProfile, profile)
 		if !isFiniteDerived(similarity) {
 			return nil, fmt.Errorf("food object %d: Nutritional Similarity %v is not finite for the seeded Macro Profile", object.id, similarity)
 		}

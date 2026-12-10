@@ -154,10 +154,12 @@ paths:
       description: >
         Return one deterministic page of candidate Substitutes and calculation
         basis data for a selected Food Object. The backend calculates the
-        Nutritional Similarity as the cosine similarity of the selected and
-        candidate Macro Profiles, excludes the selected Food Object and every
-        other member of its Food Family, orders the eligible Substitutes by
-        decreasing unrounded similarity, pinned English-name collation, and
+        Nutritional Similarity from the protein, carbohydrate, and fat energy
+        shares of the selected and candidate Macro Profiles as one minus half
+        the Manhattan distance between those shares, excludes the selected
+        Food Object and every other member of its Food Family, orders the
+        eligible Substitutes by decreasing unrounded similarity, pinned
+        English-name collation, and
         stable Food Object ID, and returns the selected Food Object
         calculation basis, total eligible count, whether a later page exists,
         and zero to three unique candidate items. The request body and the

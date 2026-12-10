@@ -319,7 +319,7 @@ This document is the source of truth for the active product requirements of the 
 
 ## REQ-030 — Nutritional Similarity
 
-**Statement:** The system shall calculate Nutritional Similarity as the cosine similarity of the input and candidate Macro Profiles.
+**Statement:** The system shall calculate Nutritional Similarity from the protein, carbohydrate, and fat energy shares of the input and candidate Macro Profiles. Each share shall be the derived energy of one macronutrient (4, 4, or 9 times its grams) divided by total derived energy. Nutritional Similarity shall be one minus half the Manhattan distance between the two share vectors.
 
 | Attribute | Value |
 | --- | --- |

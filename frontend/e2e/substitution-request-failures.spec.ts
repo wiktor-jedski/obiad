@@ -27,17 +27,13 @@ const COPY = {
   },
 } as const;
 
-const PIZZA_PAGE_1_PL_NAMES = [
-  "Zupa pho",
-  "Lazania",
-  "Pastel de nata",
-] as const;
+const PIZZA_PAGE_1_PL_NAMES = ["Naleśniki", "Pastel de nata", "Mleko"] as const;
 
 const PIZZA_FOOD_OBJECT_ID = 1;
 
 const CHICKEN_FOOD_OBJECT_ID = 5;
 
-const PIZZA_PAGE_1_IDS = [30, 3, 35] as const;
+const PIZZA_PAGE_1_IDS = [26, 35, 10] as const;
 
 async function useBrowserLanguages(
   page: Page,
@@ -220,7 +216,7 @@ async function prepareSuccessfulIntermediatePage(
   await page.locator("[data-pagination-sentinel]").scrollIntoViewIfNeeded();
   await expect
     .poll(async () => renderedCardIDs(page))
-    .toEqual([13, 29, 26, ...PIZZA_PAGE_1_IDS]);
+    .toEqual([13, 29, 3, ...PIZZA_PAGE_1_IDS]);
   await expect(page.locator("[data-pagination-spinner]")).toHaveCount(0);
 }
 
@@ -287,7 +283,7 @@ async function expectMoreFailure(
   expect(page1Response.pageIndex).toBe(1);
   await expect
     .poll(() => renderedCardIDs(page))
-    .toEqual([13, 29, 26, ...PIZZA_PAGE_1_IDS]);
+    .toEqual([13, 29, 3, ...PIZZA_PAGE_1_IDS]);
   await expect(page.locator("[data-result-card]")).toHaveCount(6);
   const firstCardName = await page
     .locator("[data-result-card] h3")
@@ -325,7 +321,7 @@ async function expectMoreFailure(
   );
   await expect
     .poll(() => renderedCardIDs(page))
-    .toEqual([13, 29, 26, ...PIZZA_PAGE_1_IDS]);
+    .toEqual([13, 29, 3, ...PIZZA_PAGE_1_IDS]);
   await expect(retry).toBeEnabled();
   await expect(retryMessage).toHaveText(copy.retryMessage);
   await page.waitForTimeout(500);
@@ -388,7 +384,7 @@ async function expectMoreFailureLanguageChange(
   );
   await expect
     .poll(() => renderedCardIDs(page))
-    .toEqual([13, 29, 26, ...PIZZA_PAGE_1_IDS]);
+    .toEqual([13, 29, 3, ...PIZZA_PAGE_1_IDS]);
   const cardNames = await page
     .locator("[data-result-card] h3")
     .allTextContents();

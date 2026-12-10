@@ -58,16 +58,16 @@ const RESULT_COPY = {
   },
 } as const;
 
-const PIZZA_PAGE_2_IDS = [14, 4, 21] as const;
+const PIZZA_PAGE_2_IDS = [21, 30, 14] as const;
 
 const PAGE_2_COPY = {
   en: {
     selected: "Pizza Margherita",
-    cards: ["Oat milk", "Pierogi", "Beef cheeseburger"],
+    cards: ["Beef cheeseburger", "Pho", "Oat milk"],
   },
   pl: {
     selected: "Pizza margherita",
-    cards: ["Napój owsiany", "Pierogi", "Cheeseburger wołowy"],
+    cards: ["Cheeseburger wołowy", "Zupa pho", "Napój owsiany"],
   },
 } as const;
 
@@ -227,7 +227,7 @@ async function expectPage2Surface(
 ): Promise<void> {
   await expect
     .poll(() => renderedCardIDs(page))
-    .toEqual([13, 29, 26, 30, 3, 35, ...PIZZA_PAGE_2_IDS]);
+    .toEqual([13, 29, 3, 26, 35, 10, ...PIZZA_PAGE_2_IDS]);
   await expect(page.locator("[data-substitutions-heading]")).toHaveText(
     copy.heading,
   );
@@ -426,11 +426,11 @@ test.describe("Active Interface Language change", () => {
     await sentinel.scrollIntoViewIfNeeded();
     await expect
       .poll(() => renderedCardIDs(page))
-      .toEqual([13, 29, 26, 30, 3, 35]);
+      .toEqual([13, 29, 3, 26, 35, 10]);
     await sentinel.scrollIntoViewIfNeeded();
     await expect
       .poll(() => renderedCardIDs(page))
-      .toEqual([13, 29, 26, 30, 3, 35, ...PIZZA_PAGE_2_IDS]);
+      .toEqual([13, 29, 3, 26, 35, 10, ...PIZZA_PAGE_2_IDS]);
 
     expect(posts.map((post) => post.body)).toEqual([
       {
@@ -488,7 +488,7 @@ test.describe("Active Interface Language change", () => {
     ).not.toEqual(page2ProjectedValues);
     await expect
       .poll(() => renderedCardIDs(page))
-      .toEqual([13, 29, 26, 30, 3, 35, ...PIZZA_PAGE_2_IDS]);
+      .toEqual([13, 29, 3, 26, 35, 10, ...PIZZA_PAGE_2_IDS]);
     await expect(page.locator("main")).toHaveAttribute(
       "data-interaction-state",
       "results",

@@ -197,7 +197,7 @@ async function expectRankedCards(
 }
 
 test.describe("result cards", () => {
-  test("Pizza Margherita ranks [13, 29, 26] and renders English cards with projected API values and decoded same-origin images", async ({
+  test("Pizza Margherita ranks [13, 29, 3] and renders English cards with projected API values and decoded same-origin images", async ({
     page,
   }) => {
     await useBrowserLanguages(page, ["en-US"]);
@@ -216,7 +216,7 @@ test.describe("result cards", () => {
 
     await expectRankedCards(
       page,
-      [13, 29, 26],
+      [13, 29, 3],
       items,
       COPY.en,
       "en",
@@ -253,7 +253,7 @@ test.describe("result cards", () => {
     );
     await expectRankedCards(
       page,
-      [13, 29, 26],
+      [13, 29, 3],
       items,
       COPY.pl,
       "pl",
@@ -275,7 +275,7 @@ test.describe("result cards", () => {
     expect(requestUrls.some((url) => url.startsWith(FIBER_ORIGIN))).toBe(false);
   });
 
-  test("Chicken breast ranks [23, 11, 6] and all cards show decoded images with placeholder fallback for absent keys", async ({
+  test("Chicken breast ranks [23, 11, 20] and all cards show decoded images with placeholder fallback for absent keys", async ({
     page,
   }) => {
     await useBrowserLanguages(page, ["en-US"]);
@@ -292,7 +292,7 @@ test.describe("result cards", () => {
 
     await expectRankedCards(
       page,
-      [23, 11, 6],
+      [23, 11, 20],
       items,
       COPY.en,
       "en",

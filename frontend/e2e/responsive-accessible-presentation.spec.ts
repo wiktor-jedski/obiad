@@ -27,9 +27,9 @@ const PIZZA_FOOD_OBJECT_ID = 1;
 
 const CHICKEN_FOOD_OBJECT_ID = 5;
 
-const PIZZA_PAGE_0_IDS = [13, 29, 26] as const;
+const PIZZA_PAGE_0_IDS = [13, 29, 3] as const;
 
-const PIZZA_PAGE_1_IDS = [30, 3, 35] as const;
+const PIZZA_PAGE_1_IDS = [26, 35, 10] as const;
 
 const REVIEW_COPY_DIR = "/tmp/obiad-task53-responsive-accessible-presentation";
 
