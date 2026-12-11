@@ -91,8 +91,11 @@ for (const width of [320, 1280]) {
         exact: true,
       });
       await expect(
-        page.getByRole("link", { name: "Search", exact: true }),
+        page.getByRole("link", { name: "Meal search", exact: true }),
       ).toHaveAttribute("href", "/");
+      await expect(
+        page.getByRole("link", { name: "Macro search", exact: true }),
+      ).toHaveAttribute("href", "/macro-search");
       await expect(
         page.getByRole("link", { name: "Sources", exact: true }),
       ).toHaveAttribute("href", "/sources");
@@ -115,7 +118,7 @@ for (const width of [320, 1280]) {
 
       await menu.press("Enter");
       const searchLink = page.getByRole("link", {
-        name: "Szukaj",
+        name: "Szukaj potraw",
         exact: true,
       });
       await page.keyboard.press("Tab");
@@ -137,6 +140,10 @@ for (const width of [320, 1280]) {
       await page.keyboard.press("Enter");
       await page.keyboard.press("Tab");
       await expect(searchLink).toBeFocused();
+      await page.keyboard.press("Tab");
+      await expect(
+        page.getByRole("link", { name: "Szukaj makro", exact: true }),
+      ).toBeFocused();
       await page.keyboard.press("Tab");
       const sourcesLink = page.getByRole("link", {
         name: "Źródła",

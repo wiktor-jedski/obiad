@@ -37,6 +37,7 @@ export function selectionFromCatalog(
   capturedLanguage: InterfaceLanguage,
 ): SelectedFoodObject {
   return {
+    kind: "catalog",
     foodObjectId: food.foodObjectId,
     names: food.names,
     quantity: defaultQuantityFor(food.baseUnit, food.serving),

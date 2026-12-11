@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"math"
 	"mime"
 	"strconv"
 
@@ -31,30 +32,71 @@ func substitutesHandler(pool *pgxpool.Pool) fiber.Handler {
 			return writeError(c, fiber.StatusBadRequest, transport.INVALIDREQUEST, field, err.Error())
 		}
 
-		ctx, cancel := context.WithTimeout(c.Context(), requestDeadline)
-		defer cancel()
-
-		poolConn, err := pool.Acquire(ctx)
-		if err != nil {
-			if errors.Is(err, context.DeadlineExceeded) {
-				return writeError(c, fiber.StatusGatewayTimeout, transport.SEARCHTIMEOUT, nil, err.Error())
+		return runSubstituteRequest(c, pool, func(ctx context.Context, find *repository.FindSubstitutePage) (any, error) {
+			page, err := find.Run(ctx, req.FoodObjectId, req.PageIndex)
+			if err != nil {
+				return nil, err
 			}
-			return writeError(c, fiber.StatusServiceUnavailable, transport.CATALOGUNAVAILABLE, nil, err.Error())
-		}
-		defer poolConn.Release()
-
-		find, err := repository.NewFindSubstitutePage(poolConn.Conn())
-		if err != nil {
-			return writeError(c, fiber.StatusInternalServerError, transport.INTERNALERROR, nil, err.Error())
-		}
-
-		page, err := find.Run(ctx, req.FoodObjectId, req.PageIndex)
-		if err != nil {
-			status, code, field, logCause := substituteRunError(err)
-			return writeError(c, status, code, field, logCause)
-		}
-		return c.JSON(substituteResponse(page))
+			return substituteResponse(page), nil
+		})
 	}
+}
+
+// profileSubstitutesHandler decodes and serves profile substitute searches.
+func profileSubstitutesHandler(pool *pgxpool.Pool) fiber.Handler {
+	return func(c fiber.Ctx) error {
+		if len(c.Body()) > maxRequestBodyBytes {
+			return writeError(c, fiber.StatusRequestEntityTooLarge, transport.REQUESTBODYTOOLARGE, nil, "request body exceeds the 4 KiB limit")
+		}
+
+		req, field, err := decodeProfileSubstituteRequest(c)
+		if err != nil {
+			return writeError(c, fiber.StatusBadRequest, transport.INVALIDREQUEST, field, err.Error())
+		}
+
+		return runSubstituteRequest(c, pool, func(ctx context.Context, find *repository.FindSubstitutePage) (any, error) {
+			profile := repository.MacroProfile{
+				Protein:      req.MacroProfile.Protein,
+				Carbohydrate: req.MacroProfile.Carbohydrate,
+				Fat:          req.MacroProfile.Fat,
+			}
+			page, err := find.RunProfile(ctx, profile, req.PageIndex)
+			if err != nil {
+				return nil, err
+			}
+			return profileSubstituteResponse(page), nil
+		})
+	}
+}
+
+// runSubstituteRequest acquires one module connection and maps failures.
+func runSubstituteRequest(
+	c fiber.Ctx,
+	pool *pgxpool.Pool,
+	run func(context.Context, *repository.FindSubstitutePage) (any, error),
+) error {
+	ctx, cancel := context.WithTimeout(c.Context(), requestDeadline)
+	defer cancel()
+
+	poolConn, err := pool.Acquire(ctx)
+	if err != nil {
+		if errors.Is(err, context.DeadlineExceeded) {
+			return writeError(c, fiber.StatusGatewayTimeout, transport.SEARCHTIMEOUT, nil, err.Error())
+		}
+		return writeError(c, fiber.StatusServiceUnavailable, transport.CATALOGUNAVAILABLE, nil, err.Error())
+	}
+	defer poolConn.Release()
+
+	find, err := repository.NewFindSubstitutePage(poolConn.Conn())
+	if err != nil {
+		return writeError(c, fiber.StatusInternalServerError, transport.INTERNALERROR, nil, err.Error())
+	}
+	response, err := run(ctx, find)
+	if err != nil {
+		status, code, field, logCause := substituteRunError(err)
+		return writeError(c, status, code, field, logCause)
+	}
+	return c.JSON(response)
 }
 
 // deadlineLogCause is used for expired request logs.
@@ -84,6 +126,8 @@ func substituteRunError(err error) (status int, code transport.ErrorCode, field 
 			return fiber.StatusUnprocessableEntity, transport.INVALIDPAGEINDEX, fieldPathOf(moduleErr.Field), safeSubstituteCause("page index is negative", moduleErr.Field)
 		case repository.CodePageOutOfRange:
 			return fiber.StatusUnprocessableEntity, transport.PAGEOUTOFRANGE, fieldPathOf(moduleErr.Field), safeSubstituteCause("page index is out of range", moduleErr.Field)
+		case repository.CodeInvalidMacroProfile:
+			return fiber.StatusUnprocessableEntity, transport.INVALIDMACROPROFILE, fieldPathOf(moduleErr.Field), safeSubstituteCause("invalid macro profile", moduleErr.Field)
 		case repository.CodeCatalogUnavailable:
 			return fiber.StatusServiceUnavailable, transport.CATALOGUNAVAILABLE, nil, err.Error()
 		case repository.CodeInternalError:
@@ -121,6 +165,16 @@ var substituteRequestSpec = &objectSpec{fields: []fieldSpec{
 	{key: "pageIndex", path: "pageIndex", kind: kindNumber},
 }}
 
+// profileSubstituteRequestSpec defines the accepted profile request shape.
+var profileSubstituteRequestSpec = &objectSpec{fields: []fieldSpec{
+	{key: "macroProfile", path: "macroProfile", kind: kindObject, nested: &objectSpec{fields: []fieldSpec{
+		{key: "protein", path: "macroProfile.protein", kind: kindNumber},
+		{key: "carbohydrate", path: "macroProfile.carbohydrate", kind: kindNumber},
+		{key: "fat", path: "macroProfile.fat", kind: kindNumber},
+	}}},
+	{key: "pageIndex", path: "pageIndex", kind: kindNumber},
+}}
+
 // decodeSubstituteRequest strictly decodes one request object.
 func decodeSubstituteRequest(c fiber.Ctx) (transport.SubstituteSearchRequest, *transport.ErrorField, error) {
 	var req transport.SubstituteSearchRequest
@@ -146,6 +200,47 @@ func decodeSubstituteRequest(c fiber.Ctx) (transport.SubstituteSearchRequest, *t
 	req.FoodObjectId, err = strictInt32(members["foodObjectId"].(json.Number), "foodObjectId")
 	if err != nil {
 		return req, fieldPathOf("foodObjectId"), err
+	}
+	req.PageIndex, err = strictInt32(members["pageIndex"].(json.Number), "pageIndex")
+	if err != nil {
+		return req, fieldPathOf("pageIndex"), err
+	}
+	return req, nil, nil
+}
+
+// decodeProfileSubstituteRequest strictly decodes one profile request object.
+func decodeProfileSubstituteRequest(c fiber.Ctx) (transport.ProfileSubstituteSearchRequest, *transport.ErrorField, error) {
+	var req transport.ProfileSubstituteSearchRequest
+	mediaType, _, err := mime.ParseMediaType(c.Get(fiber.HeaderContentType))
+	if err != nil || mediaType != "application/json" {
+		return req, nil, errors.New("Content-Type is not application/json")
+	}
+
+	body := c.Body()
+	if len(body) == 0 {
+		return req, nil, errors.New("request body is empty")
+	}
+	if !json.Valid(body) {
+		return req, nil, errors.New("request body is not one valid JSON document")
+	}
+	dec := json.NewDecoder(bytes.NewReader(body))
+	dec.UseNumber()
+	members, field, err := readStrictObject(dec, profileSubstituteRequestSpec)
+	if err != nil {
+		return req, field, err
+	}
+	profile := members["macroProfile"].(map[string]any)
+	req.MacroProfile.Protein, err = strictFloat64(profile["protein"].(json.Number), "macroProfile.protein")
+	if err != nil {
+		return req, fieldPathOf("macroProfile.protein"), err
+	}
+	req.MacroProfile.Carbohydrate, err = strictFloat64(profile["carbohydrate"].(json.Number), "macroProfile.carbohydrate")
+	if err != nil {
+		return req, fieldPathOf("macroProfile.carbohydrate"), err
+	}
+	req.MacroProfile.Fat, err = strictFloat64(profile["fat"].(json.Number), "macroProfile.fat")
+	if err != nil {
+		return req, fieldPathOf("macroProfile.fat"), err
 	}
 	req.PageIndex, err = strictInt32(members["pageIndex"].(json.Number), "pageIndex")
 	if err != nil {
@@ -260,27 +355,17 @@ func strictInt32(number json.Number, field string) (int32, error) {
 	return int32(v), nil
 }
 
+// strictFloat64 parses one finite request number.
+func strictFloat64(number json.Number, field string) (float64, error) {
+	v, err := strconv.ParseFloat(number.String(), 64)
+	if err != nil || math.IsNaN(v) || math.IsInf(v, 0) {
+		return 0, fmt.Errorf("field %s is not a finite number", field)
+	}
+	return v, nil
+}
+
 // substituteResponse maps a page to transport values.
 func substituteResponse(page *repository.Page) transport.SubstituteSearchResponse {
-	items := make([]transport.SubstituteItem, 0, len(page.Items))
-	for _, item := range page.Items {
-		items = append(items, transport.SubstituteItem{
-			FoodObjectId: item.FoodObjectID,
-			Names: transport.LocalizedNames{
-				En: item.Names.En,
-				Pl: item.Names.Pl,
-			},
-			ImageKey: item.ImageKey,
-			MacroProfile: transport.MacroProfile{
-				Protein:      item.MacroProfile.Protein,
-				Carbohydrate: item.MacroProfile.Carbohydrate,
-				Fat:          item.MacroProfile.Fat,
-			},
-			BaseUnit:          transport.SubstituteItemBaseUnit(item.BaseUnit),
-			Serving:           item.Serving,
-			SimilarityPercent: item.SimilarityPercent,
-		})
-	}
 	return transport.SubstituteSearchResponse{
 		PageIndex:          page.PageIndex,
 		TotalEligibleCount: int32(page.TotalEligibleCount),
@@ -300,6 +385,45 @@ func substituteResponse(page *repository.Page) transport.SubstituteSearchRespons
 			BaseUnit: transport.SelectedFoodBaseUnit(page.SelectedFood.BaseUnit),
 			Serving:  page.SelectedFood.Serving,
 		},
-		Items: items,
+		Items: substituteItems(page.Items),
 	}
+}
+
+// profileSubstituteResponse maps a profile page to transport values.
+func profileSubstituteResponse(page *repository.ProfilePage) transport.ProfileSubstituteSearchResponse {
+	return transport.ProfileSubstituteSearchResponse{
+		MacroProfile: transport.MacroProfile{
+			Protein:      page.MacroProfile.Protein,
+			Carbohydrate: page.MacroProfile.Carbohydrate,
+			Fat:          page.MacroProfile.Fat,
+		},
+		PageIndex:          page.PageIndex,
+		TotalEligibleCount: int32(page.TotalEligibleCount),
+		HasMore:            page.HasMore,
+		Items:              substituteItems(page.Items),
+	}
+}
+
+// substituteItems maps module items to transport values.
+func substituteItems(items []repository.SubstituteItem) []transport.SubstituteItem {
+	response := make([]transport.SubstituteItem, 0, len(items))
+	for _, item := range items {
+		response = append(response, transport.SubstituteItem{
+			FoodObjectId: item.FoodObjectID,
+			Names: transport.LocalizedNames{
+				En: item.Names.En,
+				Pl: item.Names.Pl,
+			},
+			ImageKey: item.ImageKey,
+			MacroProfile: transport.MacroProfile{
+				Protein:      item.MacroProfile.Protein,
+				Carbohydrate: item.MacroProfile.Carbohydrate,
+				Fat:          item.MacroProfile.Fat,
+			},
+			BaseUnit:          transport.SubstituteItemBaseUnit(item.BaseUnit),
+			Serving:           item.Serving,
+			SimilarityPercent: item.SimilarityPercent,
+		})
+	}
+	return response
 }

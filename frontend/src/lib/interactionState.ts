@@ -1,5 +1,9 @@
 import { writable, type Readable } from "svelte/store";
-import type { AllowedQuantity, LocalizedNames } from "../client/types.gen";
+import type {
+  AllowedQuantity,
+  LocalizedNames,
+  MacroProfile,
+} from "../client/types.gen";
 import type { InterfaceLanguage } from "./i18n";
 import {
   isSubstitutionSearchLocked,
@@ -9,8 +13,10 @@ import {
 /** Supported portion units. */
 export type QuantityUnit = "serving" | "g" | "ml";
 
-/** Selected suggestion and its advertised quantity limits. */
+/** Selected catalog food and its advertised quantity limits. */
 export interface SelectedFoodObject {
+  readonly kind: "catalog";
+
   readonly foodObjectId: number;
 
   readonly names: { readonly en: string; readonly pl: string };
@@ -21,6 +27,22 @@ export interface SelectedFoodObject {
 
   readonly capturedLanguage: InterfaceLanguage;
 }
+
+/** Transient per-100 g meal profile with fixed gram quantities. */
+export interface SelectedProfile {
+  readonly kind: "profile";
+
+  readonly macroProfile: MacroProfile;
+
+  readonly quantity: { readonly value: 100; readonly unit: "g" };
+
+  readonly allowedQuantities: readonly AllowedQuantity[];
+
+  readonly capturedLanguage: InterfaceLanguage;
+}
+
+/** One selected meal basis for the substitution interaction. */
+export type SubstitutionSelection = SelectedFoodObject | SelectedProfile;
 
 /** Search interaction before a food is selected. */
 export interface EmptyInteractionState {
@@ -37,17 +59,32 @@ export interface SubstitutionSearchInteractionState {
 
   readonly focused: boolean;
 
-  readonly selected: SelectedFoodObject;
+  readonly selected: SubstitutionSelection;
+
+  readonly pageIndex: number;
+}
+
+/** Quantity-independent identity of one catalog substitution page. */
+export interface CommittedCatalogSubstitutionInput {
+  readonly kind: "catalog";
+
+  readonly foodObjectId: number;
+
+  readonly pageIndex: number;
+}
+
+/** Quantity-independent identity of one profile substitution page. */
+export interface CommittedProfileSubstitutionInput {
+  readonly kind: "profile";
+
+  readonly macroProfile: MacroProfile;
 
   readonly pageIndex: number;
 }
 
 /** Quantity-independent identity of one substitution page. */
-export interface CommittedSubstitutionInput {
-  readonly foodObjectId: number;
-
-  readonly pageIndex: number;
-}
+export type CommittedSubstitutionInput =
+  CommittedCatalogSubstitutionInput | CommittedProfileSubstitutionInput;
 
 /** A new food search is pending. */
 export interface LoadingNewInteractionState extends SubstitutionSearchInteractionState {
@@ -101,6 +138,11 @@ export interface InteractionStateStore extends Readable<InteractionState> {
     language: InterfaceLanguage,
   ) => void;
 
+  startProfileSubstitution: (
+    profile: MacroProfile,
+    language: InterfaceLanguage,
+  ) => void;
+
   adoptSelectedNames: (names: LocalizedNames) => void;
 
   applySearchResult: (hasItems: boolean) => void;
@@ -137,12 +179,13 @@ export function createInteractionState(): InteractionStateStore {
       update((state) => ({ ...state, focused }));
     },
     startSubstitution(foodObjectId, names, language) {
-      resetSubstitutionSearch(foodObjectId, 0);
+      resetSubstitutionSearch({ kind: "catalog", foodObjectId, pageIndex: 0 });
       set({
         name: "loadingNew",
         query: names?.[language] ?? "",
         focused: false,
         selected: {
+          kind: "catalog",
           foodObjectId,
           names: names ?? { en: "", pl: "" },
           quantity: { value: 100, unit: "g" },
@@ -152,12 +195,34 @@ export function createInteractionState(): InteractionStateStore {
         pageIndex: 0,
       });
     },
+    startProfileSubstitution(profile, language) {
+      resetSubstitutionSearch({
+        kind: "profile",
+        macroProfile: profile,
+        pageIndex: 0,
+      });
+      set({
+        name: "loadingNew",
+        query: "",
+        focused: false,
+        selected: {
+          kind: "profile",
+          macroProfile: profile,
+          quantity: { value: 100, unit: "g" },
+          allowedQuantities: [{ unit: "g", maximumValue: 100000 }],
+          capturedLanguage: language,
+        },
+        pageIndex: 0,
+      });
+    },
     adoptSelectedNames(names) {
       update((state) => {
+        if (state.name === "empty" || state.selected.kind !== "catalog") {
+          return state;
+        }
         if (
-          state.name === "empty" ||
-          (state.selected.names.en === names.en &&
-            state.selected.names.pl === names.pl)
+          state.selected.names.en === names.en &&
+          state.selected.names.pl === names.pl
         ) {
           return state;
         }

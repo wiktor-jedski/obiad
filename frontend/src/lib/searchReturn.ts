@@ -1,4 +1,7 @@
-import type { SubstituteSearchResponse } from "../client/types.gen";
+import type {
+  MacroProfile,
+  SubstituteSearchResponse,
+} from "../client/types.gen";
 import type { InteractionState, QuantityUnit } from "./interactionState";
 import type { AppRoute } from "./route";
 
@@ -34,8 +37,11 @@ export function saveSearchReturn(): void {
   history.scrollRestoration = "manual";
 }
 
-/** Reads a snapshot only when the browser returns to a result entry. */
-export function readSearchReturn(route: AppRoute): SearchReturn | undefined {
+/** Reads a snapshot only when the browser returns to a matching result entry. */
+export function readSearchReturn(
+  route: AppRoute,
+  profile?: MacroProfile,
+): SearchReturn | undefined {
   const navigation = performance.getEntriesByType("navigation")[0];
   if (
     !(navigation instanceof PerformanceNavigationTiming) ||
@@ -48,9 +54,21 @@ export function readSearchReturn(route: AppRoute): SearchReturn | undefined {
   if (candidate === undefined || !Array.isArray(candidate.pages)) {
     return undefined;
   }
+  const selected = candidate.interaction.selected;
   if (
     route.name === "substitutions" &&
-    candidate.interaction.selected.foodObjectId === route.mealId
+    selected.kind === "catalog" &&
+    selected.foodObjectId === route.mealId
+  ) {
+    return candidate;
+  }
+  if (
+    route.name === "macroSubstitutions" &&
+    profile !== undefined &&
+    selected.kind === "profile" &&
+    selected.macroProfile.protein === profile.protein &&
+    selected.macroProfile.carbohydrate === profile.carbohydrate &&
+    selected.macroProfile.fat === profile.fat
   ) {
     return candidate;
   }

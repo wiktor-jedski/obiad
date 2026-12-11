@@ -183,7 +183,7 @@ for (const presentation of presentations) {
       await wordmark(page).click();
       await page
         .getByRole("link", {
-          name: otherLanguage === "en" ? "Search" : "Szukaj",
+          name: otherLanguage === "en" ? "Meal search" : "Szukaj potraw",
           exact: true,
         })
         .click();

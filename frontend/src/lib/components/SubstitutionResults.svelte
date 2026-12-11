@@ -4,26 +4,49 @@
   import {
     createRetainedPageQuery,
     createSubstitutionSearchQuery,
+    PROFILE_SELECTED_FOOD_ID,
     substitutionSearchLock,
   } from "../substitutionSearch";
   import type { SearchReturn } from "../searchReturn";
+  import type { SubstituteSearchResponse } from "../../client/types.gen";
 
   let { restored }: { restored?: SearchReturn } = $props();
 
   const interaction = $derived($interactionState);
-  const foodObjectId = $derived(
-    interaction.name === "empty"
-      ? undefined
-      : interaction.selected.foodObjectId,
-  );
   const pageIndex = $derived(
     interaction.name === "empty" ? undefined : interaction.pageIndex,
   );
   const committed = $derived(
-    foodObjectId === undefined || pageIndex === undefined
+    interaction.name === "empty" || pageIndex === undefined
       ? undefined
-      : { foodObjectId, pageIndex },
+      : interaction.selected.kind === "catalog"
+        ? {
+            kind: "catalog" as const,
+            foodObjectId: interaction.selected.foodObjectId,
+            pageIndex,
+          }
+        : {
+            kind: "profile" as const,
+            macroProfile: interaction.selected.macroProfile,
+            pageIndex,
+          },
   );
+
+  function responseMatchesSelection(data: SubstituteSearchResponse): boolean {
+    if (interaction.name === "empty") return false;
+    if (interaction.selected.kind === "catalog") {
+      return (
+        data.selectedFood.foodObjectId === interaction.selected.foodObjectId
+      );
+    }
+    const profile = data.selectedFood.macroProfile;
+    return (
+      data.selectedFood.foodObjectId === PROFILE_SELECTED_FOOD_ID &&
+      profile.protein === interaction.selected.macroProfile.protein &&
+      profile.carbohydrate === interaction.selected.macroProfile.carbohydrate &&
+      profile.fat === interaction.selected.macroProfile.fat
+    );
+  }
   const substitutionSearch = createSubstitutionSearchQuery({
     committed: () => committed,
   });
@@ -49,7 +72,9 @@
     if (
       data !== undefined &&
       !substitutionSearch.isPlaceholderData &&
-      data.selectedFood.foodObjectId === foodObjectId
+      responseMatchesSelection(data) &&
+      interaction.name !== "empty" &&
+      interaction.selected.kind === "catalog"
     ) {
       interactionState.adoptSelectedNames(data.selectedFood.names);
     }
@@ -63,7 +88,7 @@
         interaction.name === "newSearchFailure") &&
       data !== undefined &&
       !substitutionSearch.isPlaceholderData &&
-      data.selectedFood.foodObjectId === foodObjectId &&
+      responseMatchesSelection(data) &&
       data.pageIndex === pageIndex
     ) {
       interactionState.applySearchResult(data.items.length > 0);

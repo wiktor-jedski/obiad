@@ -19,6 +19,7 @@
   import FoodCard from "./FoodCard.svelte";
   import NutritionValueEditor from "./NutritionValueEditor.svelte";
   import { selectionFromCatalog } from "../catalogSelection";
+  import { PROFILE_SELECTED_FOOD_ID } from "../substitutionSearch";
   import {
     registerSearchReturnProvider,
     saveSearchReturn,
@@ -61,7 +62,8 @@
   );
   const selectedFood = $derived(pages[0]?.selectedFood);
   const selected = $derived(
-    selectedFood !== undefined &&
+    interaction.selected.kind === "catalog" &&
+      selectedFood !== undefined &&
       selectedFood.foodObjectId === interaction.selected.foodObjectId
       ? selectionFromCatalog(
           selectedFood,
@@ -69,6 +71,23 @@
         )
       : interaction.selected,
   );
+  const selectedName = $derived(
+    interaction.selected.kind === "catalog"
+      ? interaction.selected.names[$interfaceLanguage]
+      : dictionary.yourMealLabel(),
+  );
+
+  function responseMatchesSelected(
+    candidate: SubstituteSearchResponse,
+  ): boolean {
+    if (interaction.selected.kind === "catalog") {
+      return (
+        candidate.selectedFood.foodObjectId ===
+        interaction.selected.foodObjectId
+      );
+    }
+    return candidate.selectedFood.foodObjectId === PROFILE_SELECTED_FOOD_ID;
+  }
   const latest = $derived(pages.at(-1));
   const items = $derived(pages.flatMap((page) => page.items));
   const baseOption = $derived(
@@ -114,11 +133,7 @@
   );
 
   $effect(() => {
-    if (
-      !response ||
-      response.selectedFood.foodObjectId !== interaction.selected.foodObjectId
-    )
-      return;
+    if (!response || !responseMatchesSelected(response)) return;
     const previous = untrack(() => pages);
     if (previous[response.pageIndex] === response) return;
     if (response.pageIndex > 0 && pageSpinner && !spinnerMinimumDone) return;
@@ -326,7 +341,9 @@
     {#if selectedCard}
       <FoodCard
         food={selectedCard}
-        onopenrecipe={saveSearchReturn}
+        onopenrecipe={interaction.selected.kind === "catalog"
+          ? saveSearchReturn
+          : undefined}
         language={$interfaceLanguage}
         editor={portionEditor}
         nutritionEditor={numberEditor}
@@ -346,7 +363,7 @@
       <CardReveal ready={false} label={dictionary.loadingNutritionValues()} />
     {:else}
       <h3 class="text-center text-lg font-semibold">
-        {selected.names[$interfaceLanguage]}
+        {selectedName}
       </h3>
     {/if}
   </section>
