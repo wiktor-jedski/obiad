@@ -18,7 +18,7 @@ Language: Go
 Framework: Fiber v3
 Database queries: raw SQL
 Internal API: Direct function calls
-Cosine Similarity: Custom implementation
+Nutritional Similarity: Normalized Manhattan distance over 4/4/9 energy shares
 HTTP contract: OpenAPI-first generated Go transport models and TypeScript client/types
 Testing: testing package (built-in)
 Database: PostgreSQL

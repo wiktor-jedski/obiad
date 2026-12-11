@@ -201,7 +201,7 @@ test.describe("quantity-independent Substitute API and local projection (P22-G3,
       serving: 350,
     });
     expect(response.items.map((item) => item.foodObjectId)).toEqual([
-      13, 29, 26,
+      13, 29, 3,
     ]);
 
     const initialProjection = projectSubstitutePage(
@@ -212,7 +212,7 @@ test.describe("quantity-independent Substitute API and local projection (P22-G3,
     expect(initialProjection.inputCalories).toBe(875);
     expect(
       initialProjection.items.map((item) => item.matchedQuantity.value),
-    ).toEqual([438, 557, 440]);
+    ).toEqual([438, 557, 486]);
     await expectSummaryProjection(page, initialProjection, "en");
     await expect(
       page.locator("[data-selected-food-summary]"),

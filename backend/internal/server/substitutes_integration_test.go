@@ -254,8 +254,8 @@ func TestSubstituteSearchHTTPIntegration(t *testing.T) {
 	})
 	assertSubstitutePage(t, pizza, 0, 36, true,
 		wantSubstituteItem{id: 13, en: "Gyoza", pl: "Pierożki gyoza", imageKey: strPtr("gyoza"), macroProfile: transport.MacroProfile{Protein: 8, Carbohydrate: 24, Fat: 8}, baseUnit: transport.SubstituteItemBaseUnitG, serving: float64Ptr(200), similarityPercent: 100},
-		wantSubstituteItem{id: 29, en: "Paella", pl: "Paella", macroProfile: transport.MacroProfile{Protein: 8, Carbohydrate: 20, Fat: 5}, baseUnit: transport.SubstituteItemBaseUnitG, serving: float64Ptr(350), similarityPercent: 100},
-		wantSubstituteItem{id: 26, en: "Pancakes", pl: "Naleśniki", macroProfile: transport.MacroProfile{Protein: 6, Carbohydrate: 28, Fat: 7}, baseUnit: transport.SubstituteItemBaseUnitG, serving: float64Ptr(150), similarityPercent: 99},
+		wantSubstituteItem{id: 29, en: "Paella", pl: "Paella", macroProfile: transport.MacroProfile{Protein: 8, Carbohydrate: 20, Fat: 5}, baseUnit: transport.SubstituteItemBaseUnitG, serving: float64Ptr(350), similarityPercent: 93},
+		wantSubstituteItem{id: 3, en: "Lasagna", pl: "Lazania", macroProfile: transport.MacroProfile{Protein: 9, Carbohydrate: 18, Fat: 8}, baseUnit: transport.SubstituteItemBaseUnitG, serving: float64Ptr(350), similarityPercent: 92},
 	)
 
 	status, body, contentType = postSubstitutes(t, baseURL, jsonType,
@@ -268,9 +268,9 @@ func TestSubstituteSearchHTTPIntegration(t *testing.T) {
 		serving:      float64Ptr(350),
 	})
 	assertSubstitutePage(t, pizzaPage1, 1, 36, true,
-		wantSubstituteItem{id: 30, en: "Pho", pl: "Zupa pho", macroProfile: transport.MacroProfile{Protein: 3, Carbohydrate: 8, Fat: 1.5}, baseUnit: transport.SubstituteItemBaseUnitMl, serving: float64Ptr(400), similarityPercent: 99},
-		wantSubstituteItem{id: 3, en: "Lasagna", pl: "Lazania", macroProfile: transport.MacroProfile{Protein: 9, Carbohydrate: 18, Fat: 8}, baseUnit: transport.SubstituteItemBaseUnitG, serving: float64Ptr(350), similarityPercent: 99},
-		wantSubstituteItem{id: 35, en: "Pastel de nata", pl: "Pastel de nata", macroProfile: transport.MacroProfile{Protein: 5, Carbohydrate: 35, Fat: 14}, baseUnit: transport.SubstituteItemBaseUnitG, serving: float64Ptr(60), similarityPercent: 98},
+		wantSubstituteItem{id: 26, en: "Pancakes", pl: "Naleśniki", macroProfile: transport.MacroProfile{Protein: 6, Carbohydrate: 28, Fat: 7}, baseUnit: transport.SubstituteItemBaseUnitG, serving: float64Ptr(150), similarityPercent: 92},
+		wantSubstituteItem{id: 35, en: "Pastel de nata", pl: "Pastel de nata", macroProfile: transport.MacroProfile{Protein: 5, Carbohydrate: 35, Fat: 14}, baseUnit: transport.SubstituteItemBaseUnitG, serving: float64Ptr(60), similarityPercent: 91},
+		wantSubstituteItem{id: 10, en: "Milk", pl: "Mleko", imageKey: strPtr("milk"), macroProfile: transport.MacroProfile{Protein: 3.4, Carbohydrate: 4.8, Fat: 2}, baseUnit: transport.SubstituteItemBaseUnitMl, serving: nil, similarityPercent: 89},
 	)
 
 	status, body, contentType = postSubstitutes(t, baseURL, jsonType,
@@ -283,9 +283,9 @@ func TestSubstituteSearchHTTPIntegration(t *testing.T) {
 		serving:      float64Ptr(350),
 	})
 	assertSubstitutePage(t, pizzaLast, 11, 36, false,
-		wantSubstituteItem{id: 23, en: "Turkey breast", pl: "Pierś z indyka", macroProfile: transport.MacroProfile{Protein: 29, Carbohydrate: 0, Fat: 2}, baseUnit: transport.SubstituteItemBaseUnitG, serving: nil, similarityPercent: 32},
-		wantSubstituteItem{id: 18, en: "Butter", pl: "Masło", macroProfile: transport.MacroProfile{Protein: 0.5, Carbohydrate: 0.5, Fat: 82}, baseUnit: transport.SubstituteItemBaseUnitG, serving: nil, similarityPercent: 31},
-		wantSubstituteItem{id: 19, en: "Olive oil", pl: "Oliwa z oliwek", macroProfile: transport.MacroProfile{Protein: 0, Carbohydrate: 0, Fat: 91.3}, baseUnit: transport.SubstituteItemBaseUnitMl, serving: nil, similarityPercent: 30},
+		wantSubstituteItem{id: 18, en: "Butter", pl: "Masło", macroProfile: transport.MacroProfile{Protein: 0.5, Carbohydrate: 0.5, Fat: 82}, baseUnit: transport.SubstituteItemBaseUnitG, serving: nil, similarityPercent: 37},
+		wantSubstituteItem{id: 19, en: "Olive oil", pl: "Oliwa z oliwek", macroProfile: transport.MacroProfile{Protein: 0, Carbohydrate: 0, Fat: 91.3}, baseUnit: transport.SubstituteItemBaseUnitMl, serving: nil, similarityPercent: 36},
+		wantSubstituteItem{id: 23, en: "Turkey breast", pl: "Pierś z indyka", macroProfile: transport.MacroProfile{Protein: 29, Carbohydrate: 0, Fat: 2}, baseUnit: transport.SubstituteItemBaseUnitG, serving: nil, similarityPercent: 29},
 	)
 
 	status, body, contentType = postSubstitutes(t, baseURL, jsonType,
@@ -298,9 +298,9 @@ func TestSubstituteSearchHTTPIntegration(t *testing.T) {
 		serving:      nil,
 	})
 	assertSubstitutePage(t, chicken, 0, 37, true,
-		wantSubstituteItem{id: 23, en: "Turkey breast", pl: "Pierś z indyka", macroProfile: transport.MacroProfile{Protein: 29, Carbohydrate: 0, Fat: 2}, baseUnit: transport.SubstituteItemBaseUnitG, serving: nil, similarityPercent: 100},
-		wantSubstituteItem{id: 11, en: "Skyr yogurt", pl: "Jogurt skyr", macroProfile: transport.MacroProfile{Protein: 11, Carbohydrate: 4, Fat: 0.2}, baseUnit: transport.SubstituteItemBaseUnitG, serving: float64Ptr(150), similarityPercent: 94},
-		wantSubstituteItem{id: 6, en: "Pork chop", pl: "Kotlet wieprzowy", macroProfile: transport.MacroProfile{Protein: 27, Carbohydrate: 0, Fat: 14}, baseUnit: transport.SubstituteItemBaseUnitG, serving: nil, similarityPercent: 93},
+		wantSubstituteItem{id: 23, en: "Turkey breast", pl: "Pierś z indyka", macroProfile: transport.MacroProfile{Protein: 29, Carbohydrate: 0, Fat: 2}, baseUnit: transport.SubstituteItemBaseUnitG, serving: nil, similarityPercent: 93},
+		wantSubstituteItem{id: 11, en: "Skyr yogurt", pl: "Jogurt skyr", macroProfile: transport.MacroProfile{Protein: 11, Carbohydrate: 4, Fat: 0.2}, baseUnit: transport.SubstituteItemBaseUnitG, serving: float64Ptr(150), similarityPercent: 74},
+		wantSubstituteItem{id: 20, en: "Protein shake", pl: "Shake białkowy", macroProfile: transport.MacroProfile{Protein: 8, Carbohydrate: 4, Fat: 1}, baseUnit: transport.SubstituteItemBaseUnitMl, serving: float64Ptr(300), similarityPercent: 72},
 	)
 
 	status, body, contentType = postSubstitutes(t, baseURL, jsonType,
@@ -313,7 +313,7 @@ func TestSubstituteSearchHTTPIntegration(t *testing.T) {
 		serving:      nil,
 	})
 	assertSubstitutePage(t, chickenLast, 12, 37, false,
-		wantSubstituteItem{id: 9, en: "Apple juice", pl: "Sok jabłkowy", macroProfile: transport.MacroProfile{Protein: 0.1, Carbohydrate: 11, Fat: 0.1}, baseUnit: transport.SubstituteItemBaseUnitMl, serving: nil, similarityPercent: 1},
+		wantSubstituteItem{id: 9, en: "Apple juice", pl: "Sok jabłkowy", macroProfile: transport.MacroProfile{Protein: 0.1, Carbohydrate: 11, Fat: 0.1}, baseUnit: transport.SubstituteItemBaseUnitMl, serving: nil, similarityPercent: 3},
 	)
 
 	status, body, contentType = postSubstitutes(t, baseURL, jsonType,
@@ -326,9 +326,9 @@ func TestSubstituteSearchHTTPIntegration(t *testing.T) {
 		serving:      nil,
 	})
 	assertSubstitutePage(t, milk, 0, 37, true,
-		wantSubstituteItem{id: 33, en: "Mondongo", pl: "Zupa mondongo", macroProfile: transport.MacroProfile{Protein: 7, Carbohydrate: 8, Fat: 4}, baseUnit: transport.SubstituteItemBaseUnitMl, serving: float64Ptr(350), similarityPercent: 99},
-		wantSubstituteItem{id: 3, en: "Lasagna", pl: "Lazania", macroProfile: transport.MacroProfile{Protein: 9, Carbohydrate: 18, Fat: 8}, baseUnit: transport.SubstituteItemBaseUnitG, serving: float64Ptr(350), similarityPercent: 99},
-		wantSubstituteItem{id: 21, en: "Beef cheeseburger", pl: "Cheeseburger wołowy", macroProfile: transport.MacroProfile{Protein: 13, Carbohydrate: 24, Fat: 13}, baseUnit: transport.SubstituteItemBaseUnitG, serving: float64Ptr(220), similarityPercent: 99},
+		wantSubstituteItem{id: 33, en: "Mondongo", pl: "Zupa mondongo", macroProfile: transport.MacroProfile{Protein: 7, Carbohydrate: 8, Fat: 4}, baseUnit: transport.SubstituteItemBaseUnitMl, serving: float64Ptr(350), similarityPercent: 96},
+		wantSubstituteItem{id: 3, en: "Lasagna", pl: "Lazania", macroProfile: transport.MacroProfile{Protein: 9, Carbohydrate: 18, Fat: 8}, baseUnit: transport.SubstituteItemBaseUnitG, serving: float64Ptr(350), similarityPercent: 93},
+		wantSubstituteItem{id: 21, en: "Beef cheeseburger", pl: "Cheeseburger wołowy", macroProfile: transport.MacroProfile{Protein: 13, Carbohydrate: 24, Fat: 13}, baseUnit: transport.SubstituteItemBaseUnitG, serving: float64Ptr(220), similarityPercent: 91},
 	)
 
 	status, body, contentType = postSubstitutes(t, baseURL, jsonType,
@@ -341,7 +341,7 @@ func TestSubstituteSearchHTTPIntegration(t *testing.T) {
 		serving:      nil,
 	})
 	assertSubstitutePage(t, milkLast, 12, 37, false,
-		wantSubstituteItem{id: 19, en: "Olive oil", pl: "Oliwa z oliwek", macroProfile: transport.MacroProfile{Protein: 0, Carbohydrate: 0, Fat: 91.3}, baseUnit: transport.SubstituteItemBaseUnitMl, serving: nil, similarityPercent: 32},
+		wantSubstituteItem{id: 19, en: "Olive oil", pl: "Oliwa z oliwek", macroProfile: transport.MacroProfile{Protein: 0, Carbohydrate: 0, Fat: 91.3}, baseUnit: transport.SubstituteItemBaseUnitMl, serving: nil, similarityPercent: 35},
 	)
 }
 

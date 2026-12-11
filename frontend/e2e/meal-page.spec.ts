@@ -113,6 +113,8 @@ test("open a full recipe, scale its ingredients, then return to paged results", 
   await expect(input("quantity")).toHaveValue("2");
   const cards = page.locator("[data-result-card]");
   await page.locator("[data-pagination-sentinel]").scrollIntoViewIfNeeded();
+  await expect(cards).toHaveCount(6);
+  await expect(page.locator("[data-pagination-spinner]")).toHaveCount(0);
   const substitute = cards.getByRole("link", { name: "Lasagna" });
   await substitute.scrollIntoViewIfNeeded();
   const loaded = await cards.count();
