@@ -59,3 +59,7 @@ search goes to the meal first
 ## IDEA-011
 
 search scrollable
+
+## IDEA-012
+
+optimize tests. why do we turn the server on and off for the later e2e tests. split tests into batches and run in parallel
