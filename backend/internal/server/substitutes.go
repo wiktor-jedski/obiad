@@ -51,6 +51,13 @@ func profileSubstitutesHandler(pool *pgxpool.Pool) fiber.Handler {
 
 		req, field, err := decodeProfileSubstituteRequest(c)
 		if err != nil {
+			if errors.Is(err, errFloat64Overflow) {
+				cause := "macro profile value overflows the finite float64 range"
+				if field != nil {
+					cause = safeSubstituteCause(cause, string(*field))
+				}
+				return writeError(c, fiber.StatusUnprocessableEntity, transport.INVALIDMACROPROFILE, field, cause)
+			}
 			return writeError(c, fiber.StatusBadRequest, transport.INVALIDREQUEST, field, err.Error())
 		}
 
@@ -175,24 +182,29 @@ var profileSubstituteRequestSpec = &objectSpec{fields: []fieldSpec{
 	{key: "pageIndex", path: "pageIndex", kind: kindNumber},
 }}
 
-// decodeSubstituteRequest strictly decodes one request object.
-func decodeSubstituteRequest(c fiber.Ctx) (transport.SubstituteSearchRequest, *transport.ErrorField, error) {
-	var req transport.SubstituteSearchRequest
+// decodeStrictRequest validates the request envelope and reads one closed JSON object.
+func decodeStrictRequest(c fiber.Ctx, spec *objectSpec) (map[string]any, *transport.ErrorField, error) {
 	mediaType, _, err := mime.ParseMediaType(c.Get(fiber.HeaderContentType))
 	if err != nil || mediaType != "application/json" {
-		return req, nil, errors.New("Content-Type is not application/json")
+		return nil, nil, errors.New("Content-Type is not application/json")
 	}
 
 	body := c.Body()
 	if len(body) == 0 {
-		return req, nil, errors.New("request body is empty")
+		return nil, nil, errors.New("request body is empty")
 	}
 	if !json.Valid(body) {
-		return req, nil, errors.New("request body is not one valid JSON document")
+		return nil, nil, errors.New("request body is not one valid JSON document")
 	}
 	dec := json.NewDecoder(bytes.NewReader(body))
 	dec.UseNumber()
-	members, field, err := readStrictObject(dec, substituteRequestSpec)
+	return readStrictObject(dec, spec)
+}
+
+// decodeSubstituteRequest strictly decodes one request object.
+func decodeSubstituteRequest(c fiber.Ctx) (transport.SubstituteSearchRequest, *transport.ErrorField, error) {
+	var req transport.SubstituteSearchRequest
+	members, field, err := decodeStrictRequest(c, substituteRequestSpec)
 	if err != nil {
 		return req, field, err
 	}
@@ -211,21 +223,7 @@ func decodeSubstituteRequest(c fiber.Ctx) (transport.SubstituteSearchRequest, *t
 // decodeProfileSubstituteRequest strictly decodes one profile request object.
 func decodeProfileSubstituteRequest(c fiber.Ctx) (transport.ProfileSubstituteSearchRequest, *transport.ErrorField, error) {
 	var req transport.ProfileSubstituteSearchRequest
-	mediaType, _, err := mime.ParseMediaType(c.Get(fiber.HeaderContentType))
-	if err != nil || mediaType != "application/json" {
-		return req, nil, errors.New("Content-Type is not application/json")
-	}
-
-	body := c.Body()
-	if len(body) == 0 {
-		return req, nil, errors.New("request body is empty")
-	}
-	if !json.Valid(body) {
-		return req, nil, errors.New("request body is not one valid JSON document")
-	}
-	dec := json.NewDecoder(bytes.NewReader(body))
-	dec.UseNumber()
-	members, field, err := readStrictObject(dec, profileSubstituteRequestSpec)
+	members, field, err := decodeStrictRequest(c, profileSubstituteRequestSpec)
 	if err != nil {
 		return req, field, err
 	}
@@ -355,11 +353,14 @@ func strictInt32(number json.Number, field string) (int32, error) {
 	return int32(v), nil
 }
 
+// errFloat64Overflow marks a request number beyond the finite float64 range.
+var errFloat64Overflow = errors.New("number overflows the finite float64 range")
+
 // strictFloat64 parses one finite request number.
 func strictFloat64(number json.Number, field string) (float64, error) {
 	v, err := strconv.ParseFloat(number.String(), 64)
 	if err != nil || math.IsNaN(v) || math.IsInf(v, 0) {
-		return 0, fmt.Errorf("field %s is not a finite number", field)
+		return 0, fmt.Errorf("%w: field %s", errFloat64Overflow, field)
 	}
 	return v, nil
 }

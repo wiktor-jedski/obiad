@@ -217,7 +217,6 @@ func TestProfileSubstituteSearchContractHTTPIntegration(t *testing.T) {
 		{"boolean fat", `{"macroProfile":{"protein":10,"carbohydrate":30,"fat":true},"pageIndex":0}`, "macroProfile.fat"},
 		{"fractional pageIndex", `{"macroProfile":{"protein":10,"carbohydrate":30,"fat":10},"pageIndex":1.5}`, "pageIndex"},
 		{"out-of-int32 pageIndex", `{"macroProfile":{"protein":10,"carbohydrate":30,"fat":10},"pageIndex":2147483648}`, "pageIndex"},
-		{"overflowing protein", `{"macroProfile":{"protein":1e400,"carbohydrate":30,"fat":10},"pageIndex":0}`, "macroProfile.protein"},
 	}
 	for _, tc := range fieldCases {
 		t.Run("reject "+tc.name, func(t *testing.T) {
@@ -233,6 +232,8 @@ func TestProfileSubstituteSearchContractHTTPIntegration(t *testing.T) {
 		{"negative protein", `{"macroProfile":{"protein":-0.1,"carbohydrate":10,"fat":10},"pageIndex":0}`, "macroProfile.protein"},
 		{"negative carbohydrate", `{"macroProfile":{"protein":10,"carbohydrate":-1,"fat":10},"pageIndex":0}`, "macroProfile.carbohydrate"},
 		{"negative fat", `{"macroProfile":{"protein":10,"carbohydrate":10,"fat":-1},"pageIndex":0}`, "macroProfile.fat"},
+		{"overflowing protein", `{"macroProfile":{"protein":1e400,"carbohydrate":30,"fat":10},"pageIndex":0}`, "macroProfile.protein"},
+		{"overflowing fat", `{"macroProfile":{"protein":10,"carbohydrate":30,"fat":-1e400},"pageIndex":0}`, "macroProfile.fat"},
 		{"zero sum", `{"macroProfile":{"protein":0,"carbohydrate":0,"fat":0},"pageIndex":0}`, "macroProfileSum"},
 		{"over 100 g", `{"macroProfile":{"protein":40,"carbohydrate":40,"fat":30},"pageIndex":0}`, "macroProfileSum"},
 	}

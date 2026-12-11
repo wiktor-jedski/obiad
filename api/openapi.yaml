@@ -319,10 +319,11 @@ paths:
                 $ref: "#/components/schemas/Error"
         "422":
           description: >
-            A profile value is negative or nonfinite (`INVALID_MACRO_PROFILE`
-            with `field` naming the member), the profile sum is not greater
-            than 0 or exceeds 100 (`INVALID_MACRO_PROFILE` with `field`
-            `macroProfileSum`), the page index is negative
+            A profile member is negative or its literal overflows the finite
+            `float64` range (`INVALID_MACRO_PROFILE` with `field` naming the
+            member), the profile sum is not greater than 0 or exceeds 100
+            (`INVALID_MACRO_PROFILE` with `field` `macroProfileSum`), the page
+            index is negative
             (`INVALID_PAGE_INDEX`
             with `field` `pageIndex`), or a nonzero page whose first rank does
             not exist is requested (`PAGE_OUT_OF_RANGE` with `field`

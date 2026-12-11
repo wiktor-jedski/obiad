@@ -492,6 +492,21 @@ test.describe("macro search URL entry and language", () => {
       }),
     ).toBeVisible();
     await expect(page.locator("[data-macro-submit]")).toHaveText("Szukaj");
+    await field(page, "protein").fill("abc");
+    await field(page, "protein").press("Tab");
+    await expect(page.locator("[data-macro-field-error=protein]")).toHaveText(
+      "Wpisz liczbę bez znaku, z kropką lub przecinkiem i co najwyżej jednym miejscem po przecinku.",
+    );
+    await fillProfile(page, { protein: "0", carbohydrate: "0", fat: "0" });
+    await field(page, "fat").press("Tab");
+    await expect(page.locator("[data-macro-group-error]")).toHaveText(
+      "Co najmniej jedna wartość musi być większa od 0 g.",
+    );
+    await fillProfile(page, { protein: "50", carbohydrate: "50", fat: "50" });
+    await field(page, "fat").press("Tab");
+    await expect(page.locator("[data-macro-group-error]")).toHaveText(
+      "Suma wartości nie może przekraczać 100 g.",
+    );
     await fillProfile(page, { protein: "10", carbohydrate: "30", fat: "10" });
     await field(page, "fat").press("Tab");
     await page.locator("[data-macro-submit]").click();
