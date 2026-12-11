@@ -184,29 +184,49 @@ test("the lucky action is landing-only, ignores Search text, and may repeat an I
     throw new Error("The dummy catalog must contain Food Object IDs");
   }
   await setRandom(page, 0.999999);
-  const before = requests.length;
+  const requestsBeforeClick = requests.length;
   await lucky.click();
   await expect(page).toHaveURL(`/meals/${lastId}`);
+  await expect(page.locator(`[data-meal-page="${lastId}"]`)).toBeVisible();
   expect(lastId, "Search text does not restrict the selection").not.toBe(
     firstId,
   );
-  expect(requests.length, "activation starts no API request").toBe(before);
+  expect(requests.length, "click starts no API request").toBe(
+    requestsBeforeClick,
+  );
 
+  // Chromium does not grow history.length after a back navigation.
   await page.goBack();
+  await expect(page).toHaveURL("/");
   await expect(lucky).toBeVisible();
   await search.fill("");
   await setRandom(page, 0);
+  const requestsBeforeSecondClick = requests.length;
   await lucky.click();
   await expect(page).toHaveURL(`/meals/${firstId}`);
+  await expect(page.locator(`[data-meal-page="${firstId}"]`)).toBeVisible();
+  expect(requests.length, "second click starts no API request").toBe(
+    requestsBeforeSecondClick,
+  );
 
   await page.goBack();
+  await expect(page).toHaveURL("/");
   await expect(lucky).toBeVisible();
   await search.fill("");
   await setRandom(page, 0);
+  const requestsBeforeSpace = requests.length;
   await search.press("Tab");
   await expect(lucky).toBeFocused();
   await page.keyboard.press("Space");
   await expect(page).toHaveURL(`/meals/${firstId}`);
+  await expect(page.locator(`[data-meal-page="${firstId}"]`)).toBeVisible();
+  expect(requests.length, "Space starts no API request").toBe(
+    requestsBeforeSpace,
+  );
+
+  await page.goBack();
+  await expect(page).toHaveURL("/");
+  await expect(lucky).toBeVisible();
 });
 
 test("suggestions hide the lucky action in mobile portrait and landscape", async ({
