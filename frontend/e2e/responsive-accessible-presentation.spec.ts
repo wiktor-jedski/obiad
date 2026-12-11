@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { isLandingDialogueRequest } from "./request-purpose";
+import { openSubstitutionsFromMeal } from "./navigation";
 import { cpSync, existsSync, mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
@@ -183,6 +184,8 @@ async function selectPizzaMargherita(
   await search.fill("pizza");
   await expect(page.locator('[role="listbox"]')).toBeVisible();
   await page.locator(`#food-suggestion-option-${PIZZA_FOOD_OBJECT_ID}`).click();
+  await expect(page).toHaveURL(/\/meals\/1$/);
+  await openSubstitutionsFromMeal(page, PIZZA_FOOD_OBJECT_ID);
   await expect(page.locator("[data-result-grid]")).toBeVisible();
   await expect(page.locator("[data-result-card]")).toHaveCount(3);
 }
@@ -272,6 +275,8 @@ async function runPrimaryFlow(
   await expectNoHorizontalOverflow(page, `${vp.name} open-suggestion`);
 
   await page.locator(`#food-suggestion-option-${PIZZA_FOOD_OBJECT_ID}`).click();
+  await expect(page).toHaveURL(/\/meals\/1$/);
+  await openSubstitutionsFromMeal(page, PIZZA_FOOD_OBJECT_ID);
   await expect(main).toHaveAttribute("data-interaction-state", "loadingNew");
   await expect(page.locator("[data-card-spinner]")).toHaveCount(0);
   await expectNoHorizontalOverflow(page, `${vp.name} pending new-Search`);
@@ -380,6 +385,11 @@ test.describe("Responsive presentation failure surfaces", () => {
       await entry.newSearchPage
         .locator(`#food-suggestion-option-${CHICKEN_FOOD_OBJECT_ID}`)
         .click();
+      await expect(entry.newSearchPage).toHaveURL(/\/meals\/5$/);
+      await openSubstitutionsFromMeal(
+        entry.newSearchPage,
+        CHICKEN_FOOD_OBJECT_ID,
+      );
       await expect(entry.newSearchPage.locator("main")).toHaveAttribute(
         "data-interaction-state",
         "newSearchFailure",

@@ -16,19 +16,11 @@
     activeIndex: number;
     /** Search Query whose change resets the scroll position. */
     resetKey: string;
-    /** Whether substitution requests are locked. */
-    locked?: boolean;
     /** Handles pointer activation of one option. */
     onselect: (item: FoodSuggestion) => void;
   }
 
-  let {
-    items,
-    activeIndex,
-    resetKey,
-    locked = false,
-    onselect,
-  }: Props = $props();
+  let { items, activeIndex, resetKey, onselect }: Props = $props();
   /** The active Interface Language for the localized option names. */
   const language = $derived($interfaceLanguage);
   /** The active dictionary for the panel's accessible name. */
@@ -129,16 +121,10 @@
         id={suggestionOptionId(item.foodObjectId)}
         role="option"
         aria-selected={index === activeIndex}
-        aria-disabled={locked ? "true" : undefined}
         onmousedown={(event) => event.preventDefault()}
-        onclick={() => {
-          if (!locked) {
-            onselect(item);
-          }
-        }}
-        class="flex items-center py-1.5 pl-[calc(1.75rem+0.5em)] pr-4 text-base {locked
-          ? 'cursor-not-allowed opacity-60'
-          : ''} {index === activeIndex
+        onclick={() => onselect(item)}
+        class="flex items-center py-1.5 pl-[calc(1.75rem+0.5em)] pr-4 text-base {index ===
+        activeIndex
           ? 'bg-dark-primary text-dark-text-on-bright'
           : 'text-dark-text-primary'}"
       >

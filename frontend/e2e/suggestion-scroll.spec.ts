@@ -126,7 +126,7 @@ test.describe("desktop suggestion scrolling", () => {
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
-    const { search, scroll, options } = await openSuggestions(page);
+    const { scroll, options } = await openSuggestions(page);
     const bottomShadow = page.locator("[data-suggestion-bottom-shadow]");
     const topShadow = page.locator("[data-suggestion-top-shadow]");
 
@@ -161,8 +161,13 @@ test.describe("desktop suggestion scrolling", () => {
     await expect(bottomShadow).toHaveCount(1);
 
     await page.mouse.wheel(0, 4_000);
+    const last = SUGGESTIONS.at(-1);
+    if (last === undefined) throw new Error("Expected a last suggestion");
     await options.last().click();
-    await expect(search).toHaveValue(SUGGESTIONS.at(-1)?.name ?? "");
+    await expect(page).toHaveURL(new RegExp(`/meals/${last.foodObjectId}$`));
+    await expect(
+      page.locator(`[data-meal-page="${last.foodObjectId}"]`),
+    ).toBeVisible();
   });
 
   test("a new query and a reopened panel reset scroll to the top", async ({
@@ -222,8 +227,13 @@ test.describe("mobile suggestion scrolling", () => {
     await swipeUntilVisible(page, options.last(), true);
     await expect(options.last()).toBeInViewport({ ratio: 1 });
 
+    const last = SUGGESTIONS.at(-1);
+    if (last === undefined) throw new Error("Expected a last suggestion");
     await options.last().tap();
-    await expect(search).toHaveValue(SUGGESTIONS.at(-1)?.name ?? "");
+    await expect(page).toHaveURL(new RegExp(`/meals/${last.foodObjectId}$`));
+    await expect(
+      page.locator(`[data-meal-page="${last.foodObjectId}"]`),
+    ).toBeVisible();
   });
 
   test("a viewport without space hides the panel without moving Search", async ({

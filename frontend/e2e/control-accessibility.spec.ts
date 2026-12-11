@@ -1,6 +1,7 @@
 import { languageSummary, wordmark } from "./header";
 import { isLandingDialogueRequest } from "./request-purpose";
 import { execFileSync } from "node:child_process";
+import { openSubstitutionsFromMeal } from "./navigation";
 import { expect, test, type Page } from "@playwright/test";
 import { AxeBuilder } from "@axe-core/playwright";
 import { SEEDED_SUGGESTIONS } from "./seeded-suggestions";
@@ -255,6 +256,8 @@ async function selectPizzaAndWaitForResults(
   const option = page.locator(`#${optionId(PIZZA_FOOD_OBJECT_ID)}`);
   await expect(option).toBeVisible();
   await option.click();
+  await expect(page).toHaveURL(/\/meals\/1$/);
+  await openSubstitutionsFromMeal(page, PIZZA_FOOD_OBJECT_ID);
   await waitForInteractionState(page, "results");
   await expect(page.locator("[data-result-card]")).toHaveCount(3);
 
@@ -586,19 +589,21 @@ for (const language of ["en", "pl"] as const) {
     await search.fill("margherita");
     await expect(page.locator("#food-suggestion-option-1")).toBeVisible();
     await search.press("Enter");
+    await expect(page).toHaveURL(/\/meals\/1$/);
+    await expect(page.getByRole("combobox")).toHaveCount(0);
+    await openSubstitutionsFromMeal(page, 1);
     await gates.waitForPosts(1);
     await expect(search).toBeFocused();
     await expectWcagAAndAaClean(page, "loadingNew");
     await search.fill(copy.chickenQuery);
     const panel = page.getByRole("listbox", { name: copy.listbox });
     await expect(panel).toBeVisible();
-    await expect(panel.getByRole("option").first()).toHaveAttribute(
+    await expect(panel.getByRole("option").first()).not.toHaveAttribute(
       "aria-disabled",
       "true",
     );
-    await search.press("Enter");
     expect(gates.count()).toBe(1);
-    await expectWcagAAndAaClean(page, "locked suggestions");
+    await expectWcagAAndAaClean(page, "pending suggestions");
     await search.press("Escape");
     gates.releasePost(0);
     await waitForInteractionState(page, "results");
@@ -770,7 +775,11 @@ test.describe("Control accessibility failure states", () => {
           await page
             .locator("[data-pagination-sentinel]")
             .scrollIntoViewIfNeeded();
-        else await page.locator("#food-suggestion-option-5").click();
+        else {
+          await page.locator("#food-suggestion-option-5").click();
+          await expect(page).toHaveURL(/\/meals\/5$/);
+          await openSubstitutionsFromMeal(page, 5);
+        }
         await waitForInteractionState(
           page,
           paging ? "moreFailure" : "newSearchFailure",

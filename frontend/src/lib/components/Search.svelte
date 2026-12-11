@@ -10,7 +10,8 @@
     suggestionOptionId,
   } from "../suggestions";
   import { isNormalizedEmptySearchQuery } from "../searchQuery";
-  import { substitutionSearchLock } from "../substitutionSearch";
+  import { saveSearchReturn } from "../searchReturn";
+  import { mealPath } from "../route";
   import SuggestionList from "./SuggestionList.svelte";
   import type { FoodSuggestion } from "../../client/types.gen";
   /**
@@ -133,9 +134,6 @@
     if (key === "Enter") {
       if (open && suggestionItems !== undefined) {
         event.preventDefault();
-        if ($substitutionSearchLock) {
-          return;
-        }
         selectSuggestion(suggestionItems[activeIndex]);
         return;
       }
@@ -164,22 +162,11 @@
     interactionState.setFocused(true);
   }
 
-  /**
-   * Selects a suggestion, closes the list, and starts the page-0 search.
-   * Keyboard and pointer activation share this transition.
-   */
+  /** Opens the selected meal page without starting a substitution search. */
   function selectSuggestion(item: FoodSuggestion): void {
-    if ($substitutionSearchLock) {
-      return;
-    }
     suggestionIntent = false;
-    interactionState.selectSuggestion({
-      foodObjectId: item.foodObjectId,
-      names: item.names,
-      quantity: item.defaultQuantity,
-      allowedQuantities: item.allowedQuantities,
-      capturedLanguage: language,
-    });
+    saveSearchReturn();
+    window.location.assign(mealPath(item.foodObjectId));
   }
 </script>
 
@@ -189,7 +176,8 @@
   <input
     id="food-search"
     type="search"
-    autofocus={interaction.name === "empty"}
+    autofocus={interaction.name === "empty" ||
+      interaction.name === "loadingNew"}
     value={query}
     placeholder={dictionary.searchPlaceholder()}
     role="combobox"
@@ -211,7 +199,6 @@
       items={suggestionItems}
       {activeIndex}
       resetKey={query}
-      locked={$substitutionSearchLock}
       onselect={selectSuggestion}
     />
   {/if}

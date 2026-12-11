@@ -2,9 +2,10 @@ import { expect, test } from "@playwright/test";
 import { chooseLanguage } from "./header";
 import { isLandingDialogueRequest } from "./request-purpose";
 
-test("open a full recipe, scale its ingredients, then return to paged results", async ({
+test("open a full recipe, keep its edits local, then open and restore a substitution view", async ({
   page,
 }) => {
+  test.setTimeout(60_000);
   await page.emulateMedia({ reducedMotion: "reduce" });
   let searches = 0;
   page.on("request", (request) => {
@@ -19,14 +20,12 @@ test("open a full recipe, scale its ingredients, then return to paged results", 
   const search = page.getByRole("combobox");
   await search.fill("margherita");
   await page.getByRole("option", { name: "Pizza Margherita" }).click();
+  await expect(page).toHaveURL(/\/meals\/1$/);
+  expect(searches, "selection starts no Substitution Search").toBe(0);
+  await expect(page.getByRole("combobox")).toHaveCount(0);
+  await expect(page.locator('[data-card-reveal-state="shown"]')).toHaveCount(1);
   const input = (field: string) =>
     page.locator(`[data-nutrition-editor=${field}]`);
-  await input("quantity").fill("2");
-  await input("quantity").press("Enter");
-  const selectedLink = page.getByRole("link", { name: "Pizza Margherita" });
-  await expect(selectedLink).toHaveAttribute("href", "/meals/1");
-  await selectedLink.click();
-  await expect(page).toHaveURL(/\/meals\/1$/);
   await expect(input("quantity")).toHaveValue("800");
   const source = page.getByRole("region", { name: "Source", exact: true });
   await expect(
@@ -105,16 +104,48 @@ test("open a full recipe, scale its ingredients, then return to paged results", 
   await expect(steps.nth(1)).toHaveAccessibleName(directions.pl[1]);
   await expect(steps.nth(1)).toHaveAttribute("aria-current", "step");
   await expect(caption).toHaveText(directions.pl[1]);
-  await chooseLanguage(page, "en");
-  await expect(caption).toHaveText(directions.en[1]);
-  await expect(steps.nth(1)).toHaveAccessibleName(directions.en[1]);
-  await page.goBack();
-  await expect(search).toHaveValue("Pizza Margherita");
-  await expect(input("quantity")).toHaveValue("2");
+
+  const button = page.getByRole("link", {
+    name: "Znajdź zamienniki dla tego dania",
+  });
+  await expect(button).toBeVisible();
+  const nutrition = page.locator('section[aria-label="Wartości odżywcze"]');
+  const ingredientsSection = page.locator(
+    "section[aria-labelledby=meal-ingredients-heading]",
+  );
+  const boxes = {
+    nutrition: await nutrition.boundingBox(),
+    button: await button.boundingBox(),
+    ingredients: await ingredientsSection.boundingBox(),
+  };
+  if (!boxes.nutrition || !boxes.button || !boxes.ingredients) {
+    throw new Error("Meal page sections must have bounding boxes");
+  }
+  expect(boxes.button.y).toBeGreaterThan(
+    boxes.nutrition.y + boxes.nutrition.height - 1,
+  );
+  expect(boxes.button.y + boxes.button.height).toBeLessThanOrEqual(
+    boxes.ingredients.y + 1,
+  );
+
+  await button.click();
+  await expect(page).toHaveURL(/\/meals\/1\/substitutions$/);
+  expect(searches, "the meal-page entry starts one Substitution Search").toBe(
+    1,
+  );
+  await expect(page.getByRole("combobox")).toHaveValue("Pizza margherita");
+  await expect(page.locator("[data-nutrition-editor=quantity]")).toHaveValue(
+    "1",
+  );
+  await expect(page.locator("[data-nutrition-editor=calories]")).toHaveValue(
+    "875",
+  );
   const cards = page.locator("[data-result-card]");
+  await expect(cards).toHaveCount(3);
+  await chooseLanguage(page, "en");
   await page.locator("[data-pagination-sentinel]").scrollIntoViewIfNeeded();
   await expect(cards).toHaveCount(6);
-  await expect(page.locator("[data-pagination-spinner]")).toHaveCount(0);
+  await expect(page.locator('[data-card-reveal-state="shown"]')).toHaveCount(7);
   const substitute = cards.getByRole("link", { name: "Lasagna" });
   await substitute.scrollIntoViewIfNeeded();
   const loaded = await cards.count();
@@ -124,9 +155,23 @@ test("open a full recipe, scale its ingredients, then return to paged results", 
   await expect(page).toHaveURL(/\/meals\/3$/);
   await expect(input("quantity")).toHaveValue("800");
   await page.goBack();
+  await expect(page).toHaveURL(/\/meals\/1\/substitutions$/);
   await expect(cards).toHaveCount(loaded);
-  await expect(input("quantity")).toHaveValue("2");
+  await expect(page.locator("[data-nutrition-editor=quantity]")).toHaveValue(
+    "1",
+  );
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(scroll);
+  expect(searches).toBe(requests);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/meals\/1$/);
+  await expect(input("quantity")).toHaveValue("800");
+  await page.goBack();
+  await expect(page).toHaveURL("/");
+  await expect(page.locator("main")).toHaveAttribute(
+    "data-interaction-state",
+    "empty",
+  );
+  await expect(page.getByRole("combobox")).toHaveCount(1);
   expect(searches).toBe(requests);
 });
 

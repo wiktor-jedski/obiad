@@ -27,6 +27,11 @@ for (const [id, names, file] of import.meta.env.OBIAD_RECIPE_INDEX ?? []) {
   recipes.set(id, { names, file });
 }
 
+/** Returns the released meal names for an ID, or undefined when unpublished. */
+export function mealNames(id: number): LocalizedNames | undefined {
+  return recipes.get(id)?.names;
+}
+
 /** Reports whether the released recipe matches both names on a search card. */
 export function hasMealRecipe(id: number, names: LocalizedNames): boolean {
   const entry = recipes.get(id);

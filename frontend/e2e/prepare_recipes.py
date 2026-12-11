@@ -14,7 +14,6 @@ def prepare(work: Path) -> None:
     (work / "meals").mkdir(parents=True)
     (work / "ingredients").mkdir()
     foods = json.loads((ROOT / "backend/catalog/dummy.json").read_text())["foodObjects"]
-    selected = [food for food in foods if food["id"] in (1, 3)]
     for index, names in enumerate([
         {"en": "Flour", "pl": "Mąka"},
         {"en": "Tomato", "pl": "Pomidor"},
@@ -22,12 +21,13 @@ def prepare(work: Path) -> None:
         {"en": "Water", "pl": "Woda"},
     ], 1):
         (work / "ingredients" / f"{index}.json").write_text(json.dumps({"id": index, "names": names}))
-    for food in selected:
+    for food in foods:
         meal_id = food["id"]
         food["source"] = f"https://example.org/recipes/{meal_id}"
         meal = {
             "id": meal_id, "names": food["names"], "source": food["source"],
-            "yield": {"method": "summed_input_mass", "value": 800}, "nutrition_basis": "g",
+            "yield": {"method": "summed_input_mass", "value": 800},
+            "nutrition_basis": food["nutritionBasis"],
             "composition": [{"ingredient_id": 1, "quantity_g": 600}, {"ingredient_id": 2, "quantity_g": 200}],
             "steps": [
                 {"en": "Mix in 200 g of tomato.", "pl": "Dodaj 200 g pomidora i wymieszaj."},
@@ -55,7 +55,7 @@ def prepare(work: Path) -> None:
             ]
         (work / "meals" / f"{meal_id}.json").write_text(json.dumps(meal))
     catalog = work / "catalog.json"
-    catalog.write_text(json.dumps({"foodObjects": selected}))
+    catalog.write_text(json.dumps({"foodObjects": foods}))
     subprocess.run([sys.executable, str(ROOT / "scripts/recipe_assets.py"), "--data", str(work),
                     "--catalog", str(catalog), "--output", str(work / "bundle")], check=True)
     bundle = work / "bundle"

@@ -1,6 +1,7 @@
 import { chooseLanguage, languageSummary } from "./header";
 import { execFileSync } from "node:child_process";
 import { isActionRequest, isLandingDialogueRequest } from "./request-purpose";
+import { openSubstitutionsFromMeal } from "./navigation";
 import { expect, test, type Page } from "@playwright/test";
 import type {
   Error as ApiError,
@@ -105,6 +106,8 @@ async function prepareSuccessfulCards(
   const option = page.locator(`#food-suggestion-option-${foodObjectId}`);
   await expect(option).toBeVisible();
   await option.click();
+  await expect(page).toHaveURL(new RegExp(`/meals/${foodObjectId}$`));
+  await openSubstitutionsFromMeal(page, foodObjectId);
   await expect(page.locator("[data-result-grid]")).toBeVisible();
   await expect(page.locator("[data-result-card]")).toHaveCount(3);
 }
@@ -486,6 +489,8 @@ test.describe("Substitution request failures", () => {
     await englishPage
       .locator(`#food-suggestion-option-${CHICKEN_FOOD_OBJECT_ID}`)
       .click();
+    await expect(englishPage).toHaveURL(/\/meals\/5$/);
+    await openSubstitutionsFromMeal(englishPage, CHICKEN_FOOD_OBJECT_ID);
     await expectNewSearchFailure(englishPage, englishPosts, COPY.en);
 
     await expectNewSearchFailureLanguageChange(
@@ -497,6 +502,8 @@ test.describe("Substitution request failures", () => {
     await polishPage
       .locator(`#food-suggestion-option-${CHICKEN_FOOD_OBJECT_ID}`)
       .click();
+    await expect(polishPage).toHaveURL(/\/meals\/5$/);
+    await openSubstitutionsFromMeal(polishPage, CHICKEN_FOOD_OBJECT_ID);
     await expectNewSearchFailure(polishPage, polishPosts, COPY.pl);
 
     await expectMoreFailure(englishMorePage, englishMorePosts, COPY.en);

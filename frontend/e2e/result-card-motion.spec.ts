@@ -1,5 +1,6 @@
 import { chooseLanguage } from "./header";
 import { expect, test, type Page } from "@playwright/test";
+import { openSubstitutionsFromMeal } from "./navigation";
 
 interface DecodeControl {
   pending: number;
@@ -36,6 +37,8 @@ async function selectPizza(page: Page): Promise<void> {
     .getByRole("combobox", { name: "Search", exact: true })
     .fill("margherita");
   await page.locator("#food-suggestion-option-1").click();
+  await expect(page).toHaveURL(/\/meals\/1$/);
+  await openSubstitutionsFromMeal(page, 1);
   await expect(page.locator("[data-result-card]")).toHaveCount(3);
 }
 
@@ -195,17 +198,7 @@ test.describe("Result Card motion", () => {
   }) => {
     await page.addInitScript(() => {
       Object.defineProperty(navigator, "languages", { get: () => ["en-US"] });
-    });
-    await page.emulateMedia({ reducedMotion: "no-preference" });
-    await page.goto("/");
-    await selectPizza(page);
-    await expect(page.locator('[data-card-reveal-state="shown"]')).toHaveCount(
-      4,
-    );
-    await page.evaluate(() => {
-      const oldCards = new WeakSet(
-        document.querySelectorAll("[data-card-reveal]"),
-      );
+      if (!location.pathname.endsWith("/substitutions")) return;
       const histories: { states: string[]; reversePainted: boolean }[] = [];
       const states = new Map<Element, (typeof histories)[number]>();
       let frame = 0;
@@ -214,15 +207,15 @@ test.describe("Result Card motion", () => {
         stop: () => cancelAnimationFrame(frame),
       };
       const sample = () => {
-        // The loading-only reverse is transient, not one of the four food cards.
         for (const article of document.querySelectorAll(
           "[data-selected-food-summary], [data-result-card]",
         )) {
           const card = article.closest("[data-card-reveal]");
-          if (!card || oldCards.has(card)) continue;
+          if (!card) continue;
           let history = states.get(card);
           if (!history) {
-            const flip = card.querySelector("[data-card-flip]")!;
+            const flip = card.querySelector("[data-card-flip]");
+            if (!flip) continue;
             const matrix = new DOMMatrixReadOnly(
               getComputedStyle(flip).transform,
             );
@@ -243,30 +236,33 @@ test.describe("Result Card motion", () => {
       };
       frame = requestAnimationFrame(sample);
     });
-    try {
-      await selectPizza(page);
-      await expect
-        .poll(() =>
-          page.evaluate(() => {
-            const histories = window.__presentationPaint!.histories;
-            return (
-              histories.length === 4 &&
-              histories.every((history) => history.states.at(-1) === "shown")
-            );
-          }),
-        )
-        .toBe(true);
-      const histories = await page.evaluate(
-        () => window.__presentationPaint!.histories,
-      );
-      for (const history of histories) {
-        expect(history.states[0]).toBe("waiting");
-        expect(history.reversePainted).toBe(true);
-        expect(history.states).toContain("revealing");
-        expect(history.states.at(-1)).toBe("shown");
-      }
-    } finally {
-      await page.evaluate(() => window.__presentationPaint?.stop());
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto("/");
+    await selectPizza(page);
+    await expect(page.locator('[data-card-reveal-state="shown"]')).toHaveCount(
+      4,
+    );
+    await selectPizza(page);
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const histories = window.__presentationPaint?.histories;
+          return (
+            histories?.length === 4 &&
+            histories.every((history) => history.states.at(-1) === "shown")
+          );
+        }),
+      )
+      .toBe(true);
+    const histories = await page.evaluate(
+      () => window.__presentationPaint!.histories,
+    );
+    for (const history of histories) {
+      expect(history.states[0]).toBe("waiting");
+      expect(history.reversePainted).toBe(true);
+      expect(history.states).toContain("revealing");
+      expect(history.states.at(-1)).toBe("shown");
     }
+    await page.evaluate(() => window.__presentationPaint?.stop());
   });
 });

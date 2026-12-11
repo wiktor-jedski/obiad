@@ -18,7 +18,12 @@
   import CardReveal from "./CardReveal.svelte";
   import FoodCard from "./FoodCard.svelte";
   import NutritionValueEditor from "./NutritionValueEditor.svelte";
-  import type { SearchReturn } from "../searchReturn";
+  import { selectionFromCatalog } from "../catalogSelection";
+  import {
+    registerSearchReturnProvider,
+    saveSearchReturn,
+    type SearchReturn,
+  } from "../searchReturn";
 
   let {
     interaction,
@@ -55,28 +60,33 @@
     formatNutritionError(editorError, $interfaceLanguage),
   );
   const selectedFood = $derived(pages[0]?.selectedFood);
+  const selected = $derived(
+    selectedFood !== undefined &&
+      selectedFood.foodObjectId === interaction.selected.foodObjectId
+      ? selectionFromCatalog(
+          selectedFood,
+          interaction.selected.capturedLanguage,
+        )
+      : interaction.selected,
+  );
   const latest = $derived(pages.at(-1));
   const items = $derived(pages.flatMap((page) => page.items));
   const baseOption = $derived(
-    interaction.selected.allowedQuantities.find(
-      (option) => option.unit !== "serving",
-    )!,
+    selected.allowedQuantities.find((option) => option.unit !== "serving")!,
   );
   const availableUnits = $derived(
-    interaction.selected.allowedQuantities.toSorted(
+    selected.allowedQuantities.toSorted(
       (a, b) => Number(a.unit === "serving") - Number(b.unit === "serving"),
     ),
   );
   const baseQuantity = $derived(
     enteredBaseQuantity ??
-      interaction.selected.quantity.value *
-        (interaction.selected.quantity.unit === "serving"
+      selected.quantity.value *
+        (selected.quantity.unit === "serving"
           ? (selectedFood?.serving ?? 1)
           : 1),
   );
-  const displayUnit = $derived(
-    chosenUnit ?? interaction.selected.quantity.unit,
-  );
+  const displayUnit = $derived(chosenUnit ?? selected.quantity.unit);
   const quantity = $derived({
     value:
       displayUnit === "serving"
@@ -145,18 +155,11 @@
     return () => observer.disconnect();
   });
 
-  onMount(() => {
-    if (!initial) return;
-    const frame = requestAnimationFrame(() =>
-      window.scrollTo(0, initial.scrollY),
-    );
-    return () => cancelAnimationFrame(frame);
-  });
-
-  function saveSearchReturn(): void {
+  function currentSearchReturn(): SearchReturn | undefined {
     const last = pages.at(-1);
     if (!last) return;
-    const searchReturn: SearchReturn = {
+    // SAFETY: $state.snapshot preserves the SearchReturn snapshot shape.
+    return $state.snapshot({
       interaction: {
         ...interaction,
         name:
@@ -172,13 +175,20 @@
       enteredBaseQuantity,
       chosenUnit,
       scrollY: window.scrollY,
-    };
-    history.replaceState(
-      { ...history.state, searchReturn: $state.snapshot(searchReturn) },
-      "",
-    );
-    history.scrollRestoration = "manual";
+    }) as SearchReturn;
   }
+
+  onMount(() => {
+    const unregister = registerSearchReturnProvider(currentSearchReturn);
+    if (!initial) return unregister;
+    const frame = requestAnimationFrame(() =>
+      window.scrollTo(0, initial.scrollY),
+    );
+    return () => {
+      unregister();
+      cancelAnimationFrame(frame);
+    };
+  });
   onDestroy(() => {
     destroyed = true;
     cancelAnimationFrame(spinnerFrame);
@@ -336,7 +346,7 @@
       <CardReveal ready={false} label={dictionary.loadingNutritionValues()} />
     {:else}
       <h3 class="text-center text-lg font-semibold">
-        {interaction.selected.names[$interfaceLanguage]}
+        {selected.names[$interfaceLanguage]}
       </h3>
     {/if}
   </section>

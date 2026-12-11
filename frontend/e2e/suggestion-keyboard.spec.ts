@@ -1,6 +1,7 @@
 import { languageSummary } from "./header";
 import { expect, test, type Page } from "@playwright/test";
 import { isLandingDialogueRequest } from "./request-purpose";
+import { openSubstitutionsFromMeal } from "./navigation";
 import { SEEDED_SUGGESTIONS } from "./seeded-suggestions";
 import type { SubstituteSearchRequest } from "../src/client/types.gen";
 
@@ -171,7 +172,7 @@ test.describe("suggestion keyboard control", () => {
     }
   });
 
-  test("keyboard selection loads results, then draft typing keeps those results and overlays fresh suggestions without moving Search or starting another POST", async ({
+  test("keyboard selection opens the meal page without a search; the meal-page entry loads results, then draft typing keeps those results and overlays fresh suggestions without another POST", async ({
     page,
   }) => {
     await useBrowserLanguages(page, ["en-US"]);
@@ -192,7 +193,16 @@ test.describe("suggestion keyboard control", () => {
 
     await search.press("Enter");
 
-    await expect(page.getByRole("listbox")).toHaveCount(0);
+    await expect(page).toHaveURL(/\/meals\/17$/);
+    await expect(page.locator('[data-meal-page="17"]')).toBeVisible();
+    await expect(page.getByRole("combobox")).toHaveCount(0);
+    expect(
+      posts,
+      "keyboard selection starts no Substitution Search",
+    ).toHaveLength(0);
+
+    await openSubstitutionsFromMeal(page, 17);
+
     await expect(search).toHaveValue("Polish chicken soup");
     await expect(search).not.toHaveAttribute("aria-activedescendant");
     await expect(search).toHaveAttribute("aria-expanded", "false");

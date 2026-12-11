@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { isLandingDialogueRequest } from "./request-purpose";
+import { openSubstitutionsFromMeal } from "./navigation";
 
 for (const language of ["en-US", "pl-PL"]) {
   for (const responseDelay of [0, 1300]) {
@@ -42,6 +43,8 @@ for (const language of ["en-US", "pl-PL"]) {
         })
         .fill("margherita");
       await page.locator("#food-suggestion-option-1").click();
+      await expect(page).toHaveURL(/\/meals\/1$/);
+      await openSubstitutionsFromMeal(page, 1);
       await expect(
         page.locator('[data-card-reveal-state="shown"]'),
       ).toHaveCount(4);
@@ -111,6 +114,8 @@ test("a failed page retains cards and an explicit retry receives its own one-sec
     .getByRole("combobox", { name: "Search", exact: true })
     .fill("margherita");
   await page.locator("#food-suggestion-option-1").click();
+  await expect(page).toHaveURL(/\/meals\/1$/);
+  await openSubstitutionsFromMeal(page, 1);
   await expect(page.locator('[data-card-reveal-state="shown"]')).toHaveCount(4);
   for (const retry of [false, true]) {
     const timing = page.evaluate(() => {

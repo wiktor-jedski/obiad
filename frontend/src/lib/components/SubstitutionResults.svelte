@@ -47,6 +47,17 @@
   $effect(() => {
     const data = substitutionSearch.data;
     if (
+      data !== undefined &&
+      !substitutionSearch.isPlaceholderData &&
+      data.selectedFood.foodObjectId === foodObjectId
+    ) {
+      interactionState.adoptSelectedNames(data.selectedFood.names);
+    }
+  });
+
+  $effect(() => {
+    const data = substitutionSearch.data;
+    if (
       (interaction.name === "loadingNew" ||
         interaction.name === "loadingMore" ||
         interaction.name === "newSearchFailure") &&

@@ -2,6 +2,11 @@ import { chooseLanguage } from "./header";
 import { expect, test, type Page } from "@playwright/test";
 import { isLandingDialogueRequest } from "./request-purpose";
 import { SEEDED_SUGGESTIONS } from "./seeded-suggestions";
+import {
+  openSubstitutions,
+  openSubstitutionsFromMeal,
+  selectMealFromSearch,
+} from "./navigation";
 import type { SubstituteSearchRequest } from "../src/client/types.gen";
 
 const COPY = {
@@ -139,12 +144,13 @@ async function expectSelectedInput(
   value: string,
 ): Promise<void> {
   const [name, portion] = value.split(" · ");
+  const [amount] = portion.split(" ");
   await expect(page.locator("[data-selected-food-heading]")).toHaveText(
     copy.selectedFood.replace(/:$/, ""),
   );
   await expect(selectedInput(page).locator("h3")).toHaveText(name);
   await expect(page.locator("[data-nutrition-editor=quantity]")).toHaveValue(
-    portion.split(" ")[0],
+    amount,
   );
 }
 
@@ -169,7 +175,7 @@ async function expectSubstitutePost(
 }
 
 test.describe("pointer substitution search", () => {
-  test("pointer selection of the third option sends exactly one page-0 Substitution Search with the unchanged default quantity, and the successful page and selected-input region identify the same Food Object", async ({
+  test("pointer selection of the third option opens its meal page without a Substitution Search; the meal-page entry then sends exactly one page-0 request", async ({
     page,
   }) => {
     await useBrowserLanguages(page, ["en-US"]);
@@ -193,22 +199,24 @@ test.describe("pointer substitution search", () => {
     await expect(options.nth(2)).toHaveAttribute("id", optionId(17));
     await options.nth(2).click();
 
-    await expect(page.getByRole("listbox")).toHaveCount(0);
-    await expect(search).toHaveValue("Polish chicken soup");
-    await expect(search).not.toHaveAttribute("aria-activedescendant");
-    await expect(search).toHaveAttribute("aria-expanded", "false");
+    await expect(page).toHaveURL(/\/meals\/17$/);
+    await expect(page.locator('[data-meal-page="17"]')).toBeVisible();
+    await expect(page.getByRole("combobox")).toHaveCount(0);
+    expect(posts, "selection starts no Substitution Search").toHaveLength(0);
+
+    await openSubstitutionsFromMeal(page, 17);
+
+    await expect(page.getByRole("combobox")).toHaveValue("Polish chicken soup");
     await expect(page.locator("main")).toHaveAttribute(
       "data-interaction-state",
       "results",
     );
-
     await expectSubstitutePost(
       posts,
       17,
       SEEDED_DEFAULTS[17],
       observedDefaults,
     );
-
     await expectSelectedInput(page, COPY.en, "Polish chicken soup · 1 serving");
 
     await page.waitForTimeout(400);
@@ -240,15 +248,9 @@ test.describe("pointer substitution search", () => {
     });
 
     await page.goto("/");
-    const search = page.getByRole("combobox", { name: COPY.en.search });
-
-    await search.fill("chicken");
-    await expectSuggestionPanel(page, SEEDED_SUGGESTIONS.en.chicken, COPY.en);
-    await page
-      .getByRole("listbox", { name: COPY.en.listbox })
-      .getByRole("option")
-      .nth(2)
-      .click();
+    await selectMealFromSearch(page, "chicken", 17);
+    await page.getByRole("link", { name: /Find substitutes/ }).click();
+    await expect(page).toHaveURL(/\/meals\/17\/substitutions$/);
 
     await expect(page.locator("main")).toHaveAttribute(
       "data-interaction-state",
@@ -257,8 +259,7 @@ test.describe("pointer substitution search", () => {
     expect(posts).toHaveLength(1);
 
     await expect(page.locator("[data-new-search-spinner]")).toHaveCount(0);
-
-    await expect(search).toHaveValue("Polish chicken soup");
+    await expect(page.getByRole("combobox")).toHaveValue("Polish chicken soup");
 
     releaseFirst();
     await expect(page.locator("main")).toHaveAttribute(
@@ -279,14 +280,7 @@ test.describe("pointer substitution search", () => {
     const posts = trackSubstitutePosts(page);
 
     await page.goto("/");
-    const search = page.getByRole("combobox", { name: COPY.en.search });
-    await search.fill("chicken");
-    await expectSuggestionPanel(page, SEEDED_SUGGESTIONS.en.chicken, COPY.en);
-    await page
-      .getByRole("listbox", { name: COPY.en.listbox })
-      .getByRole("option")
-      .nth(2)
-      .click();
+    await openSubstitutions(page, "chicken", 17);
     await expect(page.locator("main")).toHaveAttribute(
       "data-interaction-state",
       "results",
@@ -327,6 +321,9 @@ test.describe("pointer substitution search", () => {
     );
 
     await page.locator(`#${optionId(1)}`).click();
+    await expect(page).toHaveURL(/\/meals\/1$/);
+    expect(posts, "selection starts no Substitution Search").toHaveLength(0);
+    await openSubstitutionsFromMeal(page, 1);
     await expectSubstitutePost(posts, 1, SEEDED_DEFAULTS[1], observedDefaults);
     await expectSelectedInput(page, COPY.en, "Pizza Margherita · 1 serving");
 
@@ -359,6 +356,9 @@ test.describe("pointer substitution search", () => {
     );
 
     await page.locator(`#${optionId(5)}`).click();
+    await expect(page).toHaveURL(/\/meals\/5$/);
+    expect(posts, "selection starts no Substitution Search").toHaveLength(0);
+    await openSubstitutionsFromMeal(page, 5);
     await expectSubstitutePost(posts, 5, SEEDED_DEFAULTS[5], observedDefaults);
     await expectSelectedInput(page, COPY.en, "Chicken breast · 100 g");
     await expect(page.locator("main")).toHaveAttribute(
@@ -383,6 +383,9 @@ test.describe("pointer substitution search", () => {
     await expectSuggestionPanel(page, SEEDED_SUGGESTIONS.pl.mleko, COPY.pl);
 
     await page.locator(`#${optionId(10)}`).click();
+    await expect(page).toHaveURL(/\/meals\/10$/);
+    expect(posts, "selection starts no Substitution Search").toHaveLength(0);
+    await openSubstitutionsFromMeal(page, 10);
     await expectSubstitutePost(
       posts,
       10,
@@ -390,7 +393,7 @@ test.describe("pointer substitution search", () => {
       observedDefaults,
     );
     await expectSelectedInput(page, COPY.pl, "Mleko · 100 ml");
-    await expect(search).toHaveValue("Mleko");
+    await expect(page.getByRole("combobox")).toHaveValue("Mleko");
 
     await chooseLanguage(page, "en");
     await expectSelectedInput(page, COPY.en, "Milk · 100 ml");
