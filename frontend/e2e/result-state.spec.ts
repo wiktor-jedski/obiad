@@ -1,6 +1,7 @@
 import { chooseLanguage } from "./header";
 import { expect, test, type Page } from "@playwright/test";
 import { isLandingDialogueRequest } from "./request-purpose";
+import { SEEDED_SUGGESTIONS } from "./seeded-suggestions";
 
 const PREVIEW_ORIGIN = "http://127.0.0.1:4173";
 const FIBER_ORIGIN = "http://127.0.0.1:8080";
@@ -33,7 +34,9 @@ async function selectPizzaMargherita(page: Page): Promise<void> {
   await search.fill("margherita");
   const panel = page.getByRole("listbox", { name: COPY.listbox });
   await expect(panel).toBeVisible();
-  await expect(panel.getByRole("option")).toHaveCount(8);
+  await expect(panel.getByRole("option")).toHaveCount(
+    SEEDED_SUGGESTIONS.en.margherita.length,
+  );
   await page.locator(`#${PIZZA_MARGHERITA_OPTION_ID}`).click();
   await expect(panel).toHaveCount(0);
   await expect(page.locator("main")).toHaveAttribute(

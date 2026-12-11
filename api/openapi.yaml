@@ -48,8 +48,8 @@ paths:
       operationId: getFoodSuggestions
       summary: Suggest Food Objects
       description: >
-        Return the eight highest-ranked distinct Food Objects for a Search
-        Query, or all Food Objects if the catalog has fewer than eight.
+        Return the fifty highest-ranked distinct Food Objects for a Search
+        Query, or all Food Objects if the catalog has fewer than fifty.
         The backend compares the normalized Search Query against names in the
         active Interface Language. Exact matches precede full-name prefixes,
         then substrings, then all other names. Within each tier, order by raw
@@ -88,7 +88,7 @@ paths:
       responses:
         "200":
           description: >
-            Up to eight distinct Food Object suggestions in ranked order.
+            Up to fifty distinct Food Object suggestions in ranked order.
             The response envelope has no unknown fields; every item carries
             the stable positive Food Object ID, both required localized names,
             the backend-derived default Food Quantity, and the allowed
@@ -273,7 +273,7 @@ components:
           minimum: 1
     FoodSuggestionsResponse:
       description: >
-        The successful suggestion response: an envelope with up to eight
+        The successful suggestion response: an envelope with up to fifty
         distinct Food Object suggestions and no unknown fields.
       type: object
       required:
@@ -281,9 +281,9 @@ components:
       additionalProperties: false
       properties:
         items:
-          description: The first eight distinct Food Objects in ranked order, or all if fewer exist.
+          description: The first fifty distinct Food Objects in ranked order, or all if fewer exist.
           type: array
-          maxItems: 8
+          maxItems: 50
           items:
             $ref: "#/components/schemas/FoodSuggestion"
     FoodSuggestion:

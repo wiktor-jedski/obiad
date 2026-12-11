@@ -10,7 +10,7 @@ const FIELD_HEIGHT_PX = 56;
 const FIELD_MAX_WIDTH_PX = 640;
 const OUTER_RADIUS_PX = FIELD_HEIGHT_PX / 2;
 const ROW_HEIGHT_PX = 36;
-const OPTION_COUNT = 8;
+const OPTION_COUNT = SEEDED_SUGGESTIONS.en.chicken.length;
 
 const SURFACE_RGB = "rgb(22, 29, 22)";
 const SECONDARY_RGB = "rgb(134, 239, 172)";
@@ -186,7 +186,7 @@ test.describe("live Food Object suggestions", () => {
     await expect.poll(top).toBe(idleTop);
   });
 
-  test("a fresh unauthenticated context starts with no user request and shows eight seeded English suggestions for a normal query and zzzzzz", async ({
+  test("a fresh unauthenticated context starts with no user request and shows all seeded English suggestions for a normal query and zzzzzz", async ({
     page,
   }) => {
     await useBrowserLanguages(page, ["en-US"]);
@@ -229,7 +229,7 @@ test.describe("live Food Object suggestions", () => {
     expect(requestUrls.some((url) => url.startsWith(FIBER_ORIGIN))).toBe(false);
   });
 
-  test("Polish mode shows eight seeded Polish suggestions for a normal query and zzzzzz", async ({
+  test("Polish mode shows all seeded Polish suggestions for a normal query and zzzzzz", async ({
     page,
   }) => {
     await useBrowserLanguages(page, ["en-US"]);

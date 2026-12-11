@@ -210,6 +210,7 @@
     <SuggestionList
       items={suggestionItems}
       {activeIndex}
+      resetKey={query}
       locked={$substitutionSearchLock}
       onselect={selectSuggestion}
     />

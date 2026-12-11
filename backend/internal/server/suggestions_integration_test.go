@@ -85,8 +85,8 @@ func assertSuccessEnvelope(t *testing.T, status int, body string, contentType st
 	if err := json.Unmarshal([]byte(body), &response); err != nil {
 		t.Fatalf("body %q does not match the generated FoodSuggestionsResponse: %v", body, err)
 	}
-	if len(response.Items) != 8 {
-		t.Fatalf("response has %d items, want exactly eight (body %s)", len(response.Items), body)
+	if len(response.Items) == 0 || len(response.Items) > 50 {
+		t.Fatalf("response has %d items, want between one and 50 (body %s)", len(response.Items), body)
 	}
 	seen := make(map[int32]bool, len(response.Items))
 	for _, item := range response.Items {
@@ -206,27 +206,27 @@ func TestFoodSuggestionsHTTPIntegration(t *testing.T) {
 	baseURL, _ := startServer(t, db.RuntimeURL)
 
 	enPizza := getSuggestionsEnvelope(t, baseURL, "pizza margherita", "en")
-	assertOrderedIDs(t, enPizza, 1, 2, 8, 12, 3, 29, 26, 35)
+	assertOrderedIDs(t, enPizza, 1, 2, 8, 12, 3, 29, 26, 35, 4, 11, 34, 5, 14, 28, 27, 6, 25, 23, 9, 7, 18, 36, 38, 13, 16, 10, 19, 37, 30, 24, 20, 21, 32, 15, 33, 31, 22, 17)
 
 	plPizza := getSuggestionsEnvelope(t, baseURL, "pizza margherita", "pl")
-	assertOrderedIDs(t, plPizza, 1, 2, 3, 29, 35, 4, 13, 23)
+	assertOrderedIDs(t, plPizza, 1, 2, 3, 29, 35, 4, 13, 23, 5, 34, 27, 8, 25, 37, 33, 30, 16, 12, 18, 10, 26, 19, 28, 36, 9, 31, 38, 11, 15, 14, 17, 20, 7, 32, 21, 6, 24, 22)
 
 	enNone := getSuggestionsEnvelope(t, baseURL, "zzzzzz", "en")
-	assertOrderedIDs(t, enNone, 13, 18, 16, 15, 10, 29, 30, 38)
+	assertOrderedIDs(t, enNone, 13, 18, 16, 15, 10, 29, 30, 38, 3, 28, 4, 32, 33, 14, 27, 26, 25, 19, 6, 7, 36, 9, 11, 12, 37, 34, 8, 20, 23, 5, 35, 1, 2, 31, 21, 24, 22, 17)
 
 	plNone := getSuggestionsEnvelope(t, baseURL, "zzzzzz", "pl")
-	assertOrderedIDs(t, plNone, 38, 16, 15, 3, 18, 10, 27, 29)
+	assertOrderedIDs(t, plNone, 38, 16, 15, 3, 18, 10, 27, 29, 17, 36, 4, 30, 28, 25, 26, 11, 7, 9, 33, 34, 31, 12, 14, 24, 19, 13, 23, 8, 35, 5, 1, 20, 6, 2, 37, 32, 21, 22)
 
 	pizza := getSuggestionsEnvelope(t, baseURL, "pizza margherita", "en")
-	assertOrderedIDs(t, pizza, 1, 2, 8, 12, 3, 29, 26, 35)
-	assertSuggestionItem(t, pizza.Items[0], "Pizza Margherita", "Pizza margherita", 1, transport.FoodQuantityUnitServing)
+	assertOrderedIDs(t, pizza, 1, 2, 8, 12, 3, 29, 26, 35, 4, 11, 34, 5, 14, 28, 27, 6, 25, 23, 9, 7, 18, 36, 38, 13, 16, 10, 19, 37, 30, 24, 20, 21, 32, 15, 33, 31, 22, 17)
+	assertSuggestionItem(t, pizza.Items[0], "Pizza Margherita", "Pizza margherita", 1, "serving")
 
 	chicken := getSuggestionsEnvelope(t, baseURL, "chicken breast", "en")
-	assertOrderedIDs(t, chicken, 5, 23, 7, 36, 15, 8, 32, 22)
-	assertSuggestionItem(t, chicken.Items[0], "Chicken breast", "Pierś z kurczaka", 100, transport.FoodQuantityUnitG)
+	assertOrderedIDs(t, chicken, 5, 23, 7, 36, 15, 8, 32, 22, 12, 19, 26, 4, 20, 11, 9, 34, 31, 18, 38, 16, 3, 10, 28, 27, 37, 29, 35, 24, 6, 25, 13, 33, 14, 30, 1, 17, 21, 2)
+	assertSuggestionItem(t, chicken.Items[0], "Chicken breast", "Pierś z kurczaka", 100, "g")
 
 	milk := getSuggestionsEnvelope(t, baseURL, "milk", "en")
-	assertOrderedIDs(t, milk, 10, 14, 30, 13, 16, 15, 29, 18)
+	assertOrderedIDs(t, milk, 10, 14, 30, 13, 16, 15, 29, 18, 38, 28, 27, 4, 32, 3, 33, 26, 25, 19, 6, 7, 36, 9, 12, 8, 37, 20, 11, 34, 5, 23, 35, 1, 24, 31, 2, 21, 22, 17)
 	assertSuggestionItem(t, milk.Items[0], "Milk", "Mleko", 100, transport.FoodQuantityUnitMl)
 
 	assertAllowedQuantities(t, pizza.Items[0],
@@ -255,11 +255,11 @@ func TestFoodSuggestionsHTTPIntegration(t *testing.T) {
 	assertSameOrder(t, nbVariant, enPizza)
 
 	zForm := getSuggestionsEnvelope(t, baseURL, "pierozki gyoza", "pl")
-	assertOrderedIDs(t, zForm, 13, 23, 4, 5, 25, 10, 24, 28)
+	assertOrderedIDs(t, zForm, 13, 23, 4, 5, 25, 10, 24, 28, 29, 36, 7, 34, 16, 3, 26, 14, 35, 2, 1, 17, 20, 33, 30, 31, 38, 12, 11, 15, 18, 19, 27, 8, 9, 32, 6, 37, 21, 22)
 	assertSuggestionItem(t, zForm.Items[0], "Gyoza", "Pierożki gyoza", 1, transport.FoodQuantityUnitServing)
 
 	accentedForm := getSuggestionsEnvelope(t, baseURL, "pierożki gyoza", "pl")
-	assertOrderedIDs(t, accentedForm, 13, 4, 23, 5, 25, 10, 24, 28)
+	assertOrderedIDs(t, accentedForm, 13, 4, 23, 5, 25, 10, 24, 28, 29, 36, 7, 34, 16, 3, 26, 14, 35, 2, 1, 17, 20, 33, 30, 38, 12, 11, 15, 18, 27, 8, 9, 32, 31, 6, 19, 37, 21, 22)
 	assertSuggestionItem(t, accentedForm.Items[0], "Gyoza", "Pierożki gyoza", 1, transport.FoodQuantityUnitServing)
 	if zForm.Items[1].FoodObjectId == accentedForm.Items[1].FoodObjectId {
 		t.Fatalf("the z-form and ż-form queries must rank differently: both put ID %d at rank 2", zForm.Items[1].FoodObjectId)
@@ -273,13 +273,13 @@ func TestFoodSuggestionRankingHTTPIntegration(t *testing.T) {
 	owner := connect(t, db.OwnerURL)
 
 	enPizza := getSuggestionsEnvelope(t, baseURL, "pizza margherita", "en")
-	assertOrderedIDs(t, enPizza, 1, 2, 8, 12, 3, 29, 26, 35)
+	assertOrderedIDs(t, enPizza, 1, 2, 8, 12, 3, 29, 26, 35, 4, 11, 34, 5, 14, 28, 27, 6, 25, 23, 9, 7, 18, 36, 38, 13, 16, 10, 19, 37, 30, 24, 20, 21, 32, 15, 33, 31, 22, 17)
 
 	enPierogi := getSuggestionsEnvelope(t, baseURL, "pierogi", "en")
-	assertOrderedIDs(t, enPierogi, 4, 16, 29, 30, 13, 15, 10, 33)
+	assertOrderedIDs(t, enPierogi, 4, 16, 29, 30, 13, 15, 10, 33, 19, 18, 32, 38, 3, 28, 27, 26, 25, 9, 14, 6, 11, 7, 36, 12, 8, 37, 34, 5, 20, 23, 35, 1, 31, 2, 24, 21, 17, 22)
 
 	plPierogi := getSuggestionsEnvelope(t, baseURL, "pierogi", "pl")
-	assertOrderedIDs(t, plPierogi, 4, 16, 10, 29, 36, 15, 18, 25)
+	assertOrderedIDs(t, plPierogi, 4, 16, 10, 29, 36, 15, 18, 25, 17, 38, 3, 26, 27, 28, 13, 30, 23, 7, 12, 11, 14, 33, 34, 19, 9, 6, 24, 8, 35, 5, 1, 20, 31, 2, 37, 32, 21, 22)
 
 	plOws := getSuggestionsEnvelope(t, baseURL, "ows", "pl")
 	if plOws.Items[0].FoodObjectId != 28 {
@@ -306,19 +306,19 @@ func TestFoodSuggestionRankingHTTPIntegration(t *testing.T) {
 	}
 
 	dupEn := getSuggestionsEnvelope(t, baseURL, "sernik duplikat", "en")
-	assertOrderedIDs(t, dupEn, 39, 40, 34, 12, 37, 9, 7, 10)
+	assertOrderedIDs(t, dupEn, 39, 40, 34, 12, 37, 9, 7, 10, 14, 35, 6, 11, 23, 31, 5, 32, 38, 15, 8, 33, 19, 29, 26, 4, 20, 18, 36, 13, 16, 3, 28, 27, 30, 42, 41, 24, 2, 1, 25, 21, 22, 17)
 	assertSuggestionItem(t, dupEn.Items[0], "Sernik duplikat", "Sernik duplikat", 100, transport.FoodQuantityUnitG)
 
 	dupPl := getSuggestionsEnvelope(t, baseURL, "sernik duplikat", "pl")
-	assertOrderedIDs(t, dupPl, 39, 40, 36, 34, 23, 5, 32, 26)
+	assertOrderedIDs(t, dupPl, 39, 40, 36, 34, 23, 5, 32, 26, 19, 28, 35, 13, 9, 7, 38, 12, 11, 15, 3, 10, 14, 24, 27, 29, 4, 25, 20, 30, 31, 16, 6, 8, 17, 33, 41, 42, 18, 2, 1, 37, 21, 22)
 
 	acEn := getSuggestionsEnvelope(t, baseURL, "ac", "en")
-	assertOrderedIDs(t, acEn, 30, 42, 41, 15, 10, 13, 16, 29)
+	assertOrderedIDs(t, acEn, 30, 42, 41, 15, 10, 13, 16, 29, 18, 38, 3, 28, 26, 32, 14, 4, 25, 33, 27, 6, 9, 7, 36, 19, 37, 11, 34, 12, 20, 23, 5, 8, 35, 39, 40, 31, 2, 1, 21, 24, 22, 17)
 	assertSuggestionItem(t, acEn.Items[1], "żaba", "Żaba", 100, transport.FoodQuantityUnitG)
 	assertSuggestionItem(t, acEn.Items[2], "źle", "Źle", 100, transport.FoodQuantityUnitG)
 
 	acPl := getSuggestionsEnvelope(t, baseURL, "ac", "pl")
-	assertOrderedIDs(t, acPl, 41, 42, 15, 18, 38, 16, 10, 27)
+	assertOrderedIDs(t, acPl, 41, 42, 15, 18, 38, 16, 10, 27, 29, 17, 3, 36, 28, 4, 30, 26, 25, 11, 9, 7, 34, 12, 14, 33, 19, 8, 35, 20, 31, 24, 13, 23, 39, 40, 37, 32, 5, 2, 1, 6, 21, 22)
 }
 
 func TestFoodSuggestionAllowedQuantityBoundaryHTTPIntegration(t *testing.T) {

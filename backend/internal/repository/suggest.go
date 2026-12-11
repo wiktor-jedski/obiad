@@ -232,7 +232,7 @@ type ranked struct {
 	normName string
 }
 
-// rank returns up to eight candidates in stable order.
+// rank returns up to fifty candidates in stable order.
 func rank(objects []foodObject, query string, lang Language) []Suggestion {
 	collator := collate.New(language.English)
 	if lang == LanguagePolish {
@@ -266,7 +266,7 @@ func rank(objects []foodObject, query string, lang Language) []Suggestion {
 		}
 		return a.object.id < b.object.id
 	})
-	count := min(8, len(rankedList))
+	count := min(50, len(rankedList))
 	suggestions := make([]Suggestion, count)
 	for i, r := range rankedList[:count] {
 		suggestions[i] = Suggestion{
