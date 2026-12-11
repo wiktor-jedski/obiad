@@ -1,6 +1,7 @@
 import { chooseLanguage } from "./header";
 import { expect, test } from "@playwright/test";
 import { isLandingDialogueRequest } from "./request-purpose";
+import { openSubstitutions } from "./navigation";
 import type { SubstituteSearchRequest } from "../src/client/types.gen";
 
 const PIZZA_ALL_PAGES: readonly (readonly number[])[] = [
@@ -67,9 +68,7 @@ for (const fixture of [
     });
     await page.goto("/");
     await chooseLanguage(page, fixture.language);
-    const search = page.getByRole("combobox", { name: /^(Search|Szukaj)$/ });
-    await search.fill(fixture.query);
-    await page.locator(`#food-suggestion-option-${fixture.id}`).click();
+    await openSubstitutions(page, fixture.query, fixture.id);
     const cards = page.locator("[data-result-card]");
     await expect(cards).toHaveCount(3);
     await cards
@@ -110,8 +109,7 @@ for (const fixture of [
       Array(fixture.pages.flat().length).fill(fixture.calories),
     );
     expect(posts).toHaveLength(fixture.pages.length);
-    await search.fill(fixture.query);
-    await page.locator(`#food-suggestion-option-${fixture.id}`).click();
+    await openSubstitutions(page, fixture.query, fixture.id);
     await expect(cards).toHaveCount(3);
     await expect(quantity).toHaveValue(fixture.id === 1 ? "1" : "100");
     await expect(page.locator("[data-selected-food-heading]")).toBeFocused();

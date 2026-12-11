@@ -27,14 +27,14 @@ flowchart LR
 | --- | --- |
 | Type | Module |
 | Status | Active |
-| Requirements | REQ-003, REQ-029, REQ-031, REQ-039–REQ-040, REQ-060–REQ-061, REQ-073, REQ-093, REQ-096, REQ-102–REQ-106 |
+| Requirements | REQ-003, REQ-029, REQ-031, REQ-039–REQ-040, REQ-060–REQ-061, REQ-073, REQ-093, REQ-096, REQ-102–REQ-106, REQ-110–REQ-111 |
 | Dependencies | ARCH-002, ARCH-003, ARCH-008, ARCH-014–ARCH-016, ARCH-019–ARCH-020, ARCH-023–ARCH-024 |
 
-**Responsibility:** Render Search at `/` and Sources at `/sources`, and project Search calculation basis values.
+**Responsibility:** Render Search at `/`, meal pages at `/meals/:id`, substitution views at `/meals/:id/substitutions`, and Sources at `/sources`, and project Search calculation basis values.
 
 **Contract:** This client-only Svelte 5 Module renders one primary content column. It uses the generated TypeScript HTTP client. It owns one pure projection from the returned calculation basis and committed Food Quantity to input calories, equal-calorie Matched Quantities, scaled macronutrients, and final rounded display values. It converts an entered Serving count to the base grams or millilitres using the returned Serving base quantity, computes derived input calories as `4p + 4c + 9f`, computes candidate equal-calorie Matched Quantities, and scales candidate macronutrients to the unrounded Matched Quantity using full calculation precision before final display rounding. Final display rounding rounds input calories and Matched Quantity to whole numbers and macronutrients to 0.1 g; exact nonnegative halves round up at each target precision. It does not implement Search ranking, candidate eligibility, or paging.
 
-Both paths use the same header. The `obiad` wordmark opens native `details` with ordinary links to Search and Sources. Following a link loads the destination document; direct entry and reload use the same path. Sources renders the bundled food and recipe source lists instead of mounting Search or the landing dialogue. Neither page renders a footer or fetches the catalog or release manifest on load.
+Every path uses the same header. The `obiad` wordmark opens native `details` with ordinary links to Search and Sources. Following a link loads the destination document; direct entry and reload use the same path. Sources renders the bundled food and recipe source lists instead of mounting Search or the landing dialogue. A meal page renders the released recipe without a Search field and places one localized substitute-entry link below the nutrition card. The substitution view mounts Search and ResultsView. No page renders a footer or fetches the catalog or release manifest on load.
 
 ## ARCH-002 — Browser Interaction Module
 
@@ -47,7 +47,7 @@ Both paths use the same header. The `obiad` wordmark opens native `details` with
 
 **Responsibility:** Own browser interaction transitions.
 
-**Contract:** One discriminated Svelte state owns Search Query text, selected Food Object and its default quantity, page index, and request transitions. TanStack Query owns HTTP data, pending state, and request errors. ResultsView owns the canonical base portion, local editor drafts, and accumulated raw pages; it projects them together without copying them into a global store. A separate persisted store owns the Interface Language.
+**Contract:** One discriminated Svelte state owns Search Query text, selected Food Object and its default quantity, page index, and request transitions. TanStack Query owns HTTP data, pending state, and request errors. ResultsView owns the canonical base portion, local editor drafts, and accumulated raw pages; it projects them together without copying them into a global store. A separate persisted store owns the Interface Language. A substitution URL initializes `loadingNew` from the URL Food Object ID; ResultsView derives the catalog default quantity and allowed units from the returned calculation basis. Recipe yield and meal-page edits are not inputs.
 
 The state names are `empty`, `loadingNew`, `results`, `loadingMore`, `zeroResults`, `newSearchFailure`, and `moreFailure`. Transitions determine retained results, pending requests, and failure announcements. The global quantity draft/clamp fields `quantityText`, `draftUnit`, `committedUnit`, `committedValue`, and `quantityInvalid`, and methods `setQuantityText`, `selectUnit`, and `commitQuantity` are removed. `interaction.selected.quantity` remains the default. `CommittedSubstitutionInput` contains only `foodObjectId` and `pageIndex`. Local editor commits do not acquire the request lock.
 
@@ -183,18 +183,18 @@ Target stable error codes:
 | --- | --- |
 | Type | Collaboration |
 | Status | Active |
-| Requirements | REQ-013, REQ-018–REQ-024, REQ-077, REQ-108, REQ-110 |
+| Requirements | REQ-013, REQ-018–REQ-024, REQ-077, REQ-108, REQ-112 |
 | Dependencies | ARCH-001, ARCH-002, ARCH-004, ARCH-006, ARCH-008, ARCH-017 |
 
 **Responsibility:** Resolve typed Search Queries into selectable Food Object suggestions.
 
 **Participants:** Browser Interaction Module, generated TypeScript client, Fiber Adapter, Suggest Food Objects Module, and PostgreSQL Catalog Loader.
 
-**Runtime behavior:** A focused nonempty Search Query starts a suggestion request. A later query change aborts the stale browser request. Only the latest response can update suggestions. Fiber can continue stale backend work until its deadline because a browser disconnect does not cancel a Fiber handler. The first returned item becomes active. Arrow keys move the active item. Escape closes the list. Tab moves focus. Enter or pointer activation selects the active Food Object.
+**Runtime behavior:** A focused nonempty Search Query starts a suggestion request. A later query change aborts the stale browser request. Only the latest response can update suggestions. Fiber can continue stale backend work until its deadline because a browser disconnect does not cancel a Fiber handler. The first returned item becomes active. Arrow keys move the active item. Escape closes the list. Tab moves focus. Enter, click, or tap opens the active Food Object meal page and starts no Substitution Search.
 
 The panel shows at most eight rows and uses native scrolling without a visible scrollbar. Its height is also limited to the visual viewport bottom minus the Search bottom and a 16px gap. Viewport resize, rotation, and visual-viewport movement recalculate this limit at every width. Directional inner shadows indicate clipped content. Scroll position resets for a new query or reopened panel. Overscroll stays inside the panel, and Arrow keys scroll the active option into view.
 
-Selection replaces the Search Query with the exact returned selected name for the active Interface Language, retains the returned default Food Quantity locally, and requests page index `0` for that Food Object. A Search Query that is empty after ARCH-017 normalization enables no suggestion request. Enter with that value keeps the exact raw value, Search focus, and current interaction state, shows no validation message, and starts no Substitution Search request.
+A selection creates a normal history entry at `/meals/:id`. A later meal-page activation creates `/meals/:id/substitutions` and starts page `0`. A Search Query that is empty after ARCH-017 normalization enables no suggestion request. Enter with that value keeps the exact raw value, Search focus, and current interaction state, shows no validation message, and starts no Substitution Search request.
 
 ## ARCH-011 — Substitution Search Collaboration
 
@@ -202,14 +202,16 @@ Selection replaces the Search Query with the exact returned selected name for th
 | --- | --- |
 | Type | Collaboration |
 | Status | Active |
-| Requirements | REQ-020, REQ-022, REQ-036, REQ-044–REQ-045, REQ-048, REQ-050, REQ-074, REQ-084–REQ-085, REQ-093, REQ-097–REQ-101 |
+| Requirements | REQ-020, REQ-022, REQ-036, REQ-044–REQ-045, REQ-048, REQ-050, REQ-074, REQ-084–REQ-085, REQ-093, REQ-097–REQ-101, REQ-110–REQ-111 |
 | Dependencies | ARCH-001, ARCH-002, ARCH-005, ARCH-006, ARCH-008, ARCH-018–ARCH-020, ARCH-023–ARCH-024 |
 
 **Responsibility:** Coordinate new searches, local portion projection, and accumulated result pages.
 
 **Participants:** Browser Interaction Module, generated TypeScript client, Fiber Adapter, Find Substitute Page Module, and PostgreSQL Catalog Loader.
 
-**Runtime behavior:** A new selection resets the local portion and accumulated pages and requests page `0`. ResultsView owns numeric commits and reprojects every loaded page without a request. An IntersectionObserver sentinel requests the next page when `hasMore` permits. New Search and pagination share one global request lock. No duplicate pending page or queued intent is accepted. Local edits remain available during a pending or failed page; arriving pages use the latest canonical portion.
+**Runtime behavior:** The meal-page link loads `/meals/:id/substitutions`, resets the local portion and accumulated pages, and requests page `0`. The catalog default quantity and allowed units come from the returned calculation basis, not the recipe yield or meal-page edits. ResultsView owns numeric commits and reprojects every loaded page without a request. An IntersectionObserver sentinel requests the next page when `hasMore` permits. New Search and pagination share one global request lock. No duplicate pending page or queued intent is accepted. Local edits remain available during a pending or failed page; arriving pages use the latest canonical portion.
+
+A navigation away from the substitution view stores its committed interaction, loaded raw pages, local portion edits, and scroll position in the current history entry. A `back_forward` load of the same substitution URL restores them without a request. Direct entry and reload ignore earlier snapshots and start a fresh page-0 search. Back returns to the meal page and then to the previous search context.
 
 A new-search failure clears cards, retains the input, and shows the localized retry state without moving focus. A next-page failure retains all accumulated cards and exposes explicit Try again/Spróbuj ponownie; no automatic retry occurs. A successful new Search with substitutes focuses the selected-food heading. Zero results focus the localized zero-result message. Pagination does not move focus or scroll to a heading. Successful result states emit no result count or result-status live message. Loading, validation, and failure announcements remain.
 
@@ -384,14 +386,14 @@ Structured backend logs contain request ID, method, route template, status, dura
 | --- | --- |
 | Type | Mechanism |
 | Status | Active |
-| Requirements | REQ-003, REQ-011, REQ-018–REQ-021, REQ-036–REQ-038, REQ-044, REQ-055, REQ-060–REQ-061, REQ-063, REQ-068–REQ-069, REQ-073, REQ-078, REQ-080, REQ-084–REQ-085, REQ-092–REQ-105, REQ-109 |
+| Requirements | REQ-003, REQ-011, REQ-018–REQ-021, REQ-036–REQ-038, REQ-044, REQ-055, REQ-060–REQ-061, REQ-063, REQ-068–REQ-069, REQ-073, REQ-078, REQ-080, REQ-084–REQ-085, REQ-092–REQ-105, REQ-109–REQ-112 |
 | Dependencies | ARCH-001–ARCH-003, ARCH-015 |
 
 **Responsibility:** Present every browser state with the required layout, data, keyboard behavior, focus, and accessibility semantics.
 
 **Behavior:** The empty state centers Search; results place Search near the top. ResultsView renders one centered vertical list up to 920 px wide. Shared FoodCard Modules use 28 px corners. Below 640 px the square image is above details; at 640 px and wider it occupies the left 38%. Desktop names use 30 px, summaries 24 px, and bottom-aligned macros 18 px. Smaller names and summaries use 18 px. Content fits the viewport.
 
-On both pages, the wordmark summary is named `obiad — menu`. Its links read Search/Szukaj and Sources/Źródła. The Interface Language summary is named `Interface language` or `Język interfejsu`. Both disclosures support native Tab and Enter interaction, Escape, and outside dismissal. Sources stacks Foods/Składniki above Recipes/Przepisy with one linked source per list item.
+On every page, the wordmark summary is named `obiad — menu`. Its links read Search/Szukaj and Sources/Źródła. The Interface Language summary is named `Interface language` or `Język interfejsu`. Both disclosures support native Tab and Enter interaction, Escape, and outside dismissal. Sources stacks Foods/Składniki above Recipes/Przepisy with one linked source per list item. Meal pages place the localized substitute-entry link between the nutrition section and the ingredients list.
 
 The suggestion control retains its combobox/listbox interface. Each option is 36 px high: a 24 px line with 6 px of padding above and below. Shared cards show localized names, quantity/unit and kcal summaries, scaled macros, and percentage-only substitute similarity with an accessible localized name. Only selected-food values are editable. NutritionValueEditor uses native text inputs, actual rendered-width sizing, underlined numbers, sage hover, and bold mint focus without boxes. The stable header unit control is one native whole-pill button with localized Servings/Porcje name and aria-pressed for ea. Pointer interaction keeps logical focus without a persistent outline; keyboard interaction shows an outline. Single-unit foods have no toggle.
 
@@ -448,7 +450,7 @@ A dedicated serial GitHub Actions job starts the optimized real stack, warms it 
 
 **Contract:** SubstitutionResults connects request state to ResultsView. ResultsView keeps one unrounded base quantity and projects every accumulated raw page through the existing nutrition projection. NutritionValueEditor handles quantity, calories, protein, carbohydrate, and fat targets. Targets scale the portion, never the profile. Quantity entries use the active advertised unit maximum; calorie and macro targets use the base-unit maximum scaled by profile. Reject invalid notation, nonpositive values, excessive precision, and over-limit targets; never clamp. Enter and blur commit; Escape cancels. Invalid Enter retains draft and focus; invalid blur restores the value. Both report a localized error. Unchanged focus and blur and unit changes preserve the canonical amount, even beyond rounded Serving limits. True zero-profile values are read-only; positive values rounded to zero stay editable.
 
-**Locality:** FoodCard shares the selected-food and substitute layout, with editor, nutrition-editor, and title-control snippets. The obsolete SelectedFoodSummary and ResultCard Modules, global quantity drafts, and quantity.ts helper are removed. No prototype selector, URL mode, or candidate Module remains. The normal `/` route uses this interface in development and production. Landing example requests remain separate through their existing request-purpose header.
+**Locality:** FoodCard shares the selected-food and substitute layout, with editor, nutrition-editor, and title-control snippets. The obsolete SelectedFoodSummary and ResultCard Modules, global quantity drafts, and quantity.ts helper are removed. No prototype selector, URL mode, or candidate Module remains. The normal `/meals/:id/substitutions` route uses this interface in development and production. Landing example requests remain separate through their existing request-purpose header.
 
 ## ARCH-024 — Image-ready Card Reveal Mechanism
 
@@ -476,7 +478,7 @@ A dedicated serial GitHub Actions job starts the optimized real stack, warms it 
 
 **Placement:** Nginx serves the optimized browser bundle on container port `8080`. Fiber uses `OBIAD_LISTEN_ADDR=:8080` in production and the existing loopback default locally. Both join external `proxy-obiad`; only Fiber also joins external `observability`. PostgreSQL and the database setup job use a private internal database network. No Obiad service publishes a host port. Infrastructure Caddy terminates HTTPS, preserves `/api` paths, and blocks public metrics access.
 
-**Release contract:** `scripts/prepare_release.py` requires the clean `data/` checkout to match the application's committed submodule revision. It uses the data exporter to validate and calculate Meals, then packages the catalog, matching original images, image map, and `release.json` under ignored `.release/`. The manifest contains the full data commit, catalog checksum, Meal IDs, and image checksums. The setup job receives the catalog. The frontend build receives only the manifest, image map, and images from the release. Serve the application on direct requests to `/` and `/sources`. On `/sources`, a production release uses the full `VITE_DATA_COMMIT` as the link text for `/release.json`; other builds omit the link. The public `/catalog.json` path returns 404.
+**Release contract:** `scripts/prepare_release.py` requires the clean `data/` checkout to match the application's committed submodule revision. It uses the data exporter to validate and calculate Meals, then packages the catalog, matching original images, image map, and `release.json` under ignored `.release/`. The manifest contains the full data commit, catalog checksum, Meal IDs, and image checksums. The setup job receives the catalog. The frontend build receives only the manifest, image map, and images from the release. Serve the application on direct requests to `/`, `/sources`, `/meals/:id`, and `/meals/:id/substitutions`. On `/sources`, a production release uses the full `VITE_DATA_COMMIT` as the link text for `/release.json`; other builds omit the link. The public `/catalog.json` path returns 404.
 
 **Startup contract:** The operator accepts all released Meals and publication rights by setting `OBIAD_ACCEPTED_DATA_COMMIT` to the reviewed full commit. The release-check job verifies that acceptance, the generic catalog contract, at least ten Meals, IDs, and checksums before PostgreSQL starts. The setup job repeats preflight, provisions separate schema-owner and restricted runtime roles, applies migrations, replaces the catalog transactionally, and grants runtime reads. The backend starts only after setup succeeds. Application restarts do not run setup. Credentials enter through environment variables; connection strings contain no passwords.
 
@@ -518,9 +520,9 @@ A dedicated serial GitHub Actions job starts the optimized real stack, warms it 
 | REQ-017 | ARCH-004, ARCH-017 |
 | REQ-018 | ARCH-002, ARCH-010, ARCH-020 |
 | REQ-019 | ARCH-002, ARCH-010, ARCH-020 |
-| REQ-020 | ARCH-002, ARCH-010, ARCH-011, ARCH-020 |
+| REQ-020 | ARCH-001, ARCH-002, ARCH-010, ARCH-011, ARCH-020 |
 | REQ-021 | ARCH-002, ARCH-010, ARCH-020 |
-| REQ-022 | ARCH-004, ARCH-010, ARCH-011 |
+| REQ-022 | ARCH-001, ARCH-004, ARCH-010, ARCH-011, ARCH-020 |
 | REQ-023 | ARCH-004, ARCH-010 |
 | REQ-024 | ARCH-004, ARCH-010 |
 | REQ-025 (Deprecated) | Superseded by REQ-092 |
@@ -571,7 +573,7 @@ A dedicated serial GitHub Actions job starts the optimized real stack, warms it 
 | REQ-074 | ARCH-008, ARCH-011, ARCH-016, ARCH-019, ARCH-022, ARCH-025 |
 | REQ-075 (Deprecated) | Superseded by REQ-100 |
 | REQ-076 | ARCH-004, ARCH-017 |
-| REQ-077 | ARCH-002, ARCH-003, ARCH-010 |
+| REQ-077 | ARCH-001, ARCH-002, ARCH-003, ARCH-010, ARCH-020 |
 | REQ-078 | ARCH-020 |
 | REQ-079 (Deprecated) | Superseded by REQ-096 |
 | REQ-080 | ARCH-002, ARCH-011, ARCH-019 |
@@ -604,3 +606,6 @@ A dedicated serial GitHub Actions job starts the optimized real stack, warms it 
 | REQ-107 | ARCH-013, ARCH-025 |
 | REQ-108 | ARCH-004, ARCH-008, ARCH-010, ARCH-017 |
 | REQ-109 | ARCH-020 |
+| REQ-110 | ARCH-001, ARCH-020 |
+| REQ-111 | ARCH-001, ARCH-002, ARCH-010, ARCH-011, ARCH-020 |
+| REQ-112 | ARCH-010, ARCH-020 |

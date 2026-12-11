@@ -1,6 +1,7 @@
 import { chooseLanguage } from "./header";
 import { expect, test } from "@playwright/test";
 import { isLandingDialogueRequest } from "./request-purpose";
+import { openSubstitutions } from "./navigation";
 
 for (const language of ["en", "pl"] as const) {
   test(`${language}: nutrition edits scale the portion locally and unit switching preserves it`, async ({
@@ -21,10 +22,7 @@ for (const language of ["en", "pl"] as const) {
       )
         posts += 1;
     });
-    await page
-      .getByRole("combobox", { name: /^(Search|Szukaj)$/ })
-      .fill("margherita");
-    await page.locator("#food-suggestion-option-1").click();
+    await openSubstitutions(page, "margherita", 1);
     await expect(
       page
         .locator("[data-selected-food-summary]")
@@ -156,10 +154,7 @@ test("single-unit foods expose fixed units and true zero nutrients are read-only
     ["chicken", 5, "g"],
     ["milk", 10, "ml"],
   ] as const) {
-    await page
-      .getByRole("combobox", { name: "Search", exact: true })
-      .fill(query);
-    await page.locator(`#food-suggestion-option-${id}`).click();
+    await openSubstitutions(page, query, id);
     await expect(
       page
         .locator("[data-selected-food-summary]")

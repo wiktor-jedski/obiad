@@ -1,34 +1,24 @@
 import { chooseLanguage } from "./header";
 import { expect, test } from "@playwright/test";
 import { isLandingDialogueRequest } from "./request-purpose";
+import { openSubstitutions } from "./navigation";
 
-test("search requests lock selection, but pending pagination permits local edits", async ({
+test("pending pagination permits local edits and keeps one page per request", async ({
   page,
 }) => {
-  const initialGate = Promise.withResolvers<void>();
   const pageGate = Promise.withResolvers<void>();
   const requests: unknown[] = [];
   await page.route("**/api/v1/substitutes/search", async (route) => {
     if (isLandingDialogueRequest(route.request())) return route.continue();
     requests.push(route.request().postDataJSON());
-    if (requests.length === 1) await initialGate.promise;
     if (requests.length === 2) await pageGate.promise;
     await route.continue();
   });
   await page.goto("/");
   await chooseLanguage(page, "en");
-  const search = page.getByRole("combobox", { name: "Search", exact: true });
-  await search.fill("margherita");
-  await page.locator("#food-suggestion-option-1").click();
-  await expect.poll(() => requests.length).toBe(1);
-  await search.press("Enter");
-  expect(requests).toHaveLength(1);
-  initialGate.resolve();
-  await expect(
-    page
-      .locator("[data-selected-food-summary]")
-      .locator("xpath=ancestor::*[@data-card-reveal]"),
-  ).toHaveAttribute("data-card-reveal-state", "shown");
+  await openSubstitutions(page, "margherita", 1);
+  await expect(page.locator("[data-result-card]")).toHaveCount(3);
+  await expect(page.locator('[data-card-reveal-state="shown"]')).toHaveCount(4);
   const quantity = page.locator("[data-nutrition-editor=quantity]");
   await expect(quantity).toHaveValue("1");
   await page.locator("[data-pagination-sentinel]").scrollIntoViewIfNeeded();

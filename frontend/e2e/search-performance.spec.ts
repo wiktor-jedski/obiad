@@ -25,60 +25,63 @@ test("Search performance: 20 searches and next-page requests meet the HTTP budge
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.addInitScript(() => {
     Object.defineProperty(navigator, "languages", { get: () => ["en-US"] });
-    document.addEventListener(
-      "click",
-      (event) => {
-        if (
-          !(event.target instanceof Element) ||
-          !event.target.closest("#food-suggestion-option-1")
-        ) {
-          return;
-        }
-        const startedAt = performance.now();
-        const previousCard = document.querySelector(
-          '[data-result-card-rank="0"]',
-        );
-        const measurement: FirstCardMeasurement = {
-          firstCardMs: null,
-          readyMs: null,
-          maxFrameGapMs: 0,
-        };
-        window.__searchPerformance = measurement;
-        let previousFrameAt = startedAt;
-        const sample = () => {
-          const now = performance.now();
-          measurement.maxFrameGapMs = Math.max(
-            measurement.maxFrameGapMs,
-            now - previousFrameAt,
-          );
-          previousFrameAt = now;
-          const card = document.querySelector('[data-result-card-rank="0"]');
-          const reveal = card?.closest("[data-card-reveal]");
-          const state = reveal?.getAttribute("data-card-reveal-state");
-          if (
-            card !== null &&
-            card !== previousCard &&
-            (state === "revealing" || state === "shown") &&
-            measurement.readyMs === null
-          ) {
-            measurement.readyMs = now - startedAt;
-          }
-          if (
-            card !== null &&
-            card !== previousCard &&
-            state === "shown" &&
-            card.getBoundingClientRect().width > 0 &&
-            card.getBoundingClientRect().height > 0
-          ) {
-            measurement.firstCardMs = now - startedAt;
-          } else if (now - startedAt < 5000) {
-            requestAnimationFrame(sample);
-          }
-        };
+    if (!location.pathname.endsWith("/substitutions")) return;
+    const originalFetch = window.fetch.bind(window);
+    let startedAt: number | undefined;
+    window.fetch = Object.assign((...args: Parameters<typeof fetch>) => {
+      const input = args[0];
+      const url =
+        input instanceof Request
+          ? input.url
+          : input instanceof URL
+            ? input.href
+            : input;
+      if (url.includes("/api/v1/substitutes/search")) {
+        startedAt ??= performance.now();
+      }
+      return originalFetch(...args);
+    }, window.fetch);
+    const documentStartedAt = performance.now();
+    const measurement: FirstCardMeasurement = {
+      firstCardMs: null,
+      readyMs: null,
+      maxFrameGapMs: 0,
+    };
+    window.__searchPerformance = measurement;
+    let previousFrameAt = documentStartedAt;
+    const sample = () => {
+      const now = performance.now();
+      measurement.maxFrameGapMs = Math.max(
+        measurement.maxFrameGapMs,
+        now - previousFrameAt,
+      );
+      previousFrameAt = now;
+      if (startedAt === undefined) {
+        if (now - documentStartedAt < 5000) requestAnimationFrame(sample);
+        return;
+      }
+      const card = document.querySelector('[data-result-card-rank="0"]');
+      const reveal = card?.closest("[data-card-reveal]");
+      const state = reveal?.getAttribute("data-card-reveal-state");
+      if (
+        card !== null &&
+        (state === "revealing" || state === "shown") &&
+        measurement.readyMs === null
+      ) {
+        measurement.readyMs = now - startedAt;
+      }
+      if (
+        card !== null &&
+        state === "shown" &&
+        card.getBoundingClientRect().width > 0 &&
+        card.getBoundingClientRect().height > 0
+      ) {
+        measurement.firstCardMs = now - startedAt;
+      } else if (now - startedAt < 5000) {
         requestAnimationFrame(sample);
-      },
-      true,
-    );
+      }
+    };
+    requestAnimationFrame(sample);
   });
   const samples: {
     body: SubstituteSearchRequest;
@@ -114,6 +117,8 @@ test("Search performance: 20 searches and next-page requests meet the HTTP budge
   for (let iteration = -1; iteration < ITERATIONS; iteration += 1) {
     await search.fill("margherita");
     await page.locator("#food-suggestion-option-1").click();
+    await expect(page).toHaveURL(/\/meals\/1$/);
+    await page.getByRole("link", { name: /Find substitutes/ }).click();
     await expect
       .poll(
         () => page.evaluate(() => window.__searchPerformance?.firstCardMs),

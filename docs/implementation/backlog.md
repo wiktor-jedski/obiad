@@ -56,7 +56,7 @@ search by typing the macronutrients and weights directly
 
 search goes to the meal first
 
-## IDEA-011
+## IDEA-011 - implemented
 
 search scrollable
 

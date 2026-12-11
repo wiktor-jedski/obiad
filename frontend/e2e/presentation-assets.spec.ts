@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { createHash } from "node:crypto";
+import { openSubstitutionsFromMeal } from "./navigation";
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -79,6 +80,8 @@ test.describe("presentation assets", () => {
       .getByRole("combobox", { name: /^(Search|Szukaj)$/ })
       .fill("margherita");
     await page.locator("#food-suggestion-option-1").click();
+    await expect(page).toHaveURL(/\/meals\/1$/);
+    await openSubstitutionsFromMeal(page, 1);
     await expect(page.locator('[data-card-reveal-state="shown"]')).toHaveCount(
       4,
     );

@@ -1,6 +1,7 @@
 import { chooseLanguage } from "./header";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { isLandingDialogueRequest } from "./request-purpose";
+import { openSubstitutionsFromMeal } from "./navigation";
 import type {
   FoodQuantity,
   SubstituteSearchResponse,
@@ -87,7 +88,9 @@ async function selectFoodObject(
   const panel = page.getByRole("listbox", { name: copy.listbox });
   await expect(panel).toBeVisible();
   await page.locator(`#food-suggestion-option-${foodObjectId}`).click();
+  await expect(page).toHaveURL(new RegExp(`/meals/${foodObjectId}$`));
   await expect(panel).toHaveCount(0);
+  await openSubstitutionsFromMeal(page, foodObjectId);
   await expect(page.locator("main")).toHaveAttribute(
     "data-interaction-state",
     "results",

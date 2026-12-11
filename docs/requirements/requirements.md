@@ -213,13 +213,13 @@ This document is the source of truth for the active product requirements of the 
 
 ## REQ-020 — Pointer suggestion selection
 
-**Statement:** WHEN a user clicks or taps a suggestion, the system shall select that Food Object and start the search.
+**Statement:** WHEN a user clicks or taps a suggestion, the system shall open that Food Object meal page at `/meals/:id` and start no Substitution Search.
 
 | Attribute | Value |
 | --- | --- |
 | Type | Behavior |
 | Status | Active |
-| Verification | Playwright: Pointer selection of the third suggestion loads results for that Food Object. |
+| Verification | Playwright: Pointer selection of the third suggestion shows `/meals/17`, the meal page, and zero Substitute Search requests. |
 
 ## REQ-021 — Empty Search Query
 
@@ -231,19 +231,19 @@ This document is the source of truth for the active product requirements of the 
 | Status | Active |
 | Verification | Playwright: Empty, spaces-only, and mixed Unicode-whitespace-only values keep their exact raw values and focus and start zero suggestion and Substitution Search requests. |
 
-## REQ-022 — Immediate search
+## REQ-022 — Meal-page substitution entry
 
-**Statement:** WHEN a user selects a suggestion, the system shall start a substitution search with the default quantity.
+**Statement:** WHEN a user activates the localized `Find substitutes for this meal` link on a meal page, the system shall create a new browser history entry at `/meals/:id/substitutions` and start one Substitution Search for page `0` with the catalog default quantity.
 
 | Attribute | Value |
 | --- | --- |
 | Type | Behavior |
 | Status | Active |
-| Verification | Playwright: Selection starts one search with no second submit action. |
+| Verification | Playwright: Activation changes the URL, adds one history entry, sends one `{foodObjectId, pageIndex: 0}` request, and uses neither the recipe yield nor meal-page edits. |
 
 ## REQ-023 — Serving default
 
-**Statement:** WHERE a selected Food Object has a Serving, the default Substitution Input quantity shall be 1 Serving.
+**Statement:** WHERE a Food Object in a substitution view has a Serving, its default Substitution Input quantity shall be 1 Serving.
 
 | Attribute | Value |
 | --- | --- |
@@ -473,13 +473,13 @@ This document is the source of truth for the active product requirements of the 
 
 ## REQ-045 — New-search reset
 
-**Statement:** WHEN the user selects a new Food Object, the system shall show the first result page for the new search.
+**Statement:** WHEN the user activates the meal-page substitution entry, the system shall show only the first result page for that meal search.
 
 | Attribute | Value |
 | --- | --- |
 | Type | Behavior |
 | Status | Active |
-| Verification | Playwright: A new selection after page 2 shows expected ranks 1, 2, and 3. |
+| Verification | Playwright: Entering a substitution view after a paged earlier view shows only ranks 1, 2, and 3. |
 
 ## REQ-046 — Search spinner
 
@@ -647,13 +647,13 @@ This document is the source of truth for the active product requirements of the 
 
 ## REQ-061 — Result-state layout
 
-**Statement:** WHILE results are visible, the system shall put the search control near the top and the cards below it.
+**Statement:** WHILE results are visible on `/meals/:id/substitutions`, the system shall put the search control near the top and the cards below it.
 
 | Attribute | Value |
 | --- | --- |
 | Type | Behavior |
 | Status | Active |
-| Verification | Browser check: The result state has the specified vertical order. |
+| Verification | Browser check: The substitution view has the specified vertical order. |
 
 ## REQ-062 — Responsive card layout
 
@@ -823,13 +823,13 @@ This document is the source of truth for the active product requirements of the 
 
 ## REQ-077 — Selected suggestion in Search
 
-**Statement:** WHEN the user selects a suggestion with Enter, click, or tap, the system shall replace the Search Query text with that suggestion's name in the active Interface Language before it starts the Substitution Search.
+**Statement:** WHEN the user selects a suggestion with Enter, click, or tap, the system shall open `/meals/:id`. The meal page shall have no Search field, and the later substitution view shall initialize its Search field with the selected name in the active Interface Language.
 
 | Attribute | Value |
 | --- | --- |
 | Type | Behavior |
 | Status | Active |
-| Verification | Playwright: Keyboard and pointer selection replace unfinished Search Query text with the exact returned English or Polish selected name before one Substitution Search starts. |
+| Verification | Playwright: Keyboard, pointer, and touch selection open the meal page without a Search field or request; the substitution view then shows the exact English or Polish selected name. |
 
 ## REQ-078 — Displayed calories
 
@@ -1097,7 +1097,7 @@ This document is the source of truth for the active product requirements of the 
 
 ## REQ-103 — Wordmark navigation
 
-**Statement:** On `/` (in every Search state) and `/sources`, the `obiad` wordmark shall open a native disclosure with links to both pages.
+**Statement:** On `/` (in every Search state), `/sources`, `/meals/:id`, and `/meals/:id/substitutions`, the `obiad` wordmark shall open a native disclosure with links to both pages.
 
 | Attribute | Value |
 | --- | --- |
@@ -1165,7 +1165,27 @@ This document is the source of truth for the active product requirements of the 
 | Status | Active |
 | Verification | Browser inspection: Each visible listbox option measures 36 CSS px high. Its padding-block is 6 CSS px and its computed line-height is 24 CSS px. |
 
-## REQ-110 — Scrollable suggestions
+## REQ-110 — Meal page substitute entry
+
+**Statement:** A meal page at `/meals/:id` shall contain no Search field and shall show one localized `Find substitutes for this meal` or `Znajdź zamienniki dla tego dania` link immediately below its nutrition card and before its ingredients section.
+
+| Attribute | Value |
+| --- | --- |
+| Type | Behavior |
+| Status | Active |
+| Verification | Playwright: English and Polish meal pages show the exact link between the nutrition card and the ingredients section and no combobox. |
+
+## REQ-111 — Substitution history and direct access
+
+**Statement:** A suggestion selection shall create a normal history entry for `/meals/:id`. The meal-page link shall create a normal history entry for `/meals/:id/substitutions`. Browser Back from a substitution view shall return to its meal page and then to the previous search context. Back to an earlier substitution view shall restore its loaded result pages and scroll position. Direct visits and refreshes of meal and substitution URLs shall work without earlier search state. Meal names on substitution cards shall open their meal pages.
+
+| Attribute | Value |
+| --- | --- |
+| Type | Behavior |
+| Status | Active |
+| Verification | Playwright: Direct visits and reloads of both URLs work; Back restores paged results and scroll without a new request; a link opened from restored results starts a fresh catalog-default search; substitute-card names are meal links. |
+
+## REQ-112 — Scrollable suggestions
 
 **Statement:** WHEN suggestions exceed the visible panel, the system shall provide native scrolling to every returned suggestion without a visible scrollbar. The panel shall not exceed eight rows on a normal desktop viewport or the visible space between Search and the visual viewport bottom minus 16px. The system shall show an inner shadow at each boundary that has more content in that direction.
 

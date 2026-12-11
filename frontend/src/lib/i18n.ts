@@ -21,6 +21,8 @@ export interface Messages {
 
   nutritionHeading: () => string;
 
+  findSubstitutesButtonLabel: () => string;
+
   ingredientsHeading: () => string;
   toTaste: () => string;
   retainedPortion: () => string;
@@ -100,6 +102,7 @@ const en = {
   foodsHeading: () => "Foods",
   recipesHeading: () => "Recipes",
   nutritionHeading: () => "Nutrition",
+  findSubstitutesButtonLabel: () => "Find substitutes for this meal",
   ingredientsHeading: () => "Ingredients",
   toTaste: () => "to taste",
   retainedPortion: () => "retained in food",
@@ -153,6 +156,7 @@ const pl = {
   foodsHeading: () => "Składniki",
   recipesHeading: () => "Przepisy",
   nutritionHeading: () => "Wartości odżywcze",
+  findSubstitutesButtonLabel: () => "Znajdź zamienniki dla tego dania",
   ingredientsHeading: () => "Składniki",
   toTaste: () => "do smaku",
   retainedPortion: () => "część pozostająca w daniu",

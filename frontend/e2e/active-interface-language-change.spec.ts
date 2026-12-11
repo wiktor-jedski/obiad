@@ -1,6 +1,7 @@
 import { chooseLanguage, expectLanguage, languageSummary } from "./header";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { isActionRequest, isLandingDialogueRequest } from "./request-purpose";
+import { openSubstitutionsFromMeal } from "./navigation";
 import { SEEDED_SUGGESTIONS } from "./seeded-suggestions";
 import type { SubstituteSearchRequest } from "../src/client/types.gen";
 
@@ -418,6 +419,8 @@ test.describe("Active Interface Language change", () => {
     const pizzaOption = page.locator("#food-suggestion-option-1");
     await expect(pizzaOption).toBeVisible();
     await pizzaOption.click();
+    await expect(page).toHaveURL(/\/meals\/1$/);
+    await openSubstitutionsFromMeal(page, 1);
     await expect(page.locator("main")).toHaveAttribute(
       "data-interaction-state",
       "results",
@@ -499,6 +502,8 @@ test.describe("Active Interface Language change", () => {
     const milkOption = page.locator("#food-suggestion-option-10");
     await expect(milkOption).toBeVisible();
     await milkOption.click();
+    await expect(page).toHaveURL(/\/meals\/10$/);
+    await openSubstitutionsFromMeal(page, 10);
     await expect.poll(() => posts.length).toBe(4);
     expect(posts[3]?.body).toEqual({
       foodObjectId: 10,

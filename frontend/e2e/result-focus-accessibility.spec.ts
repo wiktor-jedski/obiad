@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { isLandingDialogueRequest } from "./request-purpose";
+import { openSubstitutionsFromMeal } from "./navigation";
 
 const COPY = {
   en: {
@@ -151,6 +152,8 @@ async function selectFoodObject(
   const option = page.locator(`#food-suggestion-option-${foodObjectId}`);
   await expect(option).toBeVisible();
   await option.click();
+  await expect(page).toHaveURL(new RegExp(`/meals/${foodObjectId}$`));
+  await openSubstitutionsFromMeal(page, foodObjectId);
 }
 
 test.describe("Result focus and accessibility", () => {

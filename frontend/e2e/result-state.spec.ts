@@ -1,6 +1,7 @@
 import { chooseLanguage } from "./header";
 import { expect, test, type Page } from "@playwright/test";
 import { isLandingDialogueRequest } from "./request-purpose";
+import { openSubstitutionsFromMeal } from "./navigation";
 import { SEEDED_SUGGESTIONS } from "./seeded-suggestions";
 
 const PREVIEW_ORIGIN = "http://127.0.0.1:4173";
@@ -38,7 +39,9 @@ async function selectPizzaMargherita(page: Page): Promise<void> {
     SEEDED_SUGGESTIONS.en.margherita.length,
   );
   await page.locator(`#${PIZZA_MARGHERITA_OPTION_ID}`).click();
+  await expect(page).toHaveURL(/\/meals\/1$/);
   await expect(panel).toHaveCount(0);
+  await openSubstitutionsFromMeal(page, 1);
   await expect(page.locator("main")).toHaveAttribute(
     "data-interaction-state",
     "results",
@@ -169,6 +172,8 @@ test.describe("result state", () => {
     const panel = page.getByRole("listbox", { name: COPY.listbox });
     await expect(panel).toBeVisible();
     await page.locator(`#${PIZZA_MARGHERITA_OPTION_ID}`).click();
+    await expect(page).toHaveURL(/\/meals\/1$/);
+    await openSubstitutionsFromMeal(page, 1);
 
     await expect(page.locator("main")).toHaveAttribute(
       "data-interaction-state",
@@ -249,6 +254,8 @@ test.describe("result state", () => {
     await expect(panelPl).toBeVisible();
     await page.locator(`#${PIZZA_MARGHERITA_OPTION_ID}`).click();
     await expect(panelPl).toHaveCount(0);
+    await expect(page).toHaveURL(/\/meals\/1$/);
+    await openSubstitutionsFromMeal(page, 1);
 
     await expect(
       page.locator("[data-nutrition-editor=calories]"),

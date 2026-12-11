@@ -1,5 +1,5 @@
 import { writable, type Readable } from "svelte/store";
-import type { AllowedQuantity } from "../client/types.gen";
+import type { AllowedQuantity, LocalizedNames } from "../client/types.gen";
 import type { InterfaceLanguage } from "./i18n";
 import {
   isSubstitutionSearchLocked,
@@ -95,7 +95,13 @@ export interface InteractionStateStore extends Readable<InteractionState> {
 
   setFocused: (focused: boolean) => void;
 
-  selectSuggestion: (selected: SelectedFoodObject) => void;
+  startSubstitution: (
+    foodObjectId: number,
+    names: LocalizedNames | undefined,
+    language: InterfaceLanguage,
+  ) => void;
+
+  adoptSelectedNames: (names: LocalizedNames) => void;
 
   applySearchResult: (hasItems: boolean) => void;
 
@@ -130,22 +136,36 @@ export function createInteractionState(): InteractionStateStore {
     setFocused(focused) {
       update((state) => ({ ...state, focused }));
     },
-    selectSuggestion(selected) {
-      if (isSubstitutionSearchLocked()) {
-        return;
-      }
+    startSubstitution(foodObjectId, names, language) {
+      resetSubstitutionSearch(foodObjectId, 0);
+      set({
+        name: "loadingNew",
+        query: names?.[language] ?? "",
+        focused: false,
+        selected: {
+          foodObjectId,
+          names: names ?? { en: "", pl: "" },
+          quantity: { value: 100, unit: "g" },
+          allowedQuantities: [{ unit: "g", maximumValue: 100000 }],
+          capturedLanguage: language,
+        },
+        pageIndex: 0,
+      });
+    },
+    adoptSelectedNames(names) {
       update((state) => {
-        if (state.name === "loadingNew" || state.name === "loadingMore") {
+        if (
+          state.name === "empty" ||
+          (state.selected.names.en === names.en &&
+            state.selected.names.pl === names.pl)
+        ) {
           return state;
         }
-        resetSubstitutionSearch(selected.foodObjectId, 0);
-        return {
-          name: "loadingNew",
-          query: selected.names[selected.capturedLanguage],
-          focused: state.focused,
-          selected,
-          pageIndex: 0,
-        };
+        const query =
+          state.query === ""
+            ? names[state.selected.capturedLanguage]
+            : state.query;
+        return { ...state, query, selected: { ...state.selected, names } };
       });
     },
     applySearchResult(hasItems) {

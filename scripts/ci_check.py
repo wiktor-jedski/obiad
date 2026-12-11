@@ -118,7 +118,7 @@ def published_postgres_port(container_name: str) -> int:
 
 
 def run_frontend_checks() -> None:
-    """Install frontend dependencies and run static frontend checks."""
+    """Install frontend dependencies and run frontend checks and tests."""
 
     run_checked([sys.executable, "scripts/test_release_animations.py"])
     run_checked(
@@ -152,6 +152,11 @@ def run_frontend_checks() -> None:
     run_checked(["bun", "run", "typecheck"], cwd=FRONTEND_ROOT)
     run_checked(["bun", "run", "format:check"], cwd=FRONTEND_ROOT)
     run_checked(["bun", "run", "lint"], cwd=FRONTEND_ROOT)
+    run_checked(["bun", "test"], cwd=FRONTEND_ROOT)
+    run_checked(
+        ["bun", "test", "./tools/animation-review/recipes.test.ts"],
+        cwd=FRONTEND_ROOT,
+    )
 
 
 def run_backend_checks() -> None:
@@ -265,7 +270,7 @@ def main() -> int:
         "--backend", action="store_true", help="run backend generation and tests"
     )
     parser.add_argument(
-        "--frontend", action="store_true", help="run frontend static checks"
+        "--frontend", action="store_true", help="run frontend checks and tests"
     )
     parser.add_argument(
         "--e2e", action="store_true", help="run the real-stack Playwright suite"

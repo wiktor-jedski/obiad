@@ -7,6 +7,7 @@ import type {
 } from "../src/client/types.gen";
 import { formatFoodQuantityValue } from "../src/lib/i18n";
 import { projectSubstitutePage } from "../src/lib/substituteProjection";
+import { openSubstitutionsFromMeal } from "./navigation";
 import { isLandingDialogueRequest } from "./request-purpose";
 
 const presentations = [
@@ -170,6 +171,8 @@ for (const presentation of presentations) {
 
       await search.fill("pizza");
       await page.locator("#food-suggestion-option-1").click();
+      await expect(page).toHaveURL(/\/meals\/1$/);
+      await openSubstitutionsFromMeal(page, 1);
       await expect(page.locator("main")).toHaveAttribute(
         "data-interaction-state",
         "results",
