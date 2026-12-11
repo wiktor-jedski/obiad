@@ -1153,7 +1153,7 @@ This document is the source of truth for the active product requirements of the 
 | --- | --- |
 | Type | Behavior |
 | Status | Active |
-| Verification | Existing API integration tests return every seeded Food Object once in rank order and validate the 50-item response limit. |
+| Verification | Repository and HTTP integration fixtures with 51 identically named Food Objects assert exactly IDs 1–50 in stable rank order. Existing fixtures verify every result when fewer than 50 exist. |
 
 ## REQ-109 — Suggestion row height
 

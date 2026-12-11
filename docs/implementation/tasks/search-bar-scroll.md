@@ -63,7 +63,7 @@ Return up to 50 results and make the suggestion panel scrollable. Preserve the c
 
 ## Verification
 
-- Update and run the existing repository and server suggestion integration tests for the new result counts.
+- Add repository and HTTP integration fixtures with 51 ranked Food Objects and assert exactly the first 50 IDs. Update and run the existing suggestion integration tests for the new result counts.
 - Add `frontend/e2e/suggestion-scroll.spec.ts` for desktop scrolling, mobile touch scrolling, viewport resizing, shadows, hidden scrollbars, overscroll containment, and selection of hidden results.
 - Extend `frontend/e2e/suggestion-keyboard.spec.ts` for scrolling to lower-ranked active options and returning to the top.
 - Run the focused backend and frontend checks after the changes. Resolve all diagnostics from the changed code and affected tests.

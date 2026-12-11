@@ -9,6 +9,7 @@ const OPTION_COUNT = CHICKEN_SUGGESTIONS.length;
 
 const PRIMARY_RGB = "rgb(74, 222, 128)";
 const TEXT_ON_BRIGHT_RGB = "rgb(10, 15, 10)";
+const TEXT_PRIMARY_RGB = "rgb(243, 244, 246)";
 
 const COPY = {
   en: {
@@ -131,6 +132,12 @@ async function expectActiveOption(page: Page, index: number): Promise<void> {
   await expect(options.nth(index)).toHaveAttribute("aria-selected", "true");
   await expect(options.nth(index)).toHaveCSS("background-color", PRIMARY_RGB);
   await expect(options.nth(index)).toHaveCSS("color", TEXT_ON_BRIGHT_RGB);
+  const inactiveIndex = index === 0 ? 1 : 0;
+  await expect(options.nth(inactiveIndex)).toHaveAttribute(
+    "aria-selected",
+    "false",
+  );
+  await expect(options.nth(inactiveIndex)).toHaveCSS("color", TEXT_PRIMARY_RGB);
   await expect(search).toHaveAttribute(
     "aria-activedescendant",
     optionId(CHICKEN_SUGGESTIONS[index].foodObjectId),
@@ -251,7 +258,10 @@ test.describe("suggestion keyboard control", () => {
     expect((panelBox?.y ?? 0) + (panelBox?.height ?? 0)).toBeGreaterThan(
       selectedBox?.y ?? Number.POSITIVE_INFINITY,
     );
-    await expect(draftPanel).toHaveCSS("z-index", "20");
+    await expect(page.locator("[data-suggestion-panel]")).toHaveCSS(
+      "z-index",
+      "20",
+    );
     expect(
       posts,
       "no second submit action after the successful page",

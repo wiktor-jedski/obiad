@@ -321,6 +321,31 @@ func TestFoodSuggestionRankingHTTPIntegration(t *testing.T) {
 	assertOrderedIDs(t, acPl, 41, 42, 15, 18, 38, 16, 10, 27, 29, 17, 3, 36, 28, 4, 30, 26, 25, 11, 9, 7, 34, 12, 14, 33, 19, 8, 35, 20, 31, 24, 13, 23, 39, 40, 37, 32, 5, 2, 1, 6, 21, 22)
 }
 
+func TestFoodSuggestionLimitHTTPIntegration(t *testing.T) {
+	db := newSetupDB(t)
+	baseURL, _ := startServer(t, db.RuntimeURL)
+	owner := connect(t, db.OwnerURL)
+	ctx := context.Background()
+	if _, err := owner.Exec(ctx, "DELETE FROM food_objects"); err != nil {
+		t.Fatalf("clear limit fixture catalog: %v", err)
+	}
+	for id := int32(1); id <= 51; id++ {
+		if _, err := owner.Exec(ctx,
+			`INSERT INTO food_objects (id, names, nutrition_basis, protein, carbohydrate, fat) VALUES ($1, '{"en":"Limit fixture","pl":"Limit fixture"}', 'g', 1, 0, 0)`,
+			id,
+		); err != nil {
+			t.Fatalf("insert limit fixture %d: %v", id, err)
+		}
+	}
+
+	response := getSuggestionsEnvelope(t, baseURL, "limit fixture", "en")
+	want := make([]int32, 50)
+	for index := range want {
+		want[index] = int32(index + 1)
+	}
+	assertOrderedIDs(t, response, want...)
+}
+
 func TestFoodSuggestionAllowedQuantityBoundaryHTTPIntegration(t *testing.T) {
 	ctx := context.Background()
 	cases := []struct {

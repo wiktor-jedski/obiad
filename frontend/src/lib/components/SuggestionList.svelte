@@ -37,6 +37,7 @@
   const MAX_PANEL_HEIGHT = 8 * 36 + 1;
   const VIEWPORT_GAP = 16;
 
+  let panelElement = $state<HTMLDivElement>();
   let panelHeight = $state(MAX_PANEL_HEIGHT);
   let scrollElement = $state<HTMLDivElement>();
   let showTopShadow = $state(false);
@@ -82,6 +83,12 @@
   }
 
   $effect(() => {
+    if (panelElement !== undefined) {
+      return watchViewport(panelElement);
+    }
+  });
+
+  $effect(() => {
     if (scrollElement !== undefined && resetKey !== "" && items.length > 0) {
       scrollElement.scrollTop = 0;
       updateShadows();
@@ -97,11 +104,8 @@
 </script>
 
 <div
-  id={SUGGESTIONS_LISTBOX_ID}
-  role="listbox"
-  aria-label={dictionary.suggestionsListLabel()}
   data-suggestion-panel
-  {@attach watchViewport}
+  bind:this={panelElement}
   style:max-height={`${panelHeight}px`}
   class="absolute top-full left-0 z-20 w-full overflow-hidden rounded-b-[28px] border border-t-0 border-solid border-dark-secondary bg-dark-surface {panelHeight <=
   0
@@ -111,6 +115,9 @@
   <div
     bind:this={scrollElement}
     data-suggestion-scroll
+    id={SUGGESTIONS_LISTBOX_ID}
+    role="listbox"
+    aria-label={dictionary.suggestionsListLabel()}
     tabindex="-1"
     onscroll={updateShadows}
     class="overflow-y-auto overscroll-contain [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
@@ -143,14 +150,14 @@
     <div
       aria-hidden="true"
       data-suggestion-top-shadow
-      class="pointer-events-none absolute inset-0 shadow-[inset_0_16px_12px_-12px_#0A0F0A]"
+      class="pointer-events-none absolute inset-0 shadow-[inset_0_16px_12px_-12px_var(--color-dark-text-on-bright)]"
     ></div>
   {/if}
   {#if showBottomShadow}
     <div
       aria-hidden="true"
       data-suggestion-bottom-shadow
-      class="pointer-events-none absolute inset-0 shadow-[inset_0_-16px_12px_-12px_#0A0F0A]"
+      class="pointer-events-none absolute inset-0 shadow-[inset_0_-16px_12px_-12px_var(--color-dark-text-on-bright)]"
     ></div>
   {/if}
 </div>

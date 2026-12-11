@@ -352,6 +352,33 @@ func TestSuggestFoodObjectsIntegration(t *testing.T) {
 	tracer.assertSingleSelect(t, wantSQL)
 }
 
+func TestSuggestLimitIntegration(t *testing.T) {
+	_, suggest, _, _, owner := setupSuggestFixture(t)
+	ctx := context.Background()
+	if _, err := owner.Exec(ctx, "DELETE FROM food_objects"); err != nil {
+		t.Fatalf("clear limit fixture catalog: %v", err)
+	}
+	for id := int32(1); id <= 51; id++ {
+		if _, err := owner.Exec(ctx,
+			`INSERT INTO food_objects (id, names, nutrition_basis, protein, carbohydrate, fat) VALUES ($1, '{"en":"Limit fixture","pl":"Limit fixture"}', 'g', 1, 0, 0)`,
+			id,
+		); err != nil {
+			t.Fatalf("insert limit fixture %d: %v", id, err)
+		}
+	}
+
+	suggestions, err := suggest.Run(ctx, "limit fixture", LanguageEnglish)
+	if err != nil {
+		t.Fatalf("Run(limit fixture, English): %v", err)
+	}
+	assertDistinctSuggestions(t, suggestions)
+	want := make([]int32, 50)
+	for index := range want {
+		want[index] = int32(index + 1)
+	}
+	assertIDs(t, suggestions, want...)
+}
+
 func allocBytesPerRun(runs int, f func()) float64 {
 	f()
 	var before, after runtime.MemStats

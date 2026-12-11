@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { SEEDED_SUGGESTIONS } from "./seeded-suggestions";
 
 const SUGGESTIONS = SEEDED_SUGGESTIONS.en.chicken;
@@ -84,16 +84,56 @@ async function swipeVertical(
   await session.detach();
 }
 
+async function optionIsFullyVisible(option: Locator): Promise<boolean> {
+  return option.evaluate((element) => {
+    const scroll = element.closest("[data-suggestion-scroll]");
+    if (!scroll) {
+      return false;
+    }
+    const optionRect = element.getBoundingClientRect();
+    const scrollRect = scroll.getBoundingClientRect();
+    return (
+      optionRect.top >= scrollRect.top && optionRect.bottom <= scrollRect.bottom
+    );
+  });
+}
+
+async function swipeUntilVisible(
+  page: Page,
+  option: Locator,
+  towardsEnd: boolean,
+): Promise<void> {
+  for (let attempt = 0; attempt < 12; attempt++) {
+    if (await optionIsFullyVisible(option)) {
+      break;
+    }
+    const scroll = page.locator("[data-suggestion-scroll]");
+    const box = await scroll.boundingBox();
+    if (!box) {
+      throw new Error("The suggestion scroll area must have a bounding box");
+    }
+    await swipeVertical(
+      page,
+      towardsEnd ? box.height - 24 : 24,
+      towardsEnd ? 24 : box.height - 24,
+    );
+  }
+  await expect.poll(() => optionIsFullyVisible(option)).toBe(true);
+}
+
 test.describe("desktop suggestion scrolling", () => {
   test("wheel scrolling reaches hidden results, returns to the top, and contains overscroll", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
-    const { search, panel, scroll, options } = await openSuggestions(page);
+    const { search, scroll, options } = await openSuggestions(page);
     const bottomShadow = page.locator("[data-suggestion-bottom-shadow]");
     const topShadow = page.locator("[data-suggestion-top-shadow]");
 
-    await expect(panel).toHaveCSS("height", `${MAX_PANEL_HEIGHT}px`);
+    await expect(page.locator("[data-suggestion-panel]")).toHaveCSS(
+      "height",
+      `${MAX_PANEL_HEIGHT}px`,
+    );
     await expect(scroll).toHaveCSS("scrollbar-width", "none");
     await expect(topShadow).toHaveCount(0);
     await expect(bottomShadow).toHaveCount(1);
@@ -166,27 +206,21 @@ test.describe("mobile suggestion scrolling", () => {
     await expect(search).toBeInViewport({ ratio: 1 });
     await expect(panel).toBeInViewport({ ratio: 1 });
 
-    const box = await scroll.boundingBox();
-    if (!box) {
-      throw new Error("The suggestion scroll area must have a bounding box");
-    }
-    await swipeVertical(page, box.height - 24, 24);
+    await swipeUntilVisible(page, options.last(), true);
+    await expect(options.last()).toBeInViewport({ ratio: 1 });
+    await expect(page.locator("[data-suggestion-top-shadow]")).toHaveCount(1);
+
+    await swipeUntilVisible(page, options.first(), false);
     await expect
       .poll(() => scroll.evaluate((element) => element.scrollTop))
-      .toBeGreaterThan(0);
-    await expect(page.locator("[data-suggestion-top-shadow]")).toHaveCount(1);
+      .toBe(0);
+    await expect(options.first()).toBeInViewport({ ratio: 1 });
 
     await page.setViewportSize({ width: 740, height: 360 });
     await expect(search).toBeInViewport({ ratio: 1 });
     await expectPanelFitsVisibleSpace(page);
-    const landscapeBox = await scroll.boundingBox();
-    if (!landscapeBox) {
-      throw new Error("The landscape scroll area must have a bounding box");
-    }
-    await swipeVertical(page, landscapeBox.height - 24, 24);
-    await expect
-      .poll(() => scroll.evaluate((element) => element.scrollTop))
-      .toBeGreaterThan(0);
+    await swipeUntilVisible(page, options.last(), true);
+    await expect(options.last()).toBeInViewport({ ratio: 1 });
 
     await options.last().tap();
     await expect(search).toHaveValue(SUGGESTIONS.at(-1)?.name ?? "");
