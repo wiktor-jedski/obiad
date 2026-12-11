@@ -4,6 +4,7 @@ import {
   imageRegistry,
   sceneFiles,
 } from "./tools/catalog-artwork.ts";
+import { buildMealIds } from "./tools/catalog-ids.ts";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
 import tailwindcss from "@tailwindcss/vite";
 import { readFileSync } from "node:fs";
@@ -16,7 +17,7 @@ const fiberTarget = "http://127.0.0.1:8080";
 const recipeAssets = process.env.OBIAD_RECIPE_ASSETS;
 const publicDir = recipeAssets ? resolve(recipeAssets, "public") : "public";
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
   publicDir,
   resolve: {
     alias: {
@@ -27,6 +28,7 @@ export default defineConfig({
     },
   },
   define: {
+    "import.meta.env.OBIAD_MEAL_IDS": JSON.stringify(buildMealIds(command)),
     "import.meta.env.OBIAD_RECIPE_INDEX": recipeAssets
       ? readFileSync(resolve(recipeAssets, "index.json"), "utf8")
       : "[]",
@@ -52,4 +54,4 @@ export default defineConfig({
       "/api": fiberTarget,
     },
   },
-});
+}));

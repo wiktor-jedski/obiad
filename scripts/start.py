@@ -24,6 +24,7 @@ from prepare_release import prepare_preview_recipes
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_CATALOG = REPO_ROOT / "data" / "catalogs" / "catalog.json"
 BACKEND_ROOT = REPO_ROOT / "backend"
+DUMMY_CATALOG = BACKEND_ROOT / "catalog" / "dummy.json"
 FRONTEND_ROOT = REPO_ROOT / "frontend"
 DATABASE_SETUP = REPO_ROOT / "scripts" / "setup_local_database.sh"
 POSTGRES_IMAGE = "postgres:17-alpine"
@@ -311,6 +312,7 @@ def run_stack(catalog_path: Path) -> None:
             frontend_env = os.environ.copy()
             frontend_env.pop("OBIAD_RECIPE_ASSETS", None)
             frontend_env["OBIAD_CATALOG_ARTWORK"] = "0"
+            frontend_env["OBIAD_CATALOG_PATH"] = str(selected_catalog or DUMMY_CATALOG)
             if selected_catalog is None:
                 print("Migrations applied and application-owned dummy catalog loaded.")
             else:

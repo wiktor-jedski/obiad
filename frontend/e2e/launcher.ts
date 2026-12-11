@@ -1021,6 +1021,7 @@ async function runStack(
         ...process.env,
         OBIAD_RECIPE_ASSETS: join(recipeFixtures, "bundle"),
         OBIAD_CATALOG_ARTWORK: "1",
+        OBIAD_CATALOG_PATH: join(REPO, "backend", "catalog", "dummy.json"),
       },
     },
   );
