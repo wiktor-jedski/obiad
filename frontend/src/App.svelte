@@ -13,6 +13,7 @@
   import { interfaceLanguage } from "./lib/interfaceLanguage";
   import { isNormalizedEmptySearchQuery } from "./lib/searchQuery";
   import MealPage from "./lib/components/MealPage.svelte";
+  import FeelingLuckyButton from "./lib/components/FeelingLuckyButton.svelte";
   import type { SearchReturn } from "./lib/searchReturn";
   import { parseRoute } from "./lib/route";
 
@@ -27,6 +28,7 @@
       $interactionState.focused &&
       !isNormalizedEmptySearchQuery($interactionState.query),
   );
+  let suggestionPanelOpen = $state(false);
 </script>
 
 <QueryClientProvider client={queryClient}>
@@ -81,7 +83,12 @@
             <LandingDialogue />
           </div>
         {/if}
-        <Search />
+        <Search bind:panelOpen={suggestionPanelOpen} />
+        {#if !suggestionPanelOpen}
+          <div class="mt-4 flex justify-center">
+            <FeelingLuckyButton />
+          </div>
+        {/if}
       </div>
     {/if}
     <InterfaceLanguage />

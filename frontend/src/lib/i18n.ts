@@ -23,6 +23,8 @@ export interface Messages {
 
   findSubstitutesButtonLabel: () => string;
 
+  feelingLuckyButtonLabel: () => string;
+
   ingredientsHeading: () => string;
   toTaste: () => string;
   retainedPortion: () => string;
@@ -103,6 +105,7 @@ const en = {
   recipesHeading: () => "Recipes",
   nutritionHeading: () => "Nutrition",
   findSubstitutesButtonLabel: () => "Find substitutes for this meal",
+  feelingLuckyButtonLabel: () => "I'm feeling lucky",
   ingredientsHeading: () => "Ingredients",
   toTaste: () => "to taste",
   retainedPortion: () => "retained in food",
@@ -157,6 +160,7 @@ const pl = {
   recipesHeading: () => "Przepisy",
   nutritionHeading: () => "Wartości odżywcze",
   findSubstitutesButtonLabel: () => "Znajdź zamienniki dla tego dania",
+  feelingLuckyButtonLabel: () => "Szczęśliwy traf",
   ingredientsHeading: () => "Składniki",
   toTaste: () => "do smaku",
   retainedPortion: () => "część pozostająca w daniu",

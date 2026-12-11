@@ -130,7 +130,9 @@ test.describe("Interface Language selection", () => {
     await expect(searchInput).toHaveValue("abc");
     await expect(summary).toBeFocused();
     await expect(
-      page.locator("button:visible, [role='listbox'], ul:visible, ol:visible"),
+      page.locator(
+        "button:visible:not([data-feeling-lucky]), [role='listbox'], ul:visible, ol:visible",
+      ),
     ).toHaveCount(0);
     expect(
       userRequestUrls
@@ -179,7 +181,9 @@ async function assertControlAtViewport(
   await expect(wrapper).toBeVisible();
   await expect(summary).toBeVisible();
   await expectLanguage(page, "en");
-  await expect(page.locator("button:visible")).toHaveCount(0);
+  await expect(
+    page.locator("button:visible:not([data-feeling-lucky])"),
+  ).toHaveCount(0);
 
   const wrapperBox = await wrapper.boundingBox();
   if (wrapperBox === null) {
@@ -207,6 +211,11 @@ async function assertControlAtViewport(
 
   await expect(searchInput).toBeFocused();
   await page.keyboard.press("Tab");
+  if (
+    !(await summary.evaluate((element) => element === document.activeElement))
+  ) {
+    await page.keyboard.press("Tab");
+  }
   await expect(summary).toBeFocused();
   expect(
     await summary.evaluate((element) => element.matches(":focus-visible")),

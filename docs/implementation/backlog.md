@@ -36,7 +36,7 @@ We can improve the product by enabling us to change not only weight, but also ca
 
 When user clicks on a card, they can be taken to a separate page with a recipe for the meal. I am not a cook, no idea how to; but we can find some of them for sure in the internet and reference them at the top. We will not copy the recipe, that's bad; instead, we will provide a chart - see `docs/requirements/cooking-chart.jpeg`
 
-## IDEA-006
+## IDEA-006 - implemented
 
 Sometimes, someone wants to simply have an idea for a meal, not to search for replacement. When page-per-meal is implemented, we can add a 'feeling lucky' type of button a'la Google that takes the user to the meal page immediately.
 

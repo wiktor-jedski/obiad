@@ -56,7 +56,12 @@ async function assertEmptyShell(
   await expectHeader(page, "en");
   await expect(page.locator("select")).toHaveCount(0);
   await expect(page.locator('[href="/release.json"]')).toHaveCount(0);
-  await expect(page.locator("button:visible")).toHaveCount(0);
+  await expect(
+    page.locator("button:visible:not([data-feeling-lucky])"),
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "I'm feeling lucky" }),
+  ).toBeVisible();
   await expect(page.locator('[role="listbox"]')).toHaveCount(0);
   await expect(page.locator("ul:visible, ol:visible")).toHaveCount(0);
   await expect(main).toContainText("Search");

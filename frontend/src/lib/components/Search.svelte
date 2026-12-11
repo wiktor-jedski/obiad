@@ -14,10 +14,17 @@
   import { mealPath } from "../route";
   import SuggestionList from "./SuggestionList.svelte";
   import type { FoodSuggestion } from "../../client/types.gen";
+
+  interface Props {
+    /** Reports whether the suggestion panel is open. */
+    panelOpen?: boolean;
+  }
   /**
    * Search field with live suggestions and keyboard or pointer selection.
    * Drafts stay local until a suggestion is selected.
    */
+
+  let { panelOpen = $bindable(false) }: Props = $props();
 
   /** Current interaction state; the name avoids shadowing Svelte's $state rune. */
   const interaction = $derived($interactionState);
@@ -74,6 +81,11 @@
       ? suggestionOptionId(suggestionItems[activeIndex].foodObjectId)
       : undefined,
   );
+
+  /** Reports the panel state so the landing action can leave its overlay. */
+  $effect(() => {
+    panelOpen = open;
+  });
 
   /** Remove inactive suggestion queries on blur so refocusing makes a fresh request. */
   $effect(() => {

@@ -1194,3 +1194,13 @@ This document is the source of truth for the active product requirements of the 
 | Type | Behavior |
 | Status | Active |
 | Verification | Playwright: Desktop wheel, mobile touch, and Arrow keys reach hidden suggestions and return to the top. Shadows follow the scroll position and disappear at their limits. Viewport resize and rotation preserve the 16px bottom gap, overscroll does not move the page, and no scrollbar is visible. |
+
+## REQ-113 — Feeling lucky meal navigation
+
+**Statement:** On `/` only, the system shall show one localized `I'm feeling lucky` or `Szczęśliwy traf` button below Search. The button shall use the centered outlined-pill style of `Find substitutes for this meal`, including its minimum height, typography, spacing, hover state, and keyboard focus state. WHEN a visitor activates it by pointer, touch, Enter, or Space, the browser shall select one Food Object ID uniformly at random from the complete valid catalog ID list embedded at build time, ignore Search text, and immediately create a normal history entry at `/meals/:id`. It shall start no random-food, suggestion, or Substitution Search request and show no pending or request-error state. Every embedded ID shall be eligible, including IDs without a recipe and the previously selected ID. While the suggestion panel is open, the button shall be hidden; closing the panel shall restore it.
+
+| Attribute | Value |
+| --- | --- |
+| Type | Behavior |
+| Status | Active |
+| Verification | Playwright: The English and Polish labels appear below Search with the reference pill styling and do not appear on meal, substitution, or sources pages. Click, tap, Enter, and Space open a valid `/meals/:id` history entry with no API request. Random bounds select the first and last embedded IDs; repeated activation can reuse an ID; Search text does not change the selected ID. Mobile portrait and landscape hide the button while suggestions are open and restore it on Escape. |
