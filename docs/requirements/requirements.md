@@ -1097,13 +1097,13 @@ This document is the source of truth for the active product requirements of the 
 
 ## REQ-103 — Wordmark navigation
 
-**Statement:** On `/` (in every Search state), `/sources`, `/meals/:id`, and `/meals/:id/substitutions`, the `obiad` wordmark shall open a native disclosure with links to both pages.
+**Statement:** On `/` (in every Search state), `/sources`, `/meals/:id`, `/meals/:id/substitutions`, `/macro-search`, and `/macro-search/substitutions`, the `obiad` wordmark shall open a native disclosure with links to Meal search/Szukaj potraw at `/`, Macro search/Szukaj makro at `/macro-search`, and Sources/Źródła at `/sources`.
 
 | Attribute | Value |
 | --- | --- |
 | Type | Behavior |
 | Status | Active |
-| Verification | Playwright: Tab to the summary named `obiad — menu` and press Enter. Search/Szukaj links to `/`; Sources/Źródła links to `/sources`. Both links perform full-page navigation; each destination also works by direct entry and reload. Escape and a click outside dismiss the disclosure. |
+| Verification | Playwright: Tab to the summary named `obiad — menu` and press Enter. The three links expose the agreed localized names and destinations. Every link performs full-page navigation; each destination also works by direct entry and reload. Escape and a click outside dismiss the disclosure. |
 
 ## REQ-104 — Interface Language disclosure
 
@@ -1204,3 +1204,35 @@ This document is the source of truth for the active product requirements of the 
 | Type | Behavior |
 | Status | Active |
 | Verification | Playwright: The English and Polish labels appear below Search with the reference pill styling and do not appear on meal, substitution, or sources pages. Click, tap, Enter, and Space open a valid `/meals/:id` history entry with no API request. Random bounds select the first and last embedded IDs; repeated activation can reuse an ID; Search text does not change the selected ID. Mobile portrait and landscape hide the button while suggestions are open and restore it on Escape. |
+
+## REQ-114 — Macro search form and history
+
+**Statement:** `/macro-search` shall show one form with the localized heading `Define macronutrient values for your meal per 100 g.` or `Określ wartości makroskładników swojego dania na 100 g.`, three side-by-side numeric protein, carbohydrate, and fat columns with fixed `g` units, and a `Search` or `Szukaj` submit button. The fields shall start empty and accept a decimal dot or comma with at most one decimal place while rejecting signs, scientific notation, non-numeric text, negative values, and more than one decimal place. Every field is required. Each value shall be at least 0 g, and the sum shall be greater than 0 g and at most 100 g; individual zero values are valid. The form shall show no errors before interaction, validate a field after blur and while its touched value changes, place field errors below the affected column, place zero-sum and over-100 g errors below the input group, and keep Search disabled while the form is incomplete or invalid.
+
+WHEN a valid profile is submitted, the browser shall replace the current form history entry with `/macro-search?protein=…&carbohydrates=…&fat=…`, push `/macro-search/substitutions?protein=…&carbohydrates=…&fat=…`, and start page `0` of one profile-based Substitution Search. URLs use canonical decimal-dot values. Direct entry and refresh reconstruct the profile from the URL; a valid results URL starts the request without earlier application state, and browser Back from results opens the populated form. Invalid URL values show validation errors and start no request.
+
+| Attribute | Value |
+| --- | --- |
+| Type | Behavior |
+| Status | Active |
+| Verification | Playwright: English and Polish exercise the exact copy, three-column geometry at desktop and mobile widths, the accepted and rejected input grammar, touched-field validation, every group bound, disabled Search, both history entries, direct entry, refresh, Back restoration, and invalid URLs with zero profile requests. |
+
+## REQ-115 — Profile-based substitution search
+
+**Statement:** The system shall expose `POST /api/v1/substitutes/search-by-profile` with the closed request body `{ macroProfile: { protein, carbohydrate, fat }, pageIndex }`. The backend shall independently require every profile member to be a finite nonnegative number and their sum to be greater than 0 and at most 100. It shall treat the profile as transient with no Food Object ID or Food Family, search every catalog Food Object without input or Food Family exclusion, and reuse full-precision Nutritional Similarity, deterministic tie order, three-item pages, eligibility counts, and page validation. The response shall echo the profile and page index, report the eligible count and whether more pages exist, and return the existing substitute-item data. The meal substitution endpoint and response contract remain unchanged. Meal and profile searches share one ranking and paging implementation.
+
+| Attribute | Value |
+| --- | --- |
+| Type | Behavior |
+| Status | Active |
+| Verification | Repository and HTTP integration: Every catalog object is eligible for a transient profile, including catalog-search input and Food Family members; profile bounds and structural failures use stable codes and fields; result IDs, tie order, similarity percentages, three-item pages, `hasMore`, and page errors match the shared ranking rules; the existing meal endpoint remains unchanged. |
+
+## REQ-116 — Custom meal substitution results
+
+**Statement:** A macro substitution view shall show no search form, retain the `Selected food` or `Wybrany produkt` and `Substitutes` or `Zamienniki` headings, and name the selected card `Your Meal` or `Twoja potrawa` with the bundled placeholder image. The custom meal shall have no meal-page link and shall initialize to `100 g` with grams only and no Serving or millilitre control. Initial calories shall be `4 * protein + 4 * carbohydrates + 9 * fat`. The selected-food quantity, calorie, and macro editors and their validation behavior are reused. Result-card edits shall change only the local equal-calorie portion projection; they shall not change the submitted per-100 g profile, start requests, or rerank substitutes. Existing substitute cards, pagination, animations, retries, and localized failure states are reused.
+
+| Attribute | Value |
+| --- | --- |
+| Type | Behavior |
+| Status | Active |
+| Verification | Playwright: English and Polish results show the agreed headings, custom name, placeholder, fixed `100 g`, derived calories, no meal link, and no unit toggle; quantity, calorie, and macro edits reproject every loaded card without a request or a change in order or similarity; page failures and retries keep the custom selected card and accumulated results. |

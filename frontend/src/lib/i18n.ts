@@ -15,6 +15,24 @@ export interface Messages {
 
   navigationLabel: () => string;
 
+  mealSearchLabel: () => string;
+
+  macroSearchLabel: () => string;
+
+  macroFormHeading: () => string;
+
+  macroSubmitButtonLabel: () => string;
+
+  yourMealLabel: () => string;
+
+  macroRequiredMessage: () => string;
+
+  macroInvalidMessage: () => string;
+
+  macroZeroSumMessage: () => string;
+
+  macroLimitMessage: () => string;
+
   foodsHeading: () => string;
 
   recipesHeading: () => string;
@@ -101,6 +119,17 @@ const en = {
   interfaceLanguage: () => "Interface language",
   dataSourcesHeading: () => "Sources",
   navigationLabel: () => "Navigation",
+  mealSearchLabel: () => "Meal search",
+  macroSearchLabel: () => "Macro search",
+  macroFormHeading: () =>
+    "Define macronutrient values for your meal per 100 g.",
+  macroSubmitButtonLabel: () => "Search",
+  yourMealLabel: () => "Your Meal",
+  macroRequiredMessage: () => "Enter a value.",
+  macroInvalidMessage: () =>
+    "Enter a number without a sign, using a dot or comma and at most one decimal place.",
+  macroZeroSumMessage: () => "At least one value must be greater than 0 g.",
+  macroLimitMessage: () => "The values must sum to at most 100 g.",
   foodsHeading: () => "Foods",
   recipesHeading: () => "Recipes",
   nutritionHeading: () => "Nutrition",
@@ -156,6 +185,18 @@ const pl = {
   interfaceLanguage: () => "Język interfejsu",
   dataSourcesHeading: () => "Źródła",
   navigationLabel: () => "Nawigacja",
+  mealSearchLabel: () => "Szukaj potraw",
+  macroSearchLabel: () => "Szukaj makro",
+  macroFormHeading: () =>
+    "Określ wartości makroskładników swojego dania na 100 g.",
+  macroSubmitButtonLabel: () => "Szukaj",
+  yourMealLabel: () => "Twoja potrawa",
+  macroRequiredMessage: () => "Wpisz wartość.",
+  macroInvalidMessage: () =>
+    "Wpisz liczbę bez znaku, z kropką lub przecinkiem i co najwyżej jednym miejscem po przecinku.",
+  macroZeroSumMessage: () =>
+    "Co najmniej jedna wartość musi być większa od 0 g.",
+  macroLimitMessage: () => "Suma wartości nie może przekraczać 100 g.",
   foodsHeading: () => "Składniki",
   recipesHeading: () => "Przepisy",
   nutritionHeading: () => "Wartości odżywcze",

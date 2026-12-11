@@ -2,17 +2,26 @@ import { createQuery, keepPreviousData } from "@tanstack/svelte-query";
 import { readable, type Readable } from "svelte/store";
 import { client } from "../client/client.gen";
 import type {
+  LocalizedNames,
+  ProfileSubstituteSearchResponse,
+  SearchSubstitutesByProfileData,
+  SearchSubstitutesByProfileErrors,
+  SearchSubstitutesByProfileResponses,
   SearchSubstitutesData,
   SearchSubstitutesErrors,
   SearchSubstitutesResponses,
   SubstituteSearchResponse,
 } from "../client/types.gen";
+import { getDictionary } from "./i18n";
 import type { CommittedSubstitutionInput } from "./interactionState";
 import { queryClient } from "./queryClient";
 
 export const SUBSTITUTE_SEARCH_QUERY_KEY_PREFIX = [
   "substitute-search",
 ] as const;
+
+/** Virtual selected-food ID for a transient profile result page. */
+export const PROFILE_SELECTED_FOOD_ID = 0;
 
 export function isSubstitutionSearchLocked(): boolean {
   return (
@@ -35,11 +44,10 @@ export const substitutionSearchLock: Readable<boolean> = readable(
 
 /** Resets one search page so a new selection always obtains fresh data. */
 export function resetSubstitutionSearch(
-  foodObjectId: number,
-  pageIndex: number,
+  committed: CommittedSubstitutionInput,
 ): void {
   queryClient.resetQueries({
-    queryKey: substitutionSearchKey(foodObjectId, pageIndex),
+    queryKey: substitutionSearchKey(committed, committed.pageIndex),
     exact: true,
   });
 }
@@ -52,20 +60,75 @@ export interface RetainedPageQueryInput extends SubstitutionSearchQueryInput {
   displayedPageIndex: () => number | undefined;
 }
 
+/** Stable identity of one catalog or profile substitution subject. */
+function substitutionIdentity(
+  committed: CommittedSubstitutionInput,
+): readonly unknown[] {
+  return committed.kind === "catalog"
+    ? ["catalog", committed.foodObjectId]
+    : [
+        "profile",
+        committed.macroProfile.protein,
+        committed.macroProfile.carbohydrate,
+        committed.macroProfile.fat,
+      ];
+}
+
 function substitutionSearchKey(
-  foodObjectId: number,
+  committed: CommittedSubstitutionInput,
   pageIndex: number,
 ): readonly unknown[] {
-  return [...SUBSTITUTE_SEARCH_QUERY_KEY_PREFIX, foodObjectId, pageIndex];
+  return [
+    ...SUBSTITUTE_SEARCH_QUERY_KEY_PREFIX,
+    ...substitutionIdentity(committed),
+    pageIndex,
+  ];
+}
+
+/** Localized synthetic names for the transient custom meal. */
+function profileSelectedNames(): LocalizedNames {
+  return {
+    en: getDictionary("en").yourMealLabel(),
+    pl: getDictionary("pl").yourMealLabel(),
+  };
+}
+
+/** Adapts a profile response to the shared selected-food page shape. */
+function normalizeProfilePage(
+  page: ProfileSubstituteSearchResponse,
+): SubstituteSearchResponse {
+  return {
+    pageIndex: page.pageIndex,
+    totalEligibleCount: page.totalEligibleCount,
+    hasMore: page.hasMore,
+    selectedFood: {
+      foodObjectId: PROFILE_SELECTED_FOOD_ID,
+      names: profileSelectedNames(),
+      macroProfile: page.macroProfile,
+      baseUnit: "g",
+    },
+    items: page.items,
+  };
 }
 
 /** Seed the active page before mounting a restored search. */
 export function restoreSubstitutionPage(page: SubstituteSearchResponse): void {
-  const key = substitutionSearchKey(
-    page.selectedFood.foodObjectId,
-    page.pageIndex,
+  const committed: CommittedSubstitutionInput =
+    page.selectedFood.foodObjectId > 0
+      ? {
+          kind: "catalog",
+          foodObjectId: page.selectedFood.foodObjectId,
+          pageIndex: page.pageIndex,
+        }
+      : {
+          kind: "profile",
+          macroProfile: page.selectedFood.macroProfile,
+          pageIndex: page.pageIndex,
+        };
+  queryClient.setQueryData(
+    substitutionSearchKey(committed, page.pageIndex),
+    page,
   );
-  queryClient.setQueryData(key, page);
 }
 
 export function createSubstitutionSearchQuery(
@@ -77,13 +140,22 @@ export function createSubstitutionSearchQuery(
       const queryKey =
         committed === undefined
           ? SUBSTITUTE_SEARCH_QUERY_KEY_PREFIX
-          : substitutionSearchKey(committed.foodObjectId, committed.pageIndex);
+          : substitutionSearchKey(committed, committed.pageIndex);
       return {
         queryKey,
         queryFn: async ({ signal }) => {
           const active = input.committed();
           if (active === undefined) {
             throw new Error("substitution search started without a selection");
+          }
+          if (active.kind === "profile") {
+            return normalizeProfilePage(
+              await searchSubstitutesByProfile({
+                macroProfile: active.macroProfile,
+                pageIndex: active.pageIndex,
+                signal,
+              }),
+            );
           }
           return searchSubstitutes({
             foodObjectId: active.foodObjectId,
@@ -114,7 +186,7 @@ export function createRetainedPageQuery(input: RetainedPageQueryInput) {
       const queryKey =
         committed === undefined || displayed === undefined
           ? SUBSTITUTE_SEARCH_QUERY_KEY_PREFIX
-          : substitutionSearchKey(committed.foodObjectId, displayed);
+          : substitutionSearchKey(committed, displayed);
       return {
         queryKey,
 
@@ -148,6 +220,38 @@ export function searchSubstitutes(options: {
   return client.post<
     SearchSubstitutesResponses,
     SearchSubstitutesErrors,
+    true,
+    "data"
+  >({
+    ...data,
+    signal: options.signal,
+    headers: options.headers,
+    throwOnError: true,
+    responseStyle: "data",
+  });
+}
+
+/** Fetches one profile-based substitution page from the backend. */
+export function searchSubstitutesByProfile(options: {
+  macroProfile: {
+    protein: number;
+    carbohydrate: number;
+    fat: number;
+  };
+  pageIndex: number;
+  signal?: AbortSignal;
+  headers?: HeadersInit;
+}): Promise<ProfileSubstituteSearchResponse> {
+  const data: SearchSubstitutesByProfileData = {
+    url: "/api/v1/substitutes/search-by-profile",
+    body: {
+      macroProfile: options.macroProfile,
+      pageIndex: options.pageIndex,
+    },
+  };
+  return client.post<
+    SearchSubstitutesByProfileResponses,
+    SearchSubstitutesByProfileErrors,
     true,
     "data"
   >({

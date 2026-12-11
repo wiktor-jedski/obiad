@@ -14,14 +14,22 @@
   import { isNormalizedEmptySearchQuery } from "./lib/searchQuery";
   import MealPage from "./lib/components/MealPage.svelte";
   import FeelingLuckyButton from "./lib/components/FeelingLuckyButton.svelte";
+  import MacroSearchPage from "./lib/components/MacroSearchPage.svelte";
   import type { SearchReturn } from "./lib/searchReturn";
   import { parseRoute } from "./lib/route";
+  import { macroFormValuesFromQuery } from "./lib/macroProfile";
 
   let { restored }: { restored?: SearchReturn } = $props();
 
   const dataCommit = import.meta.env.VITE_DATA_COMMIT;
   const route = parseRoute(window.location.pathname);
   const searchPage = route.name === "search";
+  const macroPage =
+    route.name === "macroSearch" || route.name === "macroSubstitutions";
+  const macroSearchValues = macroFormValuesFromQuery(window.location.search);
+  const macroSearchRevealErrors = Object.values(macroSearchValues).some(
+    (value) => value !== "",
+  );
   const dictionary = $derived(getDictionary($interfaceLanguage));
   const editingDraft = $derived(
     $interactionState.name === "empty" &&
@@ -52,7 +60,13 @@
             class="header-menu-item"
             href="/"
             aria-current={searchPage ? "page" : undefined}
-            >{dictionary.searchLabel()}</a
+            >{dictionary.mealSearchLabel()}</a
+          >
+          <a
+            class="header-menu-item"
+            href="/macro-search"
+            aria-current={macroPage ? "page" : undefined}
+            >{dictionary.macroSearchLabel()}</a
           >
           <a
             class="header-menu-item"
@@ -72,6 +86,17 @@
         <Search />
       </div>
       <SubstitutionResults {restored} />
+    {:else if route.name === "macroSubstitutions"}
+      {#if $interactionState.name === "empty"}
+        <MacroSearchPage search={window.location.search} revealErrors={true} />
+      {:else}
+        <SubstitutionResults {restored} />
+      {/if}
+    {:else if route.name === "macroSearch"}
+      <MacroSearchPage
+        search={window.location.search}
+        revealErrors={macroSearchRevealErrors}
+      />
     {:else}
       <div class="relative mx-auto w-full max-w-[640px]">
         {#if $interactionState.name === "empty"}

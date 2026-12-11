@@ -257,6 +257,108 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+  /api/v1/substitutes/search-by-profile:
+    post:
+      operationId: searchSubstitutesByProfile
+      summary: Search Substitutes by Macro Profile
+      description: >
+        Return one deterministic page of candidate Substitutes for a transient
+        Macro Profile per 100 g. The backend validates the profile, calculates
+        Nutritional Similarity from the protein, carbohydrate, and fat energy
+        shares against every catalog Food Object without input or Food Family
+        exclusion, orders the candidates by decreasing unrounded similarity,
+        pinned English-name collation, and stable Food Object ID, and returns
+        the echoed profile, total eligible count, whether a later page exists,
+        and zero to three unique candidate items. The request body and the
+        response envelope are closed JSON objects with no unknown fields.
+      requestBody:
+        required: true
+        description: >
+          The transient Macro Profile and the requested page index. Every
+          profile member is a finite nonnegative JSON number and their sum
+          must be greater than 0 and at most 100. The Content-Type must be
+          `application/json`. The body must be valid JSON with no trailing
+          content, no unknown keys, and no duplicate keys at any nesting
+          level. The body limit is 4 KiB.
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProfileSubstituteSearchRequest"
+      responses:
+        "200":
+          description: >
+            One deterministic page of candidate Substitutes for the transient
+            profile: the echoed profile, the echoed page index, the total
+            number of eligible Substitutes, whether a later page exists, and
+            zero to three unique candidate items with their calculation basis
+            metadata and backend-derived whole similarity percentages. The
+            envelope has no unknown fields.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProfileSubstituteSearchResponse"
+        "400":
+          description: >
+            The request body is structurally invalid: empty, malformed, or
+            trailing JSON, an unknown key, a missing or non-JSON
+            Content-Type, or a missing, duplicate, `null`, or wrong-typed
+            known field. The response is the stable Error schema and never
+            exposes an internal cause.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "413":
+          description: >
+            The request body is larger than 4 KiB. The response has the
+            stable `code` `REQUEST_BODY_TOO_LARGE` and no `field`, and never
+            exposes an internal cause.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "422":
+          description: >
+            A profile member is negative or its literal overflows the finite
+            `float64` range (`INVALID_MACRO_PROFILE` with `field` naming the
+            member), the profile sum is not greater than 0 or exceeds 100
+            (`INVALID_MACRO_PROFILE` with `field` `macroProfileSum`), the page
+            index is negative
+            (`INVALID_PAGE_INDEX`
+            with `field` `pageIndex`), or a nonzero page whose first rank does
+            not exist is requested (`PAGE_OUT_OF_RANGE` with `field`
+            `pageIndex`).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "503":
+          description: >
+            The Food Catalog is unavailable. The response has the stable `code`
+            `CATALOG_UNAVAILABLE` and no `field`, and never exposes an internal
+            cause.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "504":
+          description: >
+            The request deadline expired. The response has the stable `code`
+            `SEARCH_TIMEOUT` and no `field`, and never exposes an internal
+            cause.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: >
+            A catalog-invariant or unexpected server failure. The response has
+            the stable `code` `INTERNAL_ERROR` and no `field`, and never
+            exposes an internal cause.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
 components:
   schemas:
     RandomFoodResponse:
@@ -426,6 +528,69 @@ components:
           type: integer
           format: int32
           minimum: 0
+    ProfileSubstituteSearchRequest:
+      description: >
+        The closed profile-based Substitution Search request: one transient
+        Macro Profile per 100 g and the zero-based page index.
+      type: object
+      required:
+        - macroProfile
+        - pageIndex
+      additionalProperties: false
+      properties:
+        macroProfile:
+          $ref: "#/components/schemas/MacroProfile"
+        pageIndex:
+          description: >
+            The zero-based page index. Page 0 is valid when zero eligible
+            Substitutes exist; a nonzero page whose first rank does not exist
+            returns `PAGE_OUT_OF_RANGE`.
+          type: integer
+          format: int32
+          minimum: 0
+    ProfileSubstituteSearchResponse:
+      description: >
+        The closed profile-based Substitute response: the echoed Macro Profile,
+        the echoed page index, the total number of eligible Substitutes,
+        whether a later page exists, and zero to three unique candidate items.
+        The envelope has no unknown fields.
+      type: object
+      required:
+        - macroProfile
+        - pageIndex
+        - totalEligibleCount
+        - hasMore
+        - items
+      additionalProperties: false
+      properties:
+        macroProfile:
+          $ref: "#/components/schemas/MacroProfile"
+        pageIndex:
+          description: The echoed zero-based page index. Nonnegative 32-bit integer.
+          type: integer
+          format: int32
+          minimum: 0
+        totalEligibleCount:
+          description: >
+            The total number of eligible Substitutes for the transient
+            profile. Nonnegative 32-bit integer.
+          type: integer
+          format: int32
+          minimum: 0
+        hasMore:
+          description: >
+            Whether a later page of eligible Substitutes exists. True only when
+            at least one eligible Substitute rank exists after the returned
+            page.
+          type: boolean
+        items:
+          description: The requested page of zero to three unique candidate Substitutes.
+          type: array
+          minItems: 0
+          maxItems: 3
+          uniqueItems: true
+          items:
+            $ref: "#/components/schemas/SubstituteItem"
     SubstituteSearchResponse:
       description: >
         The closed Substitute response: the echoed page index, the total number
@@ -565,9 +730,9 @@ components:
           maximum: 100
     MacroProfile:
       description: >
-        The canonical protein, carbohydrate, and fat composition of a Food
-        Object per Nutrition Basis (100 g for solids or 100 ml for liquids).
-        Every value is a finite nonnegative number.
+        A protein, carbohydrate, and fat composition per 100 g or 100 ml.
+        Every value is a finite nonnegative number. A transient request
+        profile must have a positive sum of at most 100 g.
       type: object
       required:
         - protein
@@ -615,8 +780,12 @@ components:
             structural request failures, `FOOD_OBJECT_NOT_FOUND` for an
             absent positive Food Object ID, `REQUEST_BODY_TOO_LARGE` for a
             body over 4 KiB, `INVALID_PAGE_INDEX` for a negative page index,
-            and `PAGE_OUT_OF_RANGE` for a page index out of range. Both
-            operations share `CATALOG_UNAVAILABLE` for a storage failure,
+            and `PAGE_OUT_OF_RANGE` for a page index out of range. The
+            profile-based operation uses `INVALID_REQUEST` for structural
+            request failures, `INVALID_MACRO_PROFILE` for a profile outside
+            its accepted bounds, `INVALID_PAGE_INDEX` for a negative page
+            index, and `PAGE_OUT_OF_RANGE` for a page index out of range.
+            All operations share `CATALOG_UNAVAILABLE` for a storage failure,
             `SEARCH_TIMEOUT` for deadline expiry, and `INTERNAL_ERROR` for
             catalog-invariant and unexpected failures.
           type: string
@@ -629,6 +798,7 @@ components:
             - REQUEST_BODY_TOO_LARGE
             - INVALID_PAGE_INDEX
             - PAGE_OUT_OF_RANGE
+            - INVALID_MACRO_PROFILE
             - CATALOG_UNAVAILABLE
             - SEARCH_TIMEOUT
             - INTERNAL_ERROR
@@ -637,10 +807,17 @@ components:
             The offending request parameter when the failure is a
             client-parameter error. The suggestion operation permits `query`
             and `language`; the substitute search operation permits
-            `foodObjectId` and `pageIndex`. Server failures omit this field.
+            `foodObjectId` and `pageIndex`; the profile-based operation
+            permits `macroProfileSum`, `macroProfile.protein`,
+            `macroProfile.carbohydrate`, `macroProfile.fat`, and `pageIndex`.
+            Server failures omit this field.
           type: string
           enum:
             - query
             - language
             - foodObjectId
             - pageIndex
+            - macroProfileSum
+            - macroProfile.protein
+            - macroProfile.carbohydrate
+            - macroProfile.fat

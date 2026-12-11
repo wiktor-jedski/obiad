@@ -47,6 +47,7 @@ func Compose(runtimeDatabaseURL string, logger *slog.Logger) (*fiber.App, *pgxpo
 	app.Get("/api/v1/food-suggestions", suggestionsHandler(pool))
 	app.Get("/api/v1/food-objects/random", randomFoodHandler(pool))
 	app.Post("/api/v1/substitutes/search", substitutesHandler(pool))
+	app.Post("/api/v1/substitutes/search-by-profile", profileSubstitutesHandler(pool))
 
 	// HeaderReceived limits substitute request bodies before buffering.
 	app.Server().HeaderReceived = func(h *fasthttp.RequestHeader) fasthttp.RequestConfig {
@@ -54,17 +55,23 @@ func Compose(runtimeDatabaseURL string, logger *slog.Logger) (*fiber.App, *pgxpo
 		if err := target.Parse(h.Host(), h.RequestURI()); err != nil {
 			return fasthttp.RequestConfig{MaxRequestBodySize: maxRequestBodyBytes}
 		}
-		detection := lowerASCIIPath(target.PathOriginal())
-		if len(detection) > 1 && detection[len(detection)-1] == '/' {
-			detection = bytes.TrimRight(detection, "/")
-		}
-		if bytes.Equal(detection, []byte("/api/v1/substitutes/search")) {
+		if isSubstitutePath(target.PathOriginal()) {
 			return fasthttp.RequestConfig{MaxRequestBodySize: maxRequestBodyBytes}
 		}
 		return fasthttp.RequestConfig{}
 	}
 
 	return app, pool, nil
+}
+
+// isSubstitutePath reports whether a path accepts a substitute request body.
+func isSubstitutePath(rawPath []byte) bool {
+	path := lowerASCIIPath(rawPath)
+	if len(path) > 1 && path[len(path)-1] == '/' {
+		path = bytes.TrimRight(path, "/")
+	}
+	return bytes.Equal(path, []byte("/api/v1/substitutes/search")) ||
+		bytes.Equal(path, []byte("/api/v1/substitutes/search-by-profile"))
 }
 
 // lowerASCIIPath lowercases ASCII path bytes in place.

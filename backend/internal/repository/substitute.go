@@ -72,9 +72,29 @@ type Page struct {
 	Items []SubstituteItem
 }
 
+// ProfilePage contains one profile-based substitution result page.
+type ProfilePage struct {
+	// MacroProfile is the echoed transient profile.
+	MacroProfile MacroProfile
+	// PageIndex is the requested zero-based page.
+	PageIndex int32
+	// TotalEligibleCount is the number of eligible items.
+	TotalEligibleCount int
+	// HasMore reports whether another page exists.
+	HasMore bool
+	// Items contains the page results.
+	Items []SubstituteItem
+}
+
 // FindSubstitutePage loads and ranks substitution results.
 type FindSubstitutePage struct {
 	loader *loader
+}
+
+// rankExclusion removes the selected Food Object and its Food Family.
+type rankExclusion struct {
+	foodObjectID int32
+	foodFamilyID *int32
 }
 
 // rankedSubstitute stores an eligible candidate before paging.
@@ -104,7 +124,12 @@ const (
 	CodeFoodObjectNotFound Code = "FOOD_OBJECT_NOT_FOUND"
 	// CodePageOutOfRange identifies an unavailable page.
 	CodePageOutOfRange Code = "PAGE_OUT_OF_RANGE"
+	// CodeInvalidMacroProfile identifies an out-of-bounds transient profile.
+	CodeInvalidMacroProfile Code = "INVALID_MACRO_PROFILE"
 )
+
+// profileSumTolerance absorbs float64 addition noise at the 100 g limit.
+const profileSumTolerance = 1e-9
 
 // manhattanSimilarity computes full-precision calorie-share similarity.
 func manhattanSimilarity(a, b macroProfile) float64 {
@@ -129,16 +154,18 @@ func isFiniteDerived(v float64) bool {
 	return !math.IsNaN(v) && !math.IsInf(v, 0)
 }
 
-// rankEligible excludes the input and its food family.
-func rankEligible(inputID int32, inputFamily *int32, inputProfile macroProfile, objects []foodObject) ([]rankedSubstitute, error) {
+// rankCandidates ranks every catalog object not removed by exclusion.
+func rankCandidates(inputProfile macroProfile, objects []foodObject, exclusion *rankExclusion) ([]rankedSubstitute, error) {
 	collator := collate.New(language.English)
 	rankedList := make([]rankedSubstitute, 0, len(objects))
 	for _, object := range objects {
-		if object.id == inputID {
-			continue
-		}
-		if inputFamily != nil && object.foodFamilyID != nil && *object.foodFamilyID == *inputFamily {
-			continue
+		if exclusion != nil {
+			if object.id == exclusion.foodObjectID {
+				continue
+			}
+			if exclusion.foodFamilyID != nil && object.foodFamilyID != nil && *object.foodFamilyID == *exclusion.foodFamilyID {
+				continue
+			}
 		}
 		profile := macroProfile{protein: object.protein, carbohydrate: object.carbohydrate, fat: object.fat}
 		similarity := manhattanSimilarity(inputProfile, profile)
@@ -184,20 +211,12 @@ func (f *FindSubstitutePage) Run(ctx context.Context, foodObjectID int32, pageIn
 			cause: fmt.Errorf("food object ID %d must be positive", foodObjectID),
 		}
 	}
-	if pageIndex < 0 {
-		return nil, &Error{
-			Code:  CodeInvalidPageIndex,
-			Field: "pageIndex",
-			cause: fmt.Errorf("page index %d must be nonnegative", pageIndex),
-		}
+	if err := validatePageIndex(pageIndex); err != nil {
+		return nil, err
 	}
-	objects, err := f.loader.load(ctx)
+	objects, err := f.loadCatalog(ctx)
 	if err != nil {
-		var catalogErr *loadError
-		if errors.As(err, &catalogErr) && catalogErr.kind == kindStorage {
-			return nil, &Error{Code: CodeCatalogUnavailable, cause: err}
-		}
-		return nil, &Error{Code: CodeInternalError, cause: err}
+		return nil, err
 	}
 
 	var inputObject *foodObject
@@ -216,27 +235,22 @@ func (f *FindSubstitutePage) Run(ctx context.Context, foodObjectID int32, pageIn
 	}
 
 	inputProfile := macroProfile{protein: inputObject.protein, carbohydrate: inputObject.carbohydrate, fat: inputObject.fat}
-	ranked, err := rankEligible(inputObject.id, inputObject.foodFamilyID, inputProfile, objects)
+	ranked, err := rankCandidates(inputProfile, objects, &rankExclusion{
+		foodObjectID: inputObject.id,
+		foodFamilyID: inputObject.foodFamilyID,
+	})
 	if err != nil {
 		return nil, &Error{Code: CodeInternalError, cause: err}
 	}
-
-	total := len(ranked)
-	startIndex := int64(pageIndex) * pageSize
-	if pageIndex > 0 && startIndex >= int64(total) {
-		return nil, &Error{
-			Code:  CodePageOutOfRange,
-			Field: "pageIndex",
-			cause: fmt.Errorf("page index %d is out of range for %d eligible substitutes", pageIndex, total),
-		}
+	start, end, err := pageBounds(pageIndex, len(ranked))
+	if err != nil {
+		return nil, err
 	}
-	start := int(startIndex)
-	end := min(start+pageSize, total)
 
-	page := &Page{
+	return &Page{
 		PageIndex:          pageIndex,
-		TotalEligibleCount: total,
-		HasMore:            end < total,
+		TotalEligibleCount: len(ranked),
+		HasMore:            end < len(ranked),
 		SelectedFood: SelectedFood{
 			FoodObjectID: inputObject.id,
 			Names:        inputObject.names,
@@ -249,10 +263,117 @@ func (f *FindSubstitutePage) Run(ctx context.Context, foodObjectID int32, pageIn
 			BaseUnit: inputObject.nutritionBasis,
 			Serving:  inputObject.serving,
 		},
-		Items: make([]SubstituteItem, 0, end-start),
+		Items: substituteItems(ranked[start:end]),
+	}, nil
+}
+
+// RunProfile returns one requested substitution page for a transient profile.
+func (f *FindSubstitutePage) RunProfile(ctx context.Context, profile MacroProfile, pageIndex int32) (*ProfilePage, error) {
+	if err := validateTransientProfile(profile); err != nil {
+		return nil, err
 	}
-	for _, r := range ranked[start:end] {
-		page.Items = append(page.Items, SubstituteItem{
+	if err := validatePageIndex(pageIndex); err != nil {
+		return nil, err
+	}
+	objects, err := f.loadCatalog(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	inputProfile := macroProfile{protein: profile.Protein, carbohydrate: profile.Carbohydrate, fat: profile.Fat}
+	ranked, err := rankCandidates(inputProfile, objects, nil)
+	if err != nil {
+		return nil, &Error{Code: CodeInternalError, cause: err}
+	}
+	start, end, err := pageBounds(pageIndex, len(ranked))
+	if err != nil {
+		return nil, err
+	}
+
+	return &ProfilePage{
+		MacroProfile:       profile,
+		PageIndex:          pageIndex,
+		TotalEligibleCount: len(ranked),
+		HasMore:            end < len(ranked),
+		Items:              substituteItems(ranked[start:end]),
+	}, nil
+}
+
+// validateTransientProfile enforces the accepted per-100 g input bounds.
+func validateTransientProfile(profile MacroProfile) error {
+	fields := []struct {
+		name  string
+		value float64
+	}{
+		{name: "protein", value: profile.Protein},
+		{name: "carbohydrate", value: profile.Carbohydrate},
+		{name: "fat", value: profile.Fat},
+	}
+	for _, field := range fields {
+		if !isFiniteDerived(field.value) || field.value < 0 {
+			return &Error{
+				Code:  CodeInvalidMacroProfile,
+				Field: "macroProfile." + field.name,
+				cause: fmt.Errorf("%s must be a finite nonnegative number", field.name),
+			}
+		}
+	}
+	sum := profile.Protein + profile.Carbohydrate + profile.Fat
+	if !(sum > 0) || sum > 100+profileSumTolerance {
+		return &Error{
+			Code:  CodeInvalidMacroProfile,
+			Field: "macroProfileSum",
+			cause: fmt.Errorf("profile sum %v must be greater than 0 and at most 100", sum),
+		}
+	}
+	return nil
+}
+
+// validatePageIndex rejects a negative page index before catalog access.
+func validatePageIndex(pageIndex int32) error {
+	if pageIndex < 0 {
+		return &Error{
+			Code:  CodeInvalidPageIndex,
+			Field: "pageIndex",
+			cause: fmt.Errorf("page index %d must be nonnegative", pageIndex),
+		}
+	}
+	return nil
+}
+
+// pageBounds validates one page index and returns its rank window.
+func pageBounds(pageIndex int32, total int) (start, end int, err error) {
+	startIndex := int64(pageIndex) * pageSize
+	if pageIndex > 0 && startIndex >= int64(total) {
+		return 0, 0, &Error{
+			Code:  CodePageOutOfRange,
+			Field: "pageIndex",
+			cause: fmt.Errorf("page index %d is out of range for %d eligible substitutes", pageIndex, total),
+		}
+	}
+	start = int(startIndex)
+	end = min(start+pageSize, total)
+	return start, end, nil
+}
+
+// loadCatalog maps one catalog snapshot failure to a stable module error.
+func (f *FindSubstitutePage) loadCatalog(ctx context.Context) ([]foodObject, error) {
+	objects, err := f.loader.load(ctx)
+	if err != nil {
+		var catalogErr *loadError
+		if errors.As(err, &catalogErr) && catalogErr.kind == kindStorage {
+			return nil, &Error{Code: CodeCatalogUnavailable, cause: err}
+		}
+		return nil, &Error{Code: CodeInternalError, cause: err}
+	}
+	return objects, nil
+}
+
+// substituteItems maps ranked candidates to result items.
+func substituteItems(ranked []rankedSubstitute) []SubstituteItem {
+	items := make([]SubstituteItem, 0, len(ranked))
+	for _, r := range ranked {
+		items = append(items, SubstituteItem{
 			FoodObjectID: r.object.id,
 			Names:        r.object.names,
 			ImageKey:     r.object.imageKey,
@@ -267,5 +388,5 @@ func (f *FindSubstitutePage) Run(ctx context.Context, foodObjectID int32, pageIn
 			SimilarityPercent: projectSimilarityPercent(r.similarity),
 		})
 	}
-	return page, nil
+	return items
 }

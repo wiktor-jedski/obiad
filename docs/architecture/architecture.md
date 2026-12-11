@@ -27,14 +27,14 @@ flowchart LR
 | --- | --- |
 | Type | Module |
 | Status | Active |
-| Requirements | REQ-003, REQ-029, REQ-031, REQ-039–REQ-040, REQ-060–REQ-061, REQ-073, REQ-093, REQ-096, REQ-102–REQ-106, REQ-110–REQ-111, REQ-113 |
+| Requirements | REQ-003, REQ-029, REQ-031, REQ-039–REQ-040, REQ-060–REQ-061, REQ-073, REQ-093, REQ-096, REQ-102–REQ-106, REQ-110–REQ-111, REQ-113–REQ-114, REQ-116 |
 | Dependencies | ARCH-002, ARCH-003, ARCH-008, ARCH-014–ARCH-016, ARCH-019–ARCH-020, ARCH-023–ARCH-024 |
 
-**Responsibility:** Render Search at `/`, meal pages at `/meals/:id`, substitution views at `/meals/:id/substitutions`, and Sources at `/sources`, and project Search calculation basis values.
+**Responsibility:** Render Search at `/`, meal pages at `/meals/:id`, substitution views at `/meals/:id/substitutions`, the macro search form at `/macro-search`, macro substitution views at `/macro-search/substitutions`, and Sources at `/sources`, and project Search calculation basis values.
 
 **Contract:** This client-only Svelte 5 Module renders one primary content column. It uses the generated TypeScript HTTP client. It owns one pure projection from the returned calculation basis and committed Food Quantity to input calories, equal-calorie Matched Quantities, scaled macronutrients, and final rounded display values. It converts an entered Serving count to the base grams or millilitres using the returned Serving base quantity, computes derived input calories as `4p + 4c + 9f`, computes candidate equal-calorie Matched Quantities, and scales candidate macronutrients to the unrounded Matched Quantity using full calculation precision before final display rounding. Final display rounding rounds input calories and Matched Quantity to whole numbers and macronutrients to 0.1 g; exact nonnegative halves round up at each target precision. It does not implement Search ranking, candidate eligibility, or paging.
 
-Every path uses the same header. The `obiad` wordmark opens native `details` with ordinary links to Search and Sources. Following a link loads the destination document; direct entry and reload use the same path. Sources renders the bundled food and recipe source lists instead of mounting Search or the landing dialogue. A meal page renders the released recipe without a Search field and places one localized substitute-entry link below the nutrition card. The substitution view mounts Search and ResultsView. On `/`, one localized feeling-lucky button below Search selects an ID from the build-embedded catalog list and opens `/meals/:id` without a request; it is hidden while the suggestion panel is open. No page renders a footer or fetches the catalog or release manifest on load.
+Every path uses the same header. The `obiad` wordmark opens native `details` with ordinary links to Meal search at `/`, Macro search at `/macro-search`, and Sources at `/sources`. Following a link loads the destination document; direct entry and reload use the same path. Sources renders the bundled food and recipe source lists instead of mounting Search or the landing dialogue. A meal page renders the released recipe without a Search field and places one localized substitute-entry link below the nutrition card. The meal substitution view mounts Search and ResultsView. The macro search form owns the three-field profile form and replaces its history entry with `/macro-search?…` before pushing `/macro-search/substitutions?…`. The macro substitution view mounts ResultsView without Search or the form. On `/`, one localized feeling-lucky button below Search selects an ID from the build-embedded catalog list and opens `/meals/:id` without a request; it is hidden while the suggestion panel is open. No page renders a footer or fetches the catalog or release manifest on load.
 
 ## ARCH-002 — Browser Interaction Module
 
@@ -42,14 +42,14 @@ Every path uses the same header. The `obiad` wordmark opens native `details` wit
 | --- | --- |
 | Type | Module |
 | Status | Active |
-| Requirements | REQ-018–REQ-021, REQ-027, REQ-044–REQ-045, REQ-048, REQ-050, REQ-058–REQ-059, REQ-084–REQ-085, REQ-097–REQ-099, REQ-101 |
+| Requirements | REQ-018–REQ-021, REQ-027, REQ-044–REQ-045, REQ-048, REQ-050, REQ-058–REQ-059, REQ-084–REQ-085, REQ-097–REQ-099, REQ-101, REQ-114–REQ-116 |
 | Dependencies | ARCH-001, ARCH-003, ARCH-008, ARCH-010–ARCH-012, ARCH-019–ARCH-020, ARCH-023 |
 
 **Responsibility:** Own browser interaction transitions.
 
-**Contract:** One discriminated Svelte state owns Search Query text, selected Food Object and its default quantity, page index, and request transitions. TanStack Query owns HTTP data, pending state, and request errors. ResultsView owns the canonical base portion, local editor drafts, and accumulated raw pages; it projects them together without copying them into a global store. A separate persisted store owns the Interface Language. A substitution URL initializes `loadingNew` from the URL Food Object ID; ResultsView derives the catalog default quantity and allowed units from the returned calculation basis. Recipe yield and meal-page edits are not inputs.
+**Contract:** One discriminated Svelte state owns Search Query text, a selected catalog Food Object or transient profile, the default quantity, page index, and request transitions. The selection union identifies `catalog` with the Food Object ID and names, and `profile` with the submitted per-100 g Macro Profile and fixed gram quantity limits. TanStack Query owns HTTP data, pending state, and request errors. ResultsView owns the canonical base portion, local editor drafts, and accumulated raw pages; it projects them together without copying them into a global store. A separate persisted store owns the Interface Language. A meal substitution URL initializes `loadingNew` from the URL Food Object ID; a valid macro substitution URL initializes it from the URL profile. ResultsView derives the catalog default quantity and allowed units from the returned calculation basis, while the transient profile starts at `100 g`. Recipe yield and meal-page edits are not inputs.
 
-The state names are `empty`, `loadingNew`, `results`, `loadingMore`, `zeroResults`, `newSearchFailure`, and `moreFailure`. Transitions determine retained results, pending requests, and failure announcements. The global quantity draft/clamp fields `quantityText`, `draftUnit`, `committedUnit`, `committedValue`, and `quantityInvalid`, and methods `setQuantityText`, `selectUnit`, and `commitQuantity` are removed. `interaction.selected.quantity` remains the default. `CommittedSubstitutionInput` contains only `foodObjectId` and `pageIndex`. Local editor commits do not acquire the request lock.
+The state names are `empty`, `loadingNew`, `results`, `loadingMore`, `zeroResults`, `newSearchFailure`, and `moreFailure`. Transitions determine retained results, pending requests, and failure announcements. The global quantity draft/clamp fields `quantityText`, `draftUnit`, `committedUnit`, `committedValue`, and `quantityInvalid`, and methods `setQuantityText`, `selectUnit`, and `commitQuantity` are removed. `interaction.selected.quantity` remains the default. `CommittedSubstitutionInput` identifies either `catalog` with `foodObjectId` and `pageIndex` or `profile` with the submitted Macro Profile and `pageIndex`. Local editor commits do not acquire the request lock.
 
 ## ARCH-003 — Translation Module
 
@@ -57,12 +57,12 @@ The state names are `empty`, `loadingNew`, `results`, `loadingMore`, `zeroResult
 | --- | --- |
 | Type | Module |
 | Status | Active |
-| Requirements | REQ-013, REQ-044, REQ-050, REQ-055–REQ-059, REQ-068, REQ-084–REQ-085, REQ-094–REQ-095, REQ-099–REQ-101 |
+| Requirements | REQ-013, REQ-044, REQ-050, REQ-055–REQ-059, REQ-068, REQ-084–REQ-085, REQ-094–REQ-095, REQ-099–REQ-101, REQ-114, REQ-116 |
 | Dependencies | ARCH-001, ARCH-014 |
 
 **Responsibility:** Produce all localized interface and accessibility text.
 
-**Contract:** Typed static English and Polish dictionaries expose message functions. The Module owns interface labels, validation text, retry text, accessible names, and the existing loading, validation, and failure announcements. It exposes no successful-result count or result-status message. Food Object names remain Food Catalog data.
+**Contract:** Typed static English and Polish dictionaries expose message functions. The Module owns interface labels, validation text, retry text, accessible names, and the existing loading, validation, and failure announcements. It owns the Meal search/Macro search menu names, the macro form heading and submit label, field and group validation messages, and the `Your Meal`/`Twoja potrawa` custom name. It exposes no successful-result count or result-status message. Food Object names remain Food Catalog data.
 
 ## ARCH-004 — Suggest Food Objects Module
 
@@ -85,12 +85,12 @@ The default is `1 serving` when the Food Object has a Serving. Otherwise, it is 
 | --- | --- |
 | Type | Module |
 | Status | Active |
-| Requirements | REQ-002, REQ-005, REQ-007, REQ-009–REQ-010, REQ-030, REQ-032–REQ-036, REQ-041–REQ-045, REQ-072 |
+| Requirements | REQ-002, REQ-005, REQ-007, REQ-009–REQ-010, REQ-030, REQ-032–REQ-036, REQ-041–REQ-045, REQ-072, REQ-115 |
 | Dependencies | ARCH-006, ARCH-013, ARCH-018 |
 
 **Responsibility:** Return one deterministic page of candidate Substitutes and calculation basis data independently of Food Quantity.
 
-**Contract:** One concrete `Run` interface accepts a selected Food Object ID and a zero-based page index. It owns catalog access, exclusion, full-precision Nutritional Similarity, deterministic rank order, eligibility counts, and paging independently of Food Quantity. It returns the requested page index, total eligible count, `hasMore`, the selected Food Object calculation basis, and at most three candidate Substitute items.
+**Contract:** A concrete `Run` interface accepts a selected Food Object ID and a zero-based page index. A concrete `RunProfile` interface accepts a transient per-100 g Macro Profile and a zero-based page index. Both share catalog access, full-precision Nutritional Similarity, deterministic rank order, eligibility counts, and paging independently of Food Quantity. `Run` excludes the selected Food Object and its Food Family; `RunProfile` excludes nothing and searches every catalog Food Object. They return the requested page index, total eligible count, `hasMore`, at most three candidate Substitute items, and either the selected Food Object calculation basis or the echoed profile.
 
 The selected Food Object basis contains the canonical Macro Profile (`100 g` for solids or `100 ml` for liquids), base unit, and exact optional Serving base quantity. Each candidate item contains the stable Food Object ID, English and Polish names, optional image key, canonical Macro Profile, base unit, exact optional Serving base quantity where applicable, and backend-derived full-precision Nutritional Similarity and whole similarity percentage. Page `0` is valid when no eligible Substitute exists. A later page whose first rank does not exist returns `PAGE_OUT_OF_RANGE`. The Module exposes no general Search facade, repository port, policy interface, or test Adapter.
 
@@ -141,12 +141,13 @@ The approved target interface provides these operations:
 
 - `GET /api/v1/food-suggestions?query=<text>&language=<en|pl>`
 - `POST /api/v1/substitutes/search`
+- `POST /api/v1/substitutes/search-by-profile`
 
-In the approved target contract, the `POST /api/v1/substitutes/search` request body identifies only the selected Food Object and requested page. It contains `foodObjectId` (integer) and `pageIndex` (nonnegative integer). Food Quantity is removed from the request. The body limit is 4 KiB.
+In the approved target contract, the `POST /api/v1/substitutes/search` request body identifies only the selected Food Object and requested page. It contains `foodObjectId` (integer) and `pageIndex` (nonnegative integer). Food Quantity is removed from the request. The `POST /api/v1/substitutes/search-by-profile` body contains `macroProfile` with finite nonnegative `protein`, `carbohydrate`, and `fat` numbers and `pageIndex`. The profile sum must be greater than 0 and at most 100. Both bodies are closed JSON objects, and the body limit is 4 KiB.
 
 A successful suggestion response contains up to 50 items, or one per Food Object when the runtime catalog contains fewer than 50. Each item contains `foodObjectId`, `names.en`, `names.pl`, and `defaultQuantity`.
 
-A successful target Substitute response contains `pageIndex`, `totalEligibleCount`, `hasMore`, the selected Food Object calculation basis (`foodObjectId`, `names.en`, `names.pl`, `canonicalMacroProfile` with finite protein, carbohydrate, and fat per `100 g` or `100 ml`, `baseUnit`, and exact optional `servingBaseQuantity`), and zero to three candidate items. Each candidate item contains `foodObjectId`, `names.en`, `names.pl`, optional `imageKey`, `canonicalMacroProfile`, `baseUnit`, exact optional `servingBaseQuantity` where applicable, and backend-derived whole `similarityPercent`.
+A successful target Substitute response contains `pageIndex`, `totalEligibleCount`, `hasMore`, the selected Food Object calculation basis (`foodObjectId`, `names.en`, `names.pl`, `canonicalMacroProfile` with finite protein, carbohydrate, and fat per `100 g` or `100 ml`, `baseUnit`, and exact optional `servingBaseQuantity`), and zero to three candidate items. Each candidate item contains `foodObjectId`, `names.en`, `names.pl`, optional `imageKey`, `canonicalMacroProfile`, `baseUnit`, exact optional `servingBaseQuantity` where applicable, and backend-derived whole `similarityPercent`. A successful profile response replaces the selected Food Object calculation basis with the echoed `macroProfile` and otherwise uses the same paging metadata and item shape.
 
 An error response contains a stable `code` and an optional `field`. It never contains localized prose, SQL text, a stack trace, or an internal cause.
 
@@ -157,7 +158,7 @@ Target stable error codes:
 | 400 | `INVALID_REQUEST` |
 | 404 | `FOOD_OBJECT_NOT_FOUND` |
 | 413 | `REQUEST_BODY_TOO_LARGE` |
-| 422 | `INVALID_SEARCH_QUERY`, `QUERY_TOO_LONG`, `UNSUPPORTED_LANGUAGE`, `INVALID_PAGE_INDEX`, `PAGE_OUT_OF_RANGE` |
+| 422 | `INVALID_SEARCH_QUERY`, `QUERY_TOO_LONG`, `UNSUPPORTED_LANGUAGE`, `INVALID_PAGE_INDEX`, `PAGE_OUT_OF_RANGE`, `INVALID_MACRO_PROFILE` |
 | 503 | `CATALOG_UNAVAILABLE` |
 | 504 | `SEARCH_TIMEOUT` |
 | 500 | `INTERNAL_ERROR` |
@@ -202,16 +203,16 @@ A selection creates a normal history entry at `/meals/:id`. A later meal-page ac
 | --- | --- |
 | Type | Collaboration |
 | Status | Active |
-| Requirements | REQ-020, REQ-022, REQ-036, REQ-044–REQ-045, REQ-048, REQ-050, REQ-074, REQ-084–REQ-085, REQ-093, REQ-097–REQ-101, REQ-110–REQ-111 |
+| Requirements | REQ-020, REQ-022, REQ-036, REQ-044–REQ-045, REQ-048, REQ-050, REQ-074, REQ-084–REQ-085, REQ-093, REQ-097–REQ-101, REQ-110–REQ-111, REQ-114–REQ-116 |
 | Dependencies | ARCH-001, ARCH-002, ARCH-005, ARCH-006, ARCH-008, ARCH-018–ARCH-020, ARCH-023–ARCH-024 |
 
 **Responsibility:** Coordinate new searches, local portion projection, and accumulated result pages.
 
 **Participants:** Browser Interaction Module, generated TypeScript client, Fiber Adapter, Find Substitute Page Module, and PostgreSQL Catalog Loader.
 
-**Runtime behavior:** The meal-page link loads `/meals/:id/substitutions`, resets the local portion and accumulated pages, and requests page `0`. The catalog default quantity and allowed units come from the returned calculation basis, not the recipe yield or meal-page edits. ResultsView owns numeric commits and reprojects every loaded page without a request. An IntersectionObserver sentinel requests the next page when `hasMore` permits. New Search and pagination share one global request lock. No duplicate pending page or queued intent is accepted. Local edits remain available during a pending or failed page; arriving pages use the latest canonical portion.
+**Runtime behavior:** The meal-page link loads `/meals/:id/substitutions`, resets the local portion and accumulated pages, and requests page `0`. A valid macro submission replaces the form entry with `/macro-search?…`, pushes `/macro-search/substitutions?…`, and requests page `0` with the transient profile. The catalog default quantity and allowed units come from the returned calculation basis, not the recipe yield or meal-page edits. The macro selected food starts at `100 g` with gram units and derived `4p + 4c + 9f` calories. ResultsView owns numeric commits and reprojects every loaded page without a request. An IntersectionObserver sentinel requests the next page when `hasMore` permits. New Search and pagination share one global request lock. No duplicate pending page or queued intent is accepted. Local edits remain available during a pending or failed page; arriving pages use the latest canonical portion.
 
-A navigation away from the substitution view stores its committed interaction, loaded raw pages, local portion edits, and scroll position in the current history entry. A `back_forward` load of the same substitution URL restores them without a request. Direct entry and reload ignore earlier snapshots and start a fresh page-0 search. Back returns to the meal page and then to the previous search context.
+A navigation away from a substitution view stores its committed interaction, loaded raw pages, local portion edits, and scroll position in the current history entry. A `back_forward` load of the same substitution URL restores them without a request. Direct entry and reload ignore earlier snapshots and start a fresh page-0 search. Back from a meal substitution returns to the meal page and then to the previous search context. Back from a macro substitution returns to the populated macro form and then to the previous search context.
 
 A new-search failure clears cards, retains the input, and shows the localized retry state without moving focus. A next-page failure retains all accumulated cards and exposes explicit Try again/Spróbuj ponownie; no automatic retry occurs. A successful new Search with substitutes focuses the selected-food heading. Zero results focus the localized zero-result message. Pagination does not move focus or scroll to a heading. Successful result states emit no result count or result-status live message. Loading, validation, and failure announcements remain.
 
@@ -346,18 +347,18 @@ Assign each name to its first applicable exact-match, full-name-prefix, substrin
 | --- | --- |
 | Type | Mechanism |
 | Status | Active |
-| Requirements | REQ-007, REQ-009–REQ-010, REQ-030, REQ-032–REQ-035, REQ-042, REQ-072, REQ-097 |
+| Requirements | REQ-007, REQ-009–REQ-010, REQ-030, REQ-032–REQ-035, REQ-042, REQ-072, REQ-097, REQ-115 |
 | Dependencies | ARCH-005, ARCH-013 |
 
 **Responsibility:** Own catalog access, candidate exclusion, full-precision Nutritional Similarity, deterministic rank order, eligibility counts, and paging independently of Food Quantity.
 
-**Behavior:** The backend request identifies only the selected Food Object ID and requested zero-based page index. Food Quantity does not enter backend request identity, eligibility, ranking, or paging.
+**Behavior:** A meal request identifies only the selected Food Object ID and requested zero-based page index. A profile request identifies the transient per-100 g Macro Profile and page index. Food Quantity does not enter backend request identity, eligibility, ranking, or paging.
 
-Retrieve the canonical per-100 g or per-100 ml Macro Profile `(p, c, f)` for the selected Food Object and candidate Food Objects. Compute full-precision Nutritional Similarity from the protein, carbohydrate, and fat energy shares: divide each macronutrient's derived energy (`4p`, `4c`, `9f`) by total derived energy, sum the absolute share differences, and return `1 - distance/2`. Exclude the selected Food Object and every other member of its Food Family from eligible Substitutes. Sort eligible candidates by decreasing unrounded Nutritional Similarity, pinned English-name collation, and stable Food Object ID.
+Retrieve the canonical per-100 g or per-100 ml Macro Profile `(p, c, f)` for the selected Food Object or transient profile and candidate Food Objects. Compute full-precision Nutritional Similarity from the protein, carbohydrate, and fat energy shares: divide each macronutrient's derived energy (`4p`, `4c`, `9f`) by total derived energy, sum the absolute share differences, and return `1 - distance/2`. A meal search excludes the selected Food Object and every other member of its Food Family. A profile search applies no exclusion and ranks every catalog Food Object, including objects that an equivalent catalog search would exclude. Both searches sort by decreasing unrounded Nutritional Similarity, pinned English-name collation, and stable Food Object ID.
 
 Count all eligible Substitutes, then slice pages of three. A page contains unique IDs. Page `0` is valid when no eligible Substitute exists. A nonzero page whose first rank does not exist returns `PAGE_OUT_OF_RANGE`.
 
-For the requested page, supply the calculation basis for the selected Food Object (canonical Macro Profile, base unit, exact optional Serving base quantity) and each candidate item (canonical Macro Profile, base unit, exact optional Serving base quantity where applicable, and backend-derived whole similarity percentage). Food Quantity conversion, derived calories, Matched Quantities, and scaled macronutrients are browser projection responsibilities and do not run on the backend.
+For the requested page, supply either the calculation basis for the selected Food Object (canonical Macro Profile, base unit, exact optional Serving base quantity) or the echoed transient profile, plus each candidate item (canonical Macro Profile, base unit, exact optional Serving base quantity where applicable, and backend-derived whole similarity percentage). Food Quantity conversion, derived calories, Matched Quantities, and scaled macronutrients are browser projection responsibilities and do not run on the backend.
 
 **Quality constraints:** Use `float64` for all similarity calculations and ranking. Do not round similarity before deterministic sorting; round similarity to a whole percentage point with exact halves rounded up only for display presentation. Food Quantity and Interface Language changes do not change eligible IDs, order, or page for an unchanged catalog.
 
@@ -386,7 +387,7 @@ Structured backend logs contain request ID, method, route template, status, dura
 | --- | --- |
 | Type | Mechanism |
 | Status | Active |
-| Requirements | REQ-003, REQ-011, REQ-018–REQ-021, REQ-036–REQ-038, REQ-044, REQ-055, REQ-060–REQ-061, REQ-063, REQ-068–REQ-069, REQ-073, REQ-078, REQ-080, REQ-084–REQ-085, REQ-092–REQ-105, REQ-109–REQ-112 |
+| Requirements | REQ-003, REQ-011, REQ-018–REQ-021, REQ-036–REQ-038, REQ-044, REQ-055, REQ-060–REQ-061, REQ-063, REQ-068–REQ-069, REQ-073, REQ-078, REQ-080, REQ-084–REQ-085, REQ-092–REQ-105, REQ-109–REQ-112, REQ-114, REQ-116 |
 | Dependencies | ARCH-001–ARCH-003, ARCH-015 |
 
 **Responsibility:** Present every browser state with the required layout, data, keyboard behavior, focus, and accessibility semantics.
@@ -443,14 +444,14 @@ A dedicated serial GitHub Actions job starts the optimized real stack, warms it 
 | --- | --- |
 | Type | Module |
 | Status | Active |
-| Requirements | REQ-027, REQ-029, REQ-031, REQ-039–REQ-040, REQ-092–REQ-099, REQ-101–REQ-102 |
+| Requirements | REQ-027, REQ-029, REQ-031, REQ-039–REQ-040, REQ-092–REQ-099, REQ-101–REQ-102, REQ-116 |
 | Dependencies | ARCH-001–ARCH-003, ARCH-008, ARCH-015, ARCH-019–ARCH-020, ARCH-024 |
 
 **Responsibility:** Own the canonical portion, accumulated raw pages, local editors, and pagination presentation.
 
-**Contract:** SubstitutionResults connects request state to ResultsView. ResultsView keeps one unrounded base quantity and projects every accumulated raw page through the existing nutrition projection. NutritionValueEditor handles quantity, calories, protein, carbohydrate, and fat targets. Targets scale the portion, never the profile. Quantity entries use the active advertised unit maximum; calorie and macro targets use the base-unit maximum scaled by profile. Reject invalid notation, nonpositive values, excessive precision, and over-limit targets; never clamp. Enter and blur commit; Escape cancels. Invalid Enter retains draft and focus; invalid blur restores the value. Both report a localized error. Unchanged focus and blur and unit changes preserve the canonical amount, even beyond rounded Serving limits. True zero-profile values are read-only; positive values rounded to zero stay editable.
+**Contract:** SubstitutionResults connects request state to ResultsView for a catalog food or transient profile. ResultsView keeps one unrounded base quantity and projects every accumulated raw page through the existing nutrition projection. The transient profile is adapted to the shared selected-food page shape with a virtual ID, localized `Your Meal`/`Twoja potrawa` names, a per-100 g Macro Profile, gram base unit, and no Serving. NutritionValueEditor handles quantity, calories, protein, carbohydrate, and fat targets. Targets scale the portion, never the profile. Quantity entries use the active advertised unit maximum; calorie and macro targets use the base-unit maximum scaled by profile. Reject invalid notation, nonpositive values, excessive precision, and over-limit targets; never clamp. Enter and blur commit; Escape cancels. Invalid Enter retains draft and focus; invalid blur restores the value. Both report a localized error. Unchanged focus and blur and unit changes preserve the canonical amount, even beyond rounded Serving limits. True zero-profile values are read-only; positive values rounded to zero stay editable.
 
-**Locality:** FoodCard shares the selected-food and substitute layout, with editor, nutrition-editor, and title-control snippets. The obsolete SelectedFoodSummary and ResultCard Modules, global quantity drafts, and quantity.ts helper are removed. No prototype selector, URL mode, or candidate Module remains. The normal `/meals/:id/substitutions` route uses this interface in development and production. Landing example requests remain separate through their existing request-purpose header.
+**Locality:** FoodCard shares the selected-food and substitute layout, with editor, nutrition-editor, and title-control snippets. The obsolete SelectedFoodSummary and ResultCard Modules, global quantity drafts, and quantity.ts helper are removed. No prototype selector, URL mode, or candidate Module remains. The `/meals/:id/substitutions` and `/macro-search/substitutions` routes use this interface in development and production. The macro selected card has no meal link and no unit toggle. Landing example requests remain separate through their existing request-purpose header.
 
 ## ARCH-024 — Image-ready Card Reveal Mechanism
 
@@ -478,7 +479,7 @@ A dedicated serial GitHub Actions job starts the optimized real stack, warms it 
 
 **Placement:** Nginx serves the optimized browser bundle on container port `8080`. Fiber uses `OBIAD_LISTEN_ADDR=:8080` in production and the existing loopback default locally. Both join external `proxy-obiad`; only Fiber also joins external `observability`. PostgreSQL and the database setup job use a private internal database network. No Obiad service publishes a host port. Infrastructure Caddy terminates HTTPS, preserves `/api` paths, and blocks public metrics access.
 
-**Release contract:** `scripts/prepare_release.py` requires the clean `data/` checkout to match the application's committed submodule revision. It uses the data exporter to validate and calculate Meals, then packages the catalog, matching original images, image map, and `release.json` under ignored `.release/`. The manifest contains the full data commit, catalog checksum, Meal IDs, and image checksums. The setup job receives the catalog. The frontend build receives only the manifest, image map, and images from the release. The frontend embeds the manifest `mealIds` as its complete valid ID list; development and test builds embed the selected or dummy catalog IDs. Serve the application on direct requests to `/`, `/sources`, `/meals/:id`, and `/meals/:id/substitutions`. On `/sources`, a production release uses the full `VITE_DATA_COMMIT` as the link text for `/release.json`; other builds omit the link. The public `/catalog.json` path returns 404.
+**Release contract:** `scripts/prepare_release.py` requires the clean `data/` checkout to match the application's committed submodule revision. It uses the data exporter to validate and calculate Meals, then packages the catalog, matching original images, image map, and `release.json` under ignored `.release/`. The manifest contains the full data commit, catalog checksum, Meal IDs, and image checksums. The setup job receives the catalog. The frontend build receives only the manifest, image map, and images from the release. The frontend embeds the manifest `mealIds` as its complete valid ID list; development and test builds embed the selected or dummy catalog IDs. Serve the application on direct requests to `/`, `/macro-search`, `/macro-search/substitutions`, `/sources`, `/meals/:id`, and `/meals/:id/substitutions`. On `/sources`, a production release uses the full `VITE_DATA_COMMIT` as the link text for `/release.json`; other builds omit the link. The public `/catalog.json` path returns 404.
 
 **Startup contract:** The operator accepts all released Meals and publication rights by setting `OBIAD_ACCEPTED_DATA_COMMIT` to the reviewed full commit. The release-check job verifies that acceptance, the generic catalog contract, at least ten Meals, IDs, and checksums before PostgreSQL starts. The setup job repeats preflight, provisions separate schema-owner and restricted runtime roles, applies migrations, replaces the catalog transactionally, and grants runtime reads. The backend starts only after setup succeeds. Application restarts do not run setup. Credentials enter through environment variables; connection strings contain no passwords.
 
@@ -609,3 +610,7 @@ A dedicated serial GitHub Actions job starts the optimized real stack, warms it 
 | REQ-110 | ARCH-001, ARCH-020 |
 | REQ-111 | ARCH-001, ARCH-002, ARCH-010, ARCH-011, ARCH-020 |
 | REQ-112 | ARCH-010, ARCH-020 |
+| REQ-113 | ARCH-001, ARCH-020 |
+| REQ-114 | ARCH-001–ARCH-003, ARCH-008, ARCH-011, ARCH-020 |
+| REQ-115 | ARCH-005, ARCH-008, ARCH-011, ARCH-018 |
+| REQ-116 | ARCH-001–ARCH-003, ARCH-011, ARCH-020, ARCH-023–ARCH-024 |
