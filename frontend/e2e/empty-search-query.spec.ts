@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { isLandingDialogueRequest } from "./request-purpose";
+import { SEEDED_SUGGESTIONS } from "./seeded-suggestions";
 
 const COPY = {
   en: {
@@ -102,7 +103,9 @@ test.describe("normalized-empty Search Query no-op", () => {
     await search.fill("chicken");
     const panel = page.getByRole("listbox", { name: COPY.en.listbox });
     await expect(panel).toBeVisible();
-    await expect(panel.getByRole("option")).toHaveCount(8);
+    await expect(panel.getByRole("option")).toHaveCount(
+      SEEDED_SUGGESTIONS.en.chicken.length,
+    );
     expect(suggestionGets, "one live suggestion request").toHaveLength(1);
     expect(
       new URL(suggestionGets[0]).searchParams.get("query"),

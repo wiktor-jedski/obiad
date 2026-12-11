@@ -10,7 +10,7 @@ const FIELD_HEIGHT_PX = 56;
 const FIELD_MAX_WIDTH_PX = 640;
 const OUTER_RADIUS_PX = FIELD_HEIGHT_PX / 2;
 const ROW_HEIGHT_PX = 36;
-const OPTION_COUNT = 8;
+const OPTION_COUNT = SEEDED_SUGGESTIONS.en.chicken.length;
 
 const SURFACE_RGB = "rgb(22, 29, 22)";
 const SECONDARY_RGB = "rgb(134, 239, 172)";
@@ -54,13 +54,14 @@ async function expectSuggestionPanel(
 ): Promise<void> {
   const search = page.getByRole("combobox", { name: copy.search });
   const panel = page.getByRole("listbox", { name: copy.listbox });
+  const panelFrame = page.locator("[data-suggestion-panel]");
   const options = panel.getByRole("option");
 
   await expect(panel).toBeVisible();
   await expect(options).toHaveCount(OPTION_COUNT);
 
   const searchBox = await search.boundingBox();
-  const panelBox = await panel.boundingBox();
+  const panelBox = await panelFrame.boundingBox();
   if (searchBox === null || panelBox === null) {
     throw new Error(
       "Search field and suggestion panel must have bounding boxes",
@@ -93,14 +94,14 @@ async function expectSuggestionPanel(
   );
   await expect(search).toHaveCSS("border-bottom-left-radius", "0px");
   await expect(search).toHaveCSS("border-bottom-right-radius", "0px");
-  await expect(panel).toHaveCSS("border-top-width", "0px");
-  await expect(panel).toHaveCSS("border-top-left-radius", "0px");
-  await expect(panel).toHaveCSS("border-top-right-radius", "0px");
-  await expect(panel).toHaveCSS(
+  await expect(panelFrame).toHaveCSS("border-top-width", "0px");
+  await expect(panelFrame).toHaveCSS("border-top-left-radius", "0px");
+  await expect(panelFrame).toHaveCSS("border-top-right-radius", "0px");
+  await expect(panelFrame).toHaveCSS(
     "border-bottom-left-radius",
     `${OUTER_RADIUS_PX}px`,
   );
-  await expect(panel).toHaveCSS(
+  await expect(panelFrame).toHaveCSS(
     "border-bottom-right-radius",
     `${OUTER_RADIUS_PX}px`,
   );
@@ -110,9 +111,9 @@ async function expectSuggestionPanel(
     await expect(options.nth(index)).toHaveCSS("padding-left", "36px");
   }
 
-  await expect(panel).toHaveCSS("background-color", SURFACE_RGB);
-  await expect(panel).toHaveCSS("border-top-color", SECONDARY_RGB);
-  await expect(panel).toHaveCSS("border-bottom-color", SECONDARY_RGB);
+  await expect(panelFrame).toHaveCSS("background-color", SURFACE_RGB);
+  await expect(panelFrame).toHaveCSS("border-top-color", SECONDARY_RGB);
+  await expect(panelFrame).toHaveCSS("border-bottom-color", SECONDARY_RGB);
   await expect(options.nth(0)).toHaveCSS("background-color", PRIMARY_RGB);
   await expect(options.nth(0)).toHaveCSS("color", TEXT_ON_BRIGHT_RGB);
   await expect(options.nth(1)).toHaveCSS("color", TEXT_PRIMARY_RGB);
@@ -186,7 +187,7 @@ test.describe("live Food Object suggestions", () => {
     await expect.poll(top).toBe(idleTop);
   });
 
-  test("a fresh unauthenticated context starts with no user request and shows eight seeded English suggestions for a normal query and zzzzzz", async ({
+  test("a fresh unauthenticated context starts with no user request and shows all seeded English suggestions for a normal query and zzzzzz", async ({
     page,
   }) => {
     await useBrowserLanguages(page, ["en-US"]);
@@ -229,7 +230,7 @@ test.describe("live Food Object suggestions", () => {
     expect(requestUrls.some((url) => url.startsWith(FIBER_ORIGIN))).toBe(false);
   });
 
-  test("Polish mode shows eight seeded Polish suggestions for a normal query and zzzzzz", async ({
+  test("Polish mode shows all seeded Polish suggestions for a normal query and zzzzzz", async ({
     page,
   }) => {
     await useBrowserLanguages(page, ["en-US"]);

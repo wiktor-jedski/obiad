@@ -126,27 +126,18 @@ async function expectActiveOption(page: Page, index: number): Promise<void> {
     .getByRole("listbox", { name: COPY.en.listbox })
     .getByRole("option");
 
-  for (let optionIndex = 0; optionIndex < OPTION_COUNT; optionIndex += 1) {
-    await expect(options.nth(optionIndex)).toHaveAttribute(
-      "aria-selected",
-      String(optionIndex === index),
-    );
-    if (optionIndex === index) {
-      await expect(options.nth(optionIndex)).toHaveCSS(
-        "background-color",
-        PRIMARY_RGB,
-      );
-      await expect(options.nth(optionIndex)).toHaveCSS(
-        "color",
-        TEXT_ON_BRIGHT_RGB,
-      );
-    } else {
-      await expect(options.nth(optionIndex)).toHaveCSS(
-        "color",
-        TEXT_PRIMARY_RGB,
-      );
-    }
-  }
+  await expect(
+    page.locator('[role="option"][aria-selected="true"]'),
+  ).toHaveCount(1);
+  await expect(options.nth(index)).toHaveAttribute("aria-selected", "true");
+  await expect(options.nth(index)).toHaveCSS("background-color", PRIMARY_RGB);
+  await expect(options.nth(index)).toHaveCSS("color", TEXT_ON_BRIGHT_RGB);
+  const inactiveIndex = index === 0 ? 1 : 0;
+  await expect(options.nth(inactiveIndex)).toHaveAttribute(
+    "aria-selected",
+    "false",
+  );
+  await expect(options.nth(inactiveIndex)).toHaveCSS("color", TEXT_PRIMARY_RGB);
   await expect(search).toHaveAttribute(
     "aria-activedescendant",
     optionId(CHICKEN_SUGGESTIONS[index].foodObjectId),
@@ -267,14 +258,17 @@ test.describe("suggestion keyboard control", () => {
     expect((panelBox?.y ?? 0) + (panelBox?.height ?? 0)).toBeGreaterThan(
       selectedBox?.y ?? Number.POSITIVE_INFINITY,
     );
-    await expect(draftPanel).toHaveCSS("z-index", "20");
+    await expect(page.locator("[data-suggestion-panel]")).toHaveCSS(
+      "z-index",
+      "20",
+    );
     expect(
       posts,
       "no second submit action after the successful page",
     ).toHaveLength(1);
   });
 
-  test("Escape closes the list while retaining the Search Query text and Search focus, starts zero Substitution Searches, and typing reopens all eight options", async ({
+  test("Escape closes the list while retaining the Search Query text and Search focus, starts zero Substitution Searches, and typing reopens all seeded options", async ({
     page,
   }) => {
     await useBrowserLanguages(page, ["en-US"]);

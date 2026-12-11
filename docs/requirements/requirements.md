@@ -137,7 +137,7 @@ This document is the source of truth for the active product requirements of the 
 | Status | Deprecated |
 | Verification | Historical Playwright check: A normal query and zzzzzz each show five suggestions. |
 
-**Notes:** REQ-108 replaces the five-suggestion limit with an eight-suggestion limit.
+**Notes:** REQ-108 replaces the five-suggestion limit with a 50-suggestion limit.
 
 ## REQ-013 — Interface-language search
 
@@ -1147,20 +1147,30 @@ This document is the source of truth for the active product requirements of the 
 
 ## REQ-108 — Ranked suggestion count
 
-**Statement:** WHEN a focused search field contains an accepted, nonempty Search Query, the system shall show the first eight ranked Food Objects, or all ranked Food Objects if the catalog contains fewer than eight.
+**Statement:** WHEN a focused search field contains an accepted, nonempty Search Query, the system shall show the first 50 ranked Food Objects, or all ranked Food Objects if the catalog contains fewer than 50.
 
 | Attribute | Value |
 | --- | --- |
 | Type | Behavior |
 | Status | Active |
-| Verification | With more than eight Food Objects, Playwright shows eight distinct suggestions for both a matching query and `zzzzzz`. With fewer than eight, an API integration test returns every available Food Object once in rank order. |
+| Verification | Repository and HTTP integration fixtures with 51 identically named Food Objects assert exactly IDs 1–50 in stable rank order. Existing fixtures verify every result when fewer than 50 exist. |
 
 ## REQ-109 — Suggestion row height
 
-**Statement:** Each Food Object suggestion row shall be 36 px high, with a 24 px line and 6 px of padding above and below it.
+**Statement:** Each suggestion option is `36px` high: use a `24px` line height and `6px` of padding above and below.
 
 | Attribute | Value |
 | --- | --- |
 | Type | Constraint |
 | Status | Active |
-| Verification | Browser inspection: Each visible listbox option measures 36 CSS px high. Its computed line height is 24 px and its top and bottom padding are each 6 px. |
+| Verification | Browser inspection: Each visible listbox option measures 36 CSS px high. Its padding-block is 6 CSS px and its computed line-height is 24 CSS px. |
+
+## REQ-110 — Scrollable suggestions
+
+**Statement:** WHEN suggestions exceed the visible panel, the system shall provide native scrolling to every returned suggestion without a visible scrollbar. The panel shall not exceed eight rows on a normal desktop viewport or the visible space between Search and the visual viewport bottom minus 16px. The system shall show an inner shadow at each boundary that has more content in that direction.
+
+| Attribute | Value |
+| --- | --- |
+| Type | Behavior |
+| Status | Active |
+| Verification | Playwright: Desktop wheel, mobile touch, and Arrow keys reach hidden suggestions and return to the top. Shadows follow the scroll position and disappear at their limits. Viewport resize and rotation preserve the 16px bottom gap, overscroll does not move the page, and no scrollbar is visible. |

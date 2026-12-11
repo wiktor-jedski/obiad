@@ -38,7 +38,9 @@
     class="relative mx-auto min-h-dvh w-full max-w-[1280px] px-4 sm:px-6 lg:px-8 {searchPage &&
     $interactionState.name === 'empty'
       ? 'pt-[max(340px,calc(45dvh_-_28px))]'
-      : 'pt-16'} {editingDraft ? 'max-sm:pt-16' : ''}"
+      : 'pt-16'} {editingDraft
+      ? 'max-sm:pt-16 [@media(max-height:500px)]:pt-16'
+      : ''}"
   >
     <div class="absolute left-4 top-4 z-20 sm:left-6 lg:left-8">
       <HeaderDropdown align="left" label="obiad — menu">
@@ -68,7 +70,11 @@
     {:else}
       <div class="relative mx-auto w-full max-w-[640px]">
         {#if $interactionState.name === "empty"}
-          <div class={editingDraft ? "max-sm:hidden" : undefined}>
+          <div
+            class={editingDraft
+              ? "max-sm:hidden [@media(max-height:500px)]:hidden"
+              : undefined}
+          >
             <LandingDialogue />
           </div>
         {/if}

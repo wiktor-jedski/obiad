@@ -75,7 +75,7 @@ The state names are `empty`, `loadingNew`, `results`, `loadingMore`, `zeroResult
 
 **Responsibility:** Return the highest-ranked Food Object suggestions for one Search Query.
 
-**Contract:** One concrete `Run` interface accepts a raw Search Query and an Interface Language. It returns the first eight distinct Food Objects in rank order, or all of them if the runtime catalog contains fewer than eight. On failure it returns one stable error. Each suggestion contains the stable Food Object ID, English and Polish names, and a backend-derived default Food Quantity.
+**Contract:** One concrete `Run` interface accepts a raw Search Query and an Interface Language. It returns the first 50 distinct Food Objects in rank order, or all of them if the runtime catalog contains fewer than 50. On failure it returns one stable error. Each suggestion contains the stable Food Object ID, English and Polish names, and a backend-derived default Food Quantity.
 
 The default is `1 serving` when the Food Object has a Serving. Otherwise, it is `100 g` for a solid or `100 ml` for a liquid. The Module exposes no Go interface, repository port, ranking policy, or test Adapter.
 
@@ -144,7 +144,7 @@ The approved target interface provides these operations:
 
 In the approved target contract, the `POST /api/v1/substitutes/search` request body identifies only the selected Food Object and requested page. It contains `foodObjectId` (integer) and `pageIndex` (nonnegative integer). Food Quantity is removed from the request. The body limit is 4 KiB.
 
-A successful suggestion response contains eight items, or one per Food Object when the runtime catalog contains fewer than eight. Each item contains `foodObjectId`, `names.en`, `names.pl`, and `defaultQuantity`.
+A successful suggestion response contains up to 50 items, or one per Food Object when the runtime catalog contains fewer than 50. Each item contains `foodObjectId`, `names.en`, `names.pl`, and `defaultQuantity`.
 
 A successful target Substitute response contains `pageIndex`, `totalEligibleCount`, `hasMore`, the selected Food Object calculation basis (`foodObjectId`, `names.en`, `names.pl`, `canonicalMacroProfile` with finite protein, carbohydrate, and fat per `100 g` or `100 ml`, `baseUnit`, and exact optional `servingBaseQuantity`), and zero to three candidate items. Each candidate item contains `foodObjectId`, `names.en`, `names.pl`, optional `imageKey`, `canonicalMacroProfile`, `baseUnit`, exact optional `servingBaseQuantity` where applicable, and backend-derived whole `similarityPercent`.
 
@@ -183,7 +183,7 @@ Target stable error codes:
 | --- | --- |
 | Type | Collaboration |
 | Status | Active |
-| Requirements | REQ-013, REQ-018–REQ-024, REQ-077, REQ-108 |
+| Requirements | REQ-013, REQ-018–REQ-024, REQ-077, REQ-108, REQ-110 |
 | Dependencies | ARCH-001, ARCH-002, ARCH-004, ARCH-006, ARCH-008, ARCH-017 |
 
 **Responsibility:** Resolve typed Search Queries into selectable Food Object suggestions.
@@ -191,6 +191,8 @@ Target stable error codes:
 **Participants:** Browser Interaction Module, generated TypeScript client, Fiber Adapter, Suggest Food Objects Module, and PostgreSQL Catalog Loader.
 
 **Runtime behavior:** A focused nonempty Search Query starts a suggestion request. A later query change aborts the stale browser request. Only the latest response can update suggestions. Fiber can continue stale backend work until its deadline because a browser disconnect does not cancel a Fiber handler. The first returned item becomes active. Arrow keys move the active item. Escape closes the list. Tab moves focus. Enter or pointer activation selects the active Food Object.
+
+The panel shows at most eight rows and uses native scrolling without a visible scrollbar. Its height is also limited to the visual viewport bottom minus the Search bottom and a 16px gap. Viewport resize, rotation, and visual-viewport movement recalculate this limit at every width. Directional inner shadows indicate clipped content. Scroll position resets for a new query or reopened panel. Overscroll stays inside the panel, and Arrow keys scroll the active option into view.
 
 Selection replaces the Search Query with the exact returned selected name for the active Interface Language, retains the returned default Food Quantity locally, and requests page index `0` for that Food Object. A Search Query that is empty after ARCH-017 normalization enables no suggestion request. Enter with that value keeps the exact raw value, Search focus, and current interaction state, shows no validation message, and starts no Substitution Search request.
 
@@ -332,7 +334,7 @@ The local Fiber process listens on loopback only. The local POC adds no CORS mec
 
 **Behavior:** Validate UTF-8. Normalize the Search Query and compared name to NFC. Trim and collapse Unicode whitespace to ASCII spaces. Apply Unicode lowercase mapping. Reject a normalized Search Query over 128 Unicode code points. Compute raw Levenshtein distance over Unicode code points.
 
-Assign each name to its first applicable exact-match, full-name-prefix, substring, or fallback tier. Sort in that tier order. Within each tier, sort by increasing raw distance, pinned Go collation for the active Interface Language, and stable Food Object ID. Apply no match threshold. After sorting all candidates, return the first eight, or all candidates if fewer than eight exist.
+Assign each name to its first applicable exact-match, full-name-prefix, substring, or fallback tier. Sort in that tier order. Within each tier, sort by increasing raw distance, pinned Go collation for the active Interface Language, and stable Food Object ID. Apply no match threshold. After sorting all candidates, return the first 50, or all candidates if fewer than 50 exist.
 
 **Quality constraints:** Polish diacritics remain distinct from their base letters. Canonically equivalent Unicode text compares equally. Each candidate receives one tier and one distance calculation. The implementation uses bounded Levenshtein working memory and does not allocate a full distance matrix.
 

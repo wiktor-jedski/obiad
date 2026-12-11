@@ -11,7 +11,7 @@ const PREVIEW_ORIGIN = "http://127.0.0.1:4173";
 const FIBER_ORIGIN = "http://127.0.0.1:8080";
 
 test.describe("real-stack smoke", () => {
-  test("the generated client receives the eight ranked suggestions through the preview /api proxy", async ({
+  test("the generated client receives all seeded ranked suggestions through the preview /api proxy", async ({
     page,
   }) => {
     const bundlePath = process.env.OBIAD_E2E_BROWSER_CLIENT_BUNDLE;
@@ -55,7 +55,9 @@ test.describe("real-stack smoke", () => {
       },
     );
 
-    expect(suggestions.items).toHaveLength(8);
+    expect(suggestions.items).toHaveLength(
+      SEEDED_SUGGESTIONS.en.chicken.length,
+    );
     for (const item of suggestions.items) {
       expect(item.foodObjectId).toBeGreaterThanOrEqual(1);
       expect(item.names.en.length).toBeGreaterThan(0);
