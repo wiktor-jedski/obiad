@@ -39,9 +39,13 @@ def tip_angles(profile, start, end, contact):
     return result
 
 
-def flow(name, color, origin, distance, level, width, angles, flight, *, highlight='#ffd194'):
+def flow(name, color, origin, distance, level, width, angles, flight, *, highlight='#ffd194',
+         ripples=True, parent=None):
     """A tapered ballistic ribbon. Its advancing head and departing tail move with gravity."""
-    x, y, z = origin
+    # A moving spout only changes the path of liquid that has not yet left it.
+    def lip(f):
+        return origin(f) if callable(origin) else origin
+
     start, end = min(angles), max(angles)
     sign = 1 if distance > 0 else -1
     rings, n = 21, 14
@@ -51,7 +55,8 @@ def flow(name, color, origin, distance, level, width, angles, flight, *, highlig
 
     def points(frame):
         lo, hi = max(0, (frame-end)/flight), min(1, (frame-start)/flight)
-        drop = z-level(frame)+.06
+        x, y, z = lip(frame)
+        surface = level(frame)
         for i in range(rings+1):
             if i == 0 and frame < end:
                 # The throat starts just *inside* the level surface. Narrow the
@@ -63,6 +68,8 @@ def flow(name, color, origin, distance, level, width, angles, flight, *, highlig
                     yield (x-sign*.54, y+.55*sqrt(gap)*sin(a), z+.14*(1+cos(a))-.065*gap)
                 continue
             u = (i-1)/(rings-1)*hi if frame < end else lo+(hi-lo)*i/rings
+            x, y, z = lip(frame-flight*u)
+            drop = z-surface+.06
             t = (frame-start-flight*u)/(end-start)
             r = width*(.36 + .64*sqrt(max(0, 4*t*(1-t))))*(1+.07*sin(18*u-frame*.85))
             dx = abs(distance)*(1-(1-u)**2.7)
@@ -75,7 +82,7 @@ def flow(name, color, origin, distance, level, width, angles, flight, *, highlig
                 yield (x + sign*(dx+rx*cos(a)), y + ry*sin(a),
                        z + .34*(1-u)**2 - drop*u*u + rz*cos(a))
 
-    obj = liquid(mesh(name, list(points(start+1)), faces, color, smooth=True))
+    obj = liquid(mesh(name, list(points(start+1)), faces, color, parent=parent, smooth=True))
     obj.data.materials.append(mat(highlight))
     for polygon in obj.data.polygons:
         if polygon.index < rings*n and polygon.index % n == 9:
@@ -90,8 +97,11 @@ def flow(name, color, origin, distance, level, width, angles, flight, *, highlig
             sk.keyframe_insert(data_path='value', frame=k)
     for f, visible in ((start, False), (start+1, True), (end+flight-1, True), (end+flight, False)):
         hidden_at(obj, f, not visible)
+    if not ripples:
+        return
     for i, f0 in enumerate(range(start+flight, end+flight-5, 10)):
-        wave = liquid(tube('Surface ripple', arc(1, .2+i, 4.9+i, 0), .052, '#fff0bd'))
+        x, y, _ = lip(f0-flight)
+        wave = liquid(tube('Surface ripple', arc(1, .2+i, 4.9+i, 0), .052, '#fff0bd', parent))
         for f in range(f0, f0+16):
             t = (f-f0)/15
             key(wave, f, (x+distance, y, level(f)+.015))

@@ -45,12 +45,14 @@ def _growth_ring(root, name, radius, depth, y, color, half=True):
     tube(name, points, .052, color, root)
 
 
-def onion_half_moon(half, i):
+def onion_half_moon(half, i, *, count=5):
+    """Divide the same onion into thinner slices without changing its span."""
     r = 3.42
-    p = group('Half moon', (0, (i-2)*MOON_PITCH, 0), half)
+    pitch = MOON_PITCH*5/count
+    p = group('Half moon', (0, (i-(count-1)/2)*pitch, 0), half)
     half_rings = []
     for j in range(8):
-        y = -.647+1.294*j/7
+        y = (-.647+1.294*j/7)*5/count
         rad = sqrt(r*r-(p.location.y+y)**2)
         half_rings.append([(rad*cos(k*pi/32), y, rad*sin(k*pi/32)) for k in range(33)])
     body = sections('Sweet onion', half_rings, '#fbefca', p, .052)
@@ -58,7 +60,7 @@ def onion_half_moon(half, i):
     for face in body.data.polygons[:2]:
         face.material_index = 1
     for sign in (-1, 1):
-        y = sign*.604
+        y = sign*(.647*5/count-.043)
         rad = sqrt(r*r-(p.location.y+y)**2)
         for k in (.35, .63, .87):
             _growth_ring(p, 'Growth ring', k*rad, .05, y, '#c6a567')

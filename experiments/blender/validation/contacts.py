@@ -26,6 +26,11 @@ def prop(obj, field, default=None):
 
 
 def intentional(frame, a, b, bodies):
+    if 'Meat thermometer' in bodies:
+        needle = a if a.name == 'Probe needle' else b
+        if needle.name == 'Probe needle' and needle.get('insert_into') in bodies:
+            start, end = needle['insertion']
+            return start <= frame <= end
     if 'Chef' in bodies and 'Board' not in bodies:
         # Only the cutting assembly in the stroke lane can meet food.
         blade = a if prop(a, 'body') == 'Chef' else b

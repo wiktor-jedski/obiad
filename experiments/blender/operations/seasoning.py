@@ -46,12 +46,14 @@ def _rock_jar(body, first, last, pepper):
     return poses
 
 
-def shake(pan, occupied, *, pepper):
+def shake(pan, occupied, *, pepper, level=1.44):
     rng = Random(707 if pepper else 706)
     body, holes = shaker(pan, pepper=pepper)
     first = 60 if pepper else 16
     last = first + 23
     poses = _rock_jar(body, first, last, pepper)
+    # A full pot has a shorter drop than a shallow bed of sautéed vegetables.
+    flight = round(11*((14.13-level)/(14.13-1.44))**.5)
     for i, f in enumerate(range(first, last+1)):
         origin, rotation = poses[f]
         # The lowest two perforations discharge as the jar rocks.
@@ -68,18 +70,18 @@ def shake(pan, occupied, *, pepper):
         particle = peppercorn(pan, start) if pepper else salt_crystal(pan, start, i)
         _emit(particle, f)
         particle['inside'] = pan['wall']
-        for dt in range(12):
-            t = dt/11
-            pos = start.lerp(Vector((x, y, 1.44)), t)
+        for dt in range(flight+1):
+            t = dt/flight
+            pos = start.lerp(Vector((x, y, level)), t)
             pos.x -= 2.8*t*(1-t)
             pos.y -= 3.7*t*(1-t)
-            pos.z = start.z-(start.z-1.44)*(.74*t+.26*t*t)
+            pos.z = start.z-(start.z-level)*(.74*t+.26*t*t)
             key(particle, f+dt, pos)
         # Salt dissolves; pepper sinks just beneath the surface.
-        key(particle, f+19, (x, y, .97))
+        key(particle, f+flight+8, (x, y, level-.47))
         if not pepper:
-            scale_at(particle, f+11, (1,)*3)
-            scale_at(particle, f+19, (0,)*3)
+            scale_at(particle, f+flight, (1,)*3)
+            scale_at(particle, f+flight+8, (0,)*3)
 
 
 def _tip_spoon(spoon, heap):

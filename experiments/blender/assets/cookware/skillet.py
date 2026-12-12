@@ -25,7 +25,11 @@ def skillet():
 def hot_oil(pan):
     oil = cyl('Hot oil',(0,0,.535),14.66,.07,'#af7023',.03,pan,n=96)
     oil['role'] = 'liquid'
+    sheens = []
     for j in range(5):
         a = j*1.2+.22
-        tube('Oil sheen', [(13.7*cos(a+t*.055),13.7*sin(a+t*.055),.58) for t in range(7)],
-             .107,'#ffcb60',pan)['role'] = 'liquid'
+        path = [(13.7*cos(a+t*.055), 13.7*sin(a+t*.055), .58) for t in range(7)]
+        sheen = tube('Oil sheen', path, .107, '#ffcb60', pan)
+        sheen['role'] = 'liquid'
+        sheens.append(sheen)
+    return oil, sheens

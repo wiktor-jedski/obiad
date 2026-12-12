@@ -12,10 +12,8 @@ from core.timing import FRAMES
 from effects.liquids import liquid
 
 
-def rinse_water(basket, basket_position):
-    rng = Random(3280)
-    water = translucent('Cool running water', WATER, .64)
-    spray = translucent('Aerated water', '#9ce7f5', .48)
+def tap_jet(water, height_at, start=7, stop=77):
+    """Run from the aerator to a moving surface, including the detached tail."""
     jet = liquid(lathe('Running water', [(0, 0), (.53, 0), (.54, -.09), (.488, -.33),
                                          (.431, -.66), (.419, -.92), (.47, -1.), (0, -1.)],
                        water, (0, .36, 9.55)))
@@ -23,11 +21,19 @@ def rinse_water(basket, basket_position):
         liquid(tube('Stream light', [(x*(1.12-.25*t), y*(1.12-.25*t), -t)
                                      for t in (0, .31, .75, .99)], size, '#c6f5fa', jet))
     for f in FRAMES:
-        head = ease(f, 7, 14)
-        tail = ease(f, 77, 83)
+        head = ease(f, start, start+7)
+        tail = ease(f, stop, stop+6)
         w = (head-tail)*(.95+.048*sin(f*.82))
-        key(jet, f, (0, .36, 9.55-5.96*tail))
-        scale_at(jet, f, (w, w, 5.96*(head-tail)))
+        drop = 9.55-height_at(f)
+        key(jet, f, (0, .36, 9.55-drop*tail))
+        scale_at(jet, f, (w, w, drop*(head-tail)))
+
+
+def rinse_water(basket, basket_position):
+    rng = Random(3280)
+    water = translucent('Cool running water', WATER, .64)
+    spray = translucent('Aerated water', '#9ce7f5', .48)
+    tap_jet(water, lambda _: 3.59)
     # Impact fans into the gaps, below a broken crown of glinting spray.
     splash = liquid(ball('Splash', (0, .36, 4.02), (1.03, .86, .28), spray))
     for f in range(12, 86):

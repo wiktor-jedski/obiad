@@ -18,14 +18,14 @@ from core.primitives import group
 from core.timing import LAST
 
 
-def _station():
+def station():
     """Both views use the same fixed framing for board work."""
     board()
     camera((.5, 0, 3.14), 47, 35, 12)
     return knife()
 
 
-def _draw(tool, strokes, lift, *, initial_chops=0):
+def draw(tool, strokes, lift, *, initial_chops=0):
     """The edge meets the board at the stroke frame. Move to the next lane only when clear."""
     x = -1.9
     for i, (hit, lane, period) in enumerate(strokes):
@@ -42,7 +42,7 @@ def _draw(tool, strokes, lift, *, initial_chops=0):
             key(tool, LAST, (x-1, lane+1, height))
 
 
-def _spread(piece, hit, gap, tilt, low=0., delay=0, fan=0.):
+def spread(piece, hit, gap, tilt, low=0., delay=0, fan=0.):
     """Clear the edge, then tip back to expose the vertical section."""
     x, y, z = piece.location
     rear = max((child.matrix_basis @ v.co).y for child in piece.children
@@ -54,19 +54,19 @@ def _spread(piece, hit, gap, tilt, low=0., delay=0, fan=0.):
 
 
 def mushrooms(view):
-    tool = _station()
+    tool = station()
     strikes = [(15+17*i, i+1., 17) for i in range(5)]
-    _draw(tool, strikes, 6.1)
+    draw(tool, strikes, 6.1)
     for x in (-5.45, 1.65):
         for i in range(6):
             piece, low = mushroom_section((x, .5+i, 0), i)
             hit = strikes[min(i, 4)][0]
             fan = (1 if x > 0 else -1)*(5-i)*1.23
-            _spread(piece, hit, (5-i)*1.91, min(.65, (5-i)*.37), low, 2 if i == 5 else 0, fan)
+            spread(piece, hit, (5-i)*1.91, min(.65, (5-i)*.37), low, 2 if i == 5 else 0, fan)
 
 
 def half_moons(view):
-    tool = _station()
+    tool = station()
     strikes = [(10, 0, 13)]
     for side, first in [(-1, 32), (1, 69)]:
         row = side*5.15
@@ -80,27 +80,27 @@ def half_moons(view):
                 key(half, frame, (x, row*cos(a)+side*.08*(1-t), 3.3*abs(sin(a))), (a, 0, 0))
             for i in range(5):
                 piece = onion_half_moon(half, i)
-                _spread(piece, cuts[min(3, i)], (4-i)*.82, min(.34, (4-i)*.21),
+                spread(piece, cuts[min(3, i)], (4-i)*.82, min(.34, (4-i)*.21),
                         fan=(1 if x > 0 else -1)*(4-i)*1.15)
-    _draw(tool, strikes, 7.35, initial_chops=1)
+    draw(tool, strikes, 7.35, initial_chops=1)
 
 
 def rounds(view):
-    tool = _station()
+    tool = station()
     strikes = [(11+i*12, -1.2+i*1.1, 12) for i in range(8)]
-    _draw(tool, strikes, 4.7)
+    draw(tool, strikes, 4.7)
     for column, x in enumerate((-6.35, -2.13, 2.12)):
         leek = column == 2
         for i in range(9):
             piece = vegetable_round((x, -1.75+1.1*i, 0), i, leek=leek)
-            _spread(piece, strikes[min(7, i)][0], 1.09*(8-i), min(.56, (8-i)*.24),
+            spread(piece, strikes[min(7, i)][0], 1.09*(8-i), min(.56, (8-i)*.24),
                     fan=(column-1)*(8-i)*.73)
 
 
 def chop(view):
-    tool = _station()
+    tool = station()
     strikes = [(12+i*11, -.4+i*DICE_PITCH, 11) for i in range(8)]
-    _draw(tool, strikes, 5.85, initial_chops=len(strikes))
+    draw(tool, strikes, 5.85, initial_chops=len(strikes))
     for x, y, width, onion, color in [(-4.55, -.4, 3.6, True, '#cf80ac'),
                                       (2.1, -.4, 1.65, False, '#fff1cb'),
                                       (2.4, 5., 1.62, False, '#ffebc5')]:

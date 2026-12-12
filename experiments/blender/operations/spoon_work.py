@@ -30,11 +30,19 @@ def taste(stock, level_at, sample_color, *, start, add_sample=None):
 
 
 def stir(surface, start, finish):
+    spoon = stirring_spoon(start, finish, height=surface.location.z+.07)
+    for f in FRAMES:
+        key(surface, f, rot=(0, 0, tau*ease(f, start+3, finish+4)))
+    return spoon
+
+
+def stirring_spoon(start, finish, *, height, path=(1.79, 1.73), turns=1, retreat=(1.7, 4.53)):
+    """Lower the paddle, follow an ellipse at working depth, and lift clear."""
     spoon = wooden_spoon()
     for f in FRAMES:
         u = ease(f, start, finish)
         reach, leave = ease(f, start-16, start+3), ease(f, finish-3, finish+8)
-        a = tau*u-.2
-        key(surface, f, rot=(0, 0, tau*ease(f, start+3, finish+4)))
-        key(spoon, f, ((1.79+1.7*(1-reach+leave))*cos(a), 1.73*sin(a),
-                       surface.location.z+.07+4.53*(1-reach+leave)), (0, .09*cos(a), .15+.26*sin(a)))
+        a = tau*turns*u-.2
+        key(spoon, f, ((path[0]+retreat[0]*(1-reach+leave))*cos(a), path[1]*sin(a),
+                       height+retreat[1]*(1-reach+leave)), (0, .09*cos(a), .15+.26*sin(a)))
+    return spoon

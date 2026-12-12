@@ -6,7 +6,7 @@ from typing import NamedTuple
 import numpy as np
 
 from core.materials import linear, mat
-from core.primitives import box, group, mesh
+from core.primitives import box, group, mesh, sections
 
 
 class Leaf(NamedTuple):
@@ -75,9 +75,9 @@ def _tint(obj, rgb):
     colors.data.foreach_set('color', np.tile(rgb.astype('f').ravel(), 2))
 
 
-def _blade(parent, i, material):
+def _blade(parent, i, material, *, seasoned, grid=None):
     spec = LEAVES[i]
-    t, u = np.mgrid[0:1:161j, -1:1:49j]
+    t, u = np.mgrid[0:1:161j, -1:1:49j] if grid is None else grid
     s, y, mid, half = _surface(i, t, u)
     edge = np.abs(u)
     # Forks curve outwards from a broad, tapering white midrib.
@@ -95,9 +95,10 @@ def _blade(parent, i, material):
                       t*1.65 + .25*edge + .12*wrinkles)
     blade_color = _mix(blade_color, np.array(linear('#e4e67e')), .65*branches + .1*wrinkles)
     colors = _mix(blade_color, np.array(linear('#fff2c9')), ridge*(1-.62*t))
-    # Small transfers of seasoning on the outside as well as the cut edges.
-    stain = np.sin(s*2.3 + y) + np.cos(edge*19 - s*.7) + .72*np.sin(9*s+12*u)
-    colors = _mix(colors, np.array(linear('#cc4417')), 1.53*(stain - 1.71) * (edge > .42))
+    if seasoned:
+        # Small transfers of seasoning on the outside as well as the cut edges.
+        stain = np.sin(s*2.3 + y) + np.cos(edge*19 - s*.7) + .72*np.sin(9*s+12*u)
+        colors = _mix(colors, np.array(linear('#cc4417')), 1.53*(stain - 1.71) * (edge > .42))
     _tint(leaf, colors)
     return leaf, points
 
@@ -144,10 +145,15 @@ def _matchstick(parent, i, j, s, y, angle, strip):
 
 def leaf(parent, i, material, *, stuffed=True):
     """Build a blade and its optional filling as sheets sharing a neutral fibre."""
-    sheets = [_blade(parent, i, material)]
+    sheets = [_blade(parent, i, material, seasoned=stuffed)]
     if not stuffed:
         return sheets
-    sheets.append(_stuffing(parent, i, material))
+    return sheets + filling(parent, i, material)
+
+
+def filling(parent, i, material):
+    """Seasoned vegetables on a layer, independent of the leaf for tucking."""
+    sheets = [_stuffing(parent, i, material)]
     spec = LEAVES[i]
     for j, (t, y, angle, strip) in enumerate((
         (.21, -.63, -.38, _CARROT), (.26, .63, -.39, _RADISH),
@@ -169,10 +175,40 @@ def tissue_material():
     return material
 
 
-def napa_quarter(loc):
-    """Return the heel assembly and the sheets of each stuffed leaf, inside out."""
-    root = group('Stuffed napa quarter', loc)
+def napa_quarter(loc, *, stuffed=True):
+    """Return the heel assembly and the sheets of each brined leaf, inside out."""
+    root = group('Stuffed napa quarter' if stuffed else 'Salted napa quarter', loc)
     heel = box('Cut heel', (.12, 0, 1.56), (1.26, 2.74, 3.09), '#eee6b5', .41, root)
     heel['role'] = 'soft'
     material = tissue_material()
-    return root, [leaf(root, i, material) for i in range(len(LEAVES))]
+    return root, [leaf(root, i, material, stuffed=stuffed) for i in range(len(LEAVES))]
+
+
+def fresh_quarter():
+    """A ninety-degree sector of a tight head, axis along X at the cut heel.
+
+    The leaves use the same tissue, veins and lengths as the brined quarter.
+    Before wilting, their margins meet at the two radial cut planes.
+    """
+    root = group('Fresh napa quarter')
+    grid = np.mgrid[0:1:101j, -1:1:33j]
+    azimuth = np.tile(grid[1].ravel(), 2) * pi/4
+    material = tissue_material()
+    blades = []
+    for i, spec in enumerate(LEAVES):
+        blade, (s, _, h) = _blade(root, i, material, seasoned=False, grid=grid)
+        # The tightly overlapping tips turn back toward the core.
+        t = s/spec.length
+        belly = .93 + .23*np.sin(np.minimum(.76*pi, s*.104))
+        radius = ((spec.radius+.14)*belly - .32*np.tanh(3.1*h))*np.sqrt(1-.93*t**9)
+        angle = azimuth * (1-(.11+.086*np.sin(s*3))*t**16)
+        tip = .42*t**10*np.sin(9*azimuth+i)
+        xyz = np.column_stack((s+tip, radius*np.sin(angle), -radius*np.cos(angle)))
+        blade.data.vertices.foreach_set('co', xyz.astype('f').ravel())
+        blades.append((blade, xyz))
+    heel = sections('Napa stem', [
+        [(x, 0, 0), *((x, r*np.sin(a), -r*np.cos(a)) for a in np.linspace(-pi/4, pi/4, 17))]
+        for x, r in ((-.79, 2.61), (-.55, 2.94), (.38, 3.27))
+    ], '#f2e7b6', root, .075)
+    heel['role'] = 'soft'
+    return root, blades

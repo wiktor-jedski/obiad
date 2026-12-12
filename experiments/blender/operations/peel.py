@@ -1,0 +1,113 @@
+"""Peel loose onion skins by hand or draw a swivel peeler along a row of roots."""
+
+from math import cos, pi, sin, tau
+
+from assets.cookware.board import board
+from assets.ingredients.peels import (
+    CARROT,
+    CELERIAC,
+    COPPER,
+    ONION_R,
+    POTATO,
+    onion,
+    skin,
+)
+from assets.utensils.peeler import peeler
+from core.camera import camera
+from core.motion import ease, key
+from core.timing import LAST
+
+
+def _release(sheet, uv, start, duration, position):
+    """Interpolate adjacent poses instead of adding several deformations together."""
+    sheet.shape_key_add(name='Attached')
+    for i in range(1, duration+1):
+        frame = start+i
+        pose = sheet.shape_key_add(name=f'Peel {i}')
+        for vertex, (t, s) in zip(pose.data, uv):
+            vertex.co = position(t, s, i/duration)
+        pose.value = 0
+        pose.keyframe_insert(data_path='value', frame=frame-1)
+        pose.value = 1
+        pose.keyframe_insert(data_path='value', frame=frame)
+        if i < duration:
+            pose.value = 0
+            pose.keyframe_insert(data_path='value', frame=frame+1)
+
+
+def _paper(body, angle, start):
+    def position(t, s, phase=0.):
+        # Lift the outer skin from the neck down, turning out one tapered flap at a time.
+        a = pi*(.004+.973*t)
+        opened = ease(phase, t*.58, .42+t*.58)
+        r = (ONION_R+.095)*sin(a)
+        x = r*cos(s*pi/4)
+        y = r*sin(s*pi/4)
+        z = max(.08, ONION_R+(ONION_R+.095)*cos(a))
+        if t < .09:
+            z += .84*(1-t/.09)
+        curl = .5+.5*cos(start*2.7)
+        reach = 3.64+(6.5-2*curl)*(1-t)
+        if cos(angle)*body.location.x < 0:
+            reach -= (4.1-1.6*curl)*(1-t)*cos(angle)**2
+        x += (reach-x)*opened + 1.6*sin(pi*opened)
+        y += (sin(a*3+angle)*.33+s*.64+1.4*cos(start)*(1-t))*opened
+        z += (.09+.6*s*s+(.5+2.7*curl)*(1-t)**6+.12*sin(5*a)**2-z)*opened + .82*sin(opened*pi)
+        return x*cos(angle)-y*sin(angle), x*sin(angle)+y*cos(angle), z
+
+    sheet, uv = skin('Onion skin', body, COPPER, position)
+    _release(sheet, uv, start, 21, position)
+
+
+def peel_onions(view):
+    board()
+    for side, first in ((-1, 3), (1, 43)):
+        bulb = onion(side*6.7, 0)
+        for i in range(8):
+            _paper(bulb, side*(i+.5)*pi/4-pi/2, first+4*i)
+    camera((0, 0, 1.95), 45, 50 if view == 'main' else 68)
+
+
+def _ribbon(body, root, side, start, duration):
+    def position(t, s, phase=0.):
+        # Draw the free length forward in a loop; leave the uncut end on the root.
+        a = (side+s)*pi/2
+        x, y, z = root.surface(.002+t*.996, a, .065)
+        z = max(.08, z)
+        free = ease(phase, .72*t, .72*t+.28)
+        skew = sin(side*4.4+body.location.x)
+        angle = tau*((.91+.25*skew)*t+.12*side)
+        target_x = side*(.47*root.radius+.7)+s*root.radius*.55+skew*(1.9*t-.95)
+        target_y = -root.length*.5-3.54+(1.15+.46*t)*cos(angle)+1.4*skew
+        target_z = .09+(1.02+.46*t)*(1+sin(angle))+.31*s*s
+        lift = (root.radius+.4)*sin(free*pi)
+        x += (target_x-x)*free
+        y += (target_y-y)*free
+        z += (target_z-z)*free+lift
+        return x, y, z
+
+    sheet, uv = skin('Vegetable peel', body, root.shades, position)
+    _release(sheet, uv, start, duration, position)
+
+
+def peel_roots(view):
+    board()
+    tool = peeler()
+    for column, (root, x) in enumerate(((CARROT, -14), (CARROT, -8.67), (POTATO, -1.32), (CELERIAC, 9.16))):
+        body = root.peeled(x, 2.45)
+        start = 6+column*24
+        for side in (-1.5, -.5, .5, 1.5):
+            _ribbon(body, root, side, start, 21)
+        key(tool, start-4, (x, 6.55, 10.1), (.24, 0, -.99))
+        for i in range(31):
+            t = .065+.87*i/30
+            # Support the full blade thickness on the steep ends of each vegetable.
+            _, z, y = root.cross_section(t)
+            edge = t-.006 if root.taper else t+max(-.006, min(.006, .5-t))
+            crown = root.cross_section(edge)[0]
+            angle = -.31+.25*t
+            key(tool, start+i/2, (x, body.location.y+y, z+crown+.092), (angle, 0, 0))
+        key(tool, start+18, (x, -2.8, 10.7), (.14, 0, -.36))
+    key(tool, 101, (16, 5, 9.75), (.74, 0, 0))
+    key(tool, LAST, (16, 5.6, .05), (1.044, 0, 0))
+    camera((0, 0, 4.2), 49, 51 if view == 'main' else 64, 5)

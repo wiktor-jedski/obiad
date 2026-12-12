@@ -12,7 +12,17 @@ BONE = '#ffe3b5'
 LABELS = 'ABCD'
 
 
-def portion(name, owner=None, *, sides=None, roasted=False, tear=False):
+def ridge(i, x, y):
+    """Local half-thickness and bone relief, including the straight grip patches."""
+    wave = cos(pi*x/1.7 + .13*sin(i+y*.8))
+    edge = max(0, abs(x)-4.3, abs(y)-4.1)
+    h = HALF - .24*(1-wave) - .055*(1+sin(y*2+i+x)) - .83*edge**2
+    if abs(y)<3.8 and wave>.92:
+        h = HALF
+    return h, wave
+
+
+def portion(name, owner=None, *, sides=None, roasted=False, tear=False, seasoned=True):
     i = LABELS.index(name)
     rib = group('Portion '+name, parent=owner)
     rib['body'] = rib.name
@@ -32,12 +42,7 @@ def portion(name, owner=None, *, sides=None, roasted=False, tear=False):
     def surface(u, v, side=1):
         x = (u-18)*5.1/18
         y = (v-12)*.41
-        wave = cos(pi*x/1.7 + .13*sin(i+y*.8))
-        edge = max(0, abs(x)-4.3, abs(y)-4.1)
-        h = HALF - .24*(1-wave) - .055*(1+sin(y*2+i+x)) - .83*edge**2
-        # Keep contact patches on both faces and the sides straight at the grip.
-        if abs(y)<3.8 and wave>.92:
-            h = HALF
+        h, wave = ridge(i, x, y)
         if u == cut_x and tear:
             x += .16*sin(2.2*v)
         if v == cut_y and tear:
@@ -110,6 +115,8 @@ def portion(name, owner=None, *, sides=None, roasted=False, tear=False):
                 color = ('#f2b078' if roasted else '#ffc7a6') if side>0 else '#893720'
                 tube('Marbling', points, .185 if side>0 else .16, color,
                      bite if bite and side>0 and j==30 and lo==2 else rib)
+    if not seasoned:
+        return rib, bite
     for side in (-1,1):
         for j in range(25):
             u,v = rng.uniform(2,34),rng.uniform(1,23)

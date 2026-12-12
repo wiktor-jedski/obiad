@@ -3,7 +3,8 @@
 from recipes import kimchi, mushroom_soup, roasted_ribs, shopska, snert
 
 MEALS = {3: kimchi, 19: roasted_ribs, 113: shopska, 280: mushroom_soup, 377: snert}
-STEPS = {f'{meal}-{number}': step for meal, recipe in MEALS.items() for number, step in recipe.STEPS.items()}
+STEPS = {f'{meal}-{number}': recipe.STEPS[number]
+         for meal, recipe in MEALS.items() for number in sorted(recipe.STEPS)}
 
 
 def shots():

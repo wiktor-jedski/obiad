@@ -14,15 +14,21 @@ from effects.liquids import horizontal_cut, liquid
 from operations.pour import flow, tip
 
 
+def jug_pour(lip, level, *, start=21, end=82, flight=5, contact=26, offset=8.1,
+             width=1.04, color=WATER):
+    """Pour from a graduated jug into a surface at level(frame), in world coordinates."""
+    jug = measuring_jug()
+    plane = horizontal_cut('Jug water', [(0, -DEPTH), *INTERIOR, (0, 0)], color, jug)
+    angles = tip(jug, plane, INTERIOR, lip, radians(contact), start, end,
+                 approach=2, retreat=(end+flight, LAST), offset=offset)
+    flow('Water jet', color, lip, -3.1, level, width, angles, flight, highlight='#b0e6f4')
+    return jug
+
+
 def pour_water(view, *, prepare, final_level):
     pan = pot(-5.3)
     prepare(pan)
-    jug = measuring_jug()
-    plane = horizontal_cut('Jug water', [(0, -DEPTH), *INTERIOR, (0, 0)], WATER, jug)
     start, end, flight = 21, 82, 5
-    lip = (-.53, -.55, 16.65)
-    angles = tip(jug, plane, INTERIOR, lip, radians(26), start, end,
-                 approach=2, retreat=(end+flight, LAST), offset=8.1)
 
     def level(f):
         return 1.12 + (final_level-1.12)*ease(f, start+flight, end+flight)
@@ -38,5 +44,5 @@ def pour_water(view, *, prepare, final_level):
         scale_at(broth, f, (1, 1, h-.95))
         for obj in [meniscus, *glints]:
             key(obj, f, (0, 0, h+.025))
-    flow('Water jet', WATER, lip, -3.1, level, 1.04, angles, flight, highlight='#b0e6f4')
+    jug_pour((-.53, -.55, 16.65), level, start=start, end=end, flight=flight)
     camera((.15, 0, 9.18), 46, 53 if view == 'main' else 60)

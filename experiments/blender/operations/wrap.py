@@ -46,6 +46,16 @@ def fold_leaf(sheets, radius, start, end, *, hinge=9.5, axis_z=AXIS_Z):
             keys.keyframe_insert('eval_time', frame=frame)
 
 
+def folded_quarter(loc):
+    """Bake the last pose of the wrap, including all of the filling."""
+    root, leaves = napa_quarter(loc)
+    for spec, sheets in zip(LEAVES, leaves, strict=True):
+        for obj, points in sheets:
+            coords = _fold(points, spec.radius, pi, 9.5, AXIS_Z)
+            obj.data.vertices.foreach_set('co', coords.astype('f').ravel())
+    return root
+
+
 def wrap(view):
     board()
     _, leaves = napa_quarter((-14.4, 0, 0))

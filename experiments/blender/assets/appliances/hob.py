@@ -65,6 +65,7 @@ def _temperature_control(plate):
 def hob(pan, heat: Heat):
     """Place the plate under the pan, showing the dial only for a heat change."""
     plate = group('Hotplate', pan.location)
+    plate.location.z += pan.get('base', 0.)
     cyl('Cast iron', (0, 0, -PLATE_HEIGHT/2), PLATE_RADIUS, PLATE_HEIGHT, '#43565d', .32, plate, n=96)
     ring = _heating_element(heat)
     tube('Heating element', arc(ELEMENT_RADIUS, 0, tau, ELEMENT_Z, 96), ELEMENT_WIRE_RADIUS, ring, plate)

@@ -36,18 +36,27 @@ def oil(pan, *, origin=None):
             key(glint, f, (0, 0, h+.025), (0, 0, hot*.09*sin(i+f*.23)))
             size = growth*(1+hot*.037*sin(i+f*.21))
             scale_at(glint, f, (size, size, size*.64))
-    if not pour:
-        return
+    if pour:
+        drizzle(origin, height, color=oil_mat, ripples=True)
+
+
+def drizzle(origin, height, *, start=16, end=63, flight=5, width=.67, travel=0., travel_x=0.,
+            color=GOLD, ripples=False):
+    """Sweep the cruet over a surface. The stream lands 3 cm left of the spout."""
+    def spout(f):
+        t = ease(f, start, end)-.5
+        x, y, z = origin
+        return x+travel_x*t, y+travel*t, z
 
     bottle = oil_cruet()
-    start, end, flight = 16, 63, 5
     angles = {}
     for f in FRAMES:
         reach, leave = ease(f, 1, start), ease(f, end, 98)
         angle = radians(87*reach + 23*ease(f, start, end) - 110*leave)
-        x, y, z = origin
+        x, y, z = spout(f)
         key(bottle, f, (x+15.3*(1-reach+leave), y+4.4*(1-reach+leave),
                         z+2.48*(1-reach+leave)), (0, -angle, 0))
         if start <= f <= end:
             angles[f] = pi/2
-    flow('Oil stream', oil_mat, origin, -3., height, .67, angles, flight)
+    flow('Oil stream', color, spout, -3., height, width, angles, flight, ripples=ripples)
+    return bottle

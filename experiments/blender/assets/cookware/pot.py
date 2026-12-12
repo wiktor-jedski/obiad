@@ -9,6 +9,7 @@ from core.primitives import arc, group, lathe, tube
 
 POT_R = 9.0
 POT_FLOOR = .52
+STOCK_FLOOR = -6.1
 RIM = 6.23
 INTERIOR = [(8.64, POT_FLOOR), (8.91, .65), (POT_R, .92), (POT_R, RIM)]
 CAPACITY_ML = capacity(INTERIOR)
@@ -17,10 +18,25 @@ HANDLE = [(8.92, -2.13), (11.4, -2.13), (11.91, -1.96), (12.2, -1.52),
 
 
 def pot(x):
+    return _enamel(x, INTERIOR)
+
+
+def stockpot(x):
+    """Deep stockpot with the same lid seat and handle heights as the shallow pot."""
+    extra = POT_FLOOR-STOCK_FLOOR
+    return _enamel(x, [(r, h-extra) for r, h in INTERIOR[:-1]] + [INTERIOR[-1]])
+
+
+def _enamel(x, interior):
     body = group('Enamel pot', (x, 0, 0))
-    shell = lathe('Pot wall', [(0, 0), (8.35, 0), (8.82, .09), (9.17, .35), (9.35, .9),
-                               (9.35, 6.1), (9.29, RIM), *reversed(INTERIOR), (0, POT_FLOOR)], ENAMEL, parent=body)
-    shell['cavity'] = INTERIOR
+    floor = interior[0][1]
+    base = floor-POT_FLOOR
+    body['base'] = base
+    body['floor'] = floor
+    profile = [(0, base), (8.35, base), (8.82, base+.09), (9.17, base+.35), (9.35, base+.9),
+               (9.35, 6.1), (9.29, RIM), *reversed(interior), (0, floor)]
+    shell = lathe('Pot wall', profile, ENAMEL, parent=body)
+    shell['cavity'] = interior
     body['wall'] = shell.name
     shell.data.materials.append(mat('#ffe6bd'))
     for p in shell.data.polygons:

@@ -48,10 +48,11 @@ def _settle(cuts):
             t = min(1., (land-f)/16)
             queue = max(0, land-f-16)*3.25
             key(root, f, (x, y, z+queue+52*t*(1.3-.3*t)), (rx+t, ry, rz+2.25*t))
+    return settled
 
 
-def combine_cuts(shell, layers, *, seed=113):
-    """Cycle cut builders over each layer's sites. Only the base layer starts settled."""
+def combine_cuts(shell, layers, *, seed=113, dropping=True):
+    """Build the pile, optionally animating the upper layers, and return its support surfaces."""
     rng = Random(seed)
     cuts = []
     falling = 0
@@ -63,11 +64,11 @@ def combine_cuts(shell, layers, *, seed=113):
             root.rotation_euler = (rng.uniform(-.53, .53), rng.uniform(-.43, .43), rng.uniform(-pi, pi))
             make(root)
             land = None
-            if layer:
+            if layer and dropping:
                 land = 17 + round(2.26*falling)
                 falling += 1
             cuts.append((root, land))
-    _settle(cuts)
+    return _settle(cuts)
 
 
 def combine(view, *, layers):
