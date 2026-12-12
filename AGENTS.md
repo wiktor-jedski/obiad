@@ -121,6 +121,12 @@ Do not commit generated artifacts or local caches.
 
 ## Agent skills
 
+### Recipe animations
+
+Use Blender only. Read `docs/implementation/animations/blender-agent-rules.md` before work.
+Search `experiments/blender/assets/`, `operations/` and `effects/` by object, action and state. These sources are the library. Do not generate a catalog.
+Assign each shared asset to one agent. Compose steps in `recipes/`. Check all affected shots as specified in `experiments/blender/pilot.md`.
+
 ### Issue tracker
 
 Issues and PRDs are tracked as local Markdown entries in `docs/implementation/issue-tracker.md`; its conventions are documented in that file.
