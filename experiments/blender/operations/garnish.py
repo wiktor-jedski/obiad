@@ -37,7 +37,7 @@ def _settle(shell, surfaces, pieces):
         piece.location.z = Surface.evaluated(piece, graph).drop(FLOOR, surfaces)
 
 
-def _fall(piece, release, duration, start, rotation, *, delay=0, push=.18):
+def drop_piece(piece, release, duration, start, rotation, *, delay=0, push=.18):
     """Constant horizontal velocity, accelerating descent; finish tumbling before contact."""
     piece['land'] = release+duration
     end = piece.location.copy()
@@ -76,10 +76,10 @@ def salt(shell, surfaces, animate):
         for piece, f, start in grains:
             hidden_at(piece, f-1, True)
             hidden_at(piece, f, False)
-            _fall(piece, f, 8, start, (.4, .2, f*.71-1.6), push=.56)
+            drop_piece(piece, f, 8, start, (.4, .2, f*.71-1.6), push=.56)
 
 
-def _top(surfaces, x, y):
+def pile_top(surfaces, x, y):
     hits = [(Vector((x, y, FLOOR)), Vector((0, 0, 1)))]
     for s in surfaces:
         if s.lo[0] <= x <= s.hi[0] and s.lo[1] <= y <= s.hi[1]:
@@ -97,7 +97,7 @@ def olive_oil(shell, surfaces, animate):
     contacts = {}
     for f in range(start, end+1):
         t = ease(f, start, end)-.5
-        pt, normal = _top(surfaces, origin[0]-3+dx*t, origin[1]+dy*t)
+        pt, normal = pile_top(surfaces, origin[0]-3+dx*t, origin[1]+dy*t)
         contacts[f+flight] = pt.z
         if f%2 or abs(normal.z) < .33:
             continue
@@ -129,7 +129,7 @@ def crumble(shell, surfaces, animate):
     _settle(shell, surfaces, [piece for piece, *_ in curds])
     if animate:
         for piece, f, start, row in curds:
-            _fall(piece, f, 9, start, (0, 0, 0), delay=4, push=.3)
+            drop_piece(piece, f, 9, start, (0, 0, 0), delay=4, push=.3)
             for k in range(1, f):
                 # The slab opens along its fault lines just before each edge breaks away.
                 closed = 1-ease(k, max(1, f-24), f)
@@ -171,7 +171,7 @@ def scatter(shell, surfaces, animate):
     if animate:
         _depart(tray)
         for leaf, f, p, column, y, angle in leaves:
-            _fall(leaf, f, 8, p, (0, poses[f][1], angle))
+            drop_piece(leaf, f, 8, p, (0, poses[f][1], angle))
             for k in range(1, f):
                 key(leaf, k, board_point(k, f, column, y), (0, poses[k][1], angle))
 

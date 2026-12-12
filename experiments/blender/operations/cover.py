@@ -15,12 +15,12 @@ from operations.pour import flow, tip
 
 
 def jug_pour(lip, level, *, start=21, end=82, flight=5, contact=26, offset=8.1,
-             width=1.04, color=WATER):
+             width=1.04, color=WATER, approach=2):
     """Pour from a graduated jug into a surface at level(frame), in world coordinates."""
     jug = measuring_jug()
     plane = horizontal_cut('Jug water', [(0, -DEPTH), *INTERIOR, (0, 0)], color, jug)
     angles = tip(jug, plane, INTERIOR, lip, radians(contact), start, end,
-                 approach=2, retreat=(end+flight, LAST), offset=offset)
+                 approach=approach, retreat=(end+flight, LAST), offset=offset)
     flow('Water jet', color, lip, -3.1, level, width, angles, flight, highlight='#b0e6f4')
     return jug
 

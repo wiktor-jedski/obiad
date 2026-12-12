@@ -11,8 +11,11 @@ REST_RADIUS = 15.1
 
 def skillet():
     pan = group('Frying pan')
-    lathe('Skillet', [(0,0),(14,0),(15,.12),(16,.67),(17.65,3.8),(17.7,4.2),
-                      (17.35,4.2),(17.23,3.92),(15.6,1),(15,.53),(14,FLOOR),(0,FLOOR)], INK, parent=pan)
+    interior = [(14, FLOOR), (15, .53), (15.6, 1), (17.23, 3.92)]
+    wall = lathe('Skillet', [(0, 0), (14, 0), (15, .12), (16, .67), (17.65, 3.8), (17.7, 4.2),
+                             (17.35, 4.2), *reversed(interior), (0, FLOOR)], INK, parent=pan)
+    wall['cavity'] = [*interior, (17.22, 4.23), (17.32, 4.37)]
+    pan['wall'] = wall.name
     lathe('Rolled rim', [(17.22,4),(17.67,4),(17.78,4.26),(17.65,4.37),
                          (17.32,4.37),(17.22,4.23),(17.22,4)], STEEL, parent=pan)
     box('Socket',(0,18,3.65),(3,3.8,1.3),STEEL,.45,pan)

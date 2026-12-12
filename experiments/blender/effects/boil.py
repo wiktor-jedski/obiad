@@ -9,14 +9,14 @@ from effects.liquids import liquid
 from effects.simmer import ripple
 
 
-def rolling_boil(surface, start, stop):
+def rolling_boil(surface, start, stop, *, color='#d5d95e'):
     rng = Random(573)
     for i in range(13):
         a = i*tau/13
         x, y = 7.61*cos(a), 7.61*sin(a)
         size = rng.uniform(.47, .83)
         root = liquid(group('Rolling boil', (x, y, 0), surface))
-        ball('Stock bubble', (0, 0, -.09), (size, size, size*.89), '#d5d95e', root)
+        ball('Stock bubble', (0, 0, -.09), (size, size, size*.89), color, root)
         tube('Boil glint', arc(size*.69, 1.97, 3.69, size*.5, 10), .061, '#fffad5', root)
         for f0 in range(start+i%5*3, stop, 18):
             for k, s in ((0, 0), (6, .8), (9, 1), (10, 0)):

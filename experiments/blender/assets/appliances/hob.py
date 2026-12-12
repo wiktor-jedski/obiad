@@ -23,25 +23,31 @@ class Heat(Enum):
     TO_MEDIUM = auto()
     MEDIUM = auto()
     TO_LOW = auto()
+    TO_MEDIUM_LOW = auto()
+    MEDIUM_LOW = auto()
+    LOW = auto()
 
 
 def _heating_element(heat):
+    medium_low = heat in (Heat.TO_MEDIUM_LOW, Heat.MEDIUM_LOW)
+    target = .57 if medium_low else .17 if heat is Heat.LOW else 1.
+    color = '#dd6028' if medium_low else '#be4820' if heat is Heat.LOW else '#ff7528'
     if heat is Heat.TO_LOW:
         ring = tint('#be4820', [(12, '#ff7528'), (45, '#be4820')])
-    elif heat is Heat.TO_MEDIUM:
-        ring = tint('#ff7528', [(31, '#536167'), (63, '#ff7528')])
+    elif heat in (Heat.TO_MEDIUM, Heat.TO_MEDIUM_LOW):
+        ring = tint(color, [(31, '#536167'), (63, color)])
     else:
-        ring = mat('#ff7528').copy()
+        ring = mat(color).copy()
     shader = ring.node_tree.nodes.get('Principled BSDF')
     shader.inputs['Emission Color'].default_value = linear('#ff6e19')
     power = shader.inputs['Emission Strength']
     for f in FRAMES[::4]:
         if heat is Heat.TO_LOW:
             strength = 1-.83*ease(f, 12, 45)
-        elif heat is Heat.TO_MEDIUM:
-            strength = ease(f, 32, 63)
+        elif heat in (Heat.TO_MEDIUM, Heat.TO_MEDIUM_LOW):
+            strength = target*ease(f, 32, 63)
         else:
-            strength = 1
+            strength = target
         power.default_value = (.86+.2*cos(f*.24)) * strength
         power.keyframe_insert(data_path='default_value', frame=f)
     return ring
@@ -70,9 +76,10 @@ def hob(pan, heat: Heat):
     ring = _heating_element(heat)
     tube('Heating element', arc(ELEMENT_RADIUS, 0, tau, ELEMENT_Z, 96), ELEMENT_WIRE_RADIUS, ring, plate)
     tube('Hotplate trim', arc(10.3, 0, tau, -.77, 96), .105, STEEL, plate)
-    if heat is not Heat.MEDIUM:
+    if heat in (Heat.TO_MEDIUM, Heat.TO_LOW, Heat.TO_MEDIUM_LOW):
         dial = _temperature_control(plate)
         low = heat is Heat.TO_LOW
         key(dial, 12 if low else 30, rot=(0, 0, 0 if low else 2*DIAL_INCREMENT))
-        key(dial, 45 if low else 62, rot=(0, 0, DIAL_INCREMENT if low else 0))
+        mark = 1 if low else .5 if heat is Heat.TO_MEDIUM_LOW else 0
+        key(dial, 45 if low else 62, rot=(0, 0, mark*DIAL_INCREMENT))
     return plate

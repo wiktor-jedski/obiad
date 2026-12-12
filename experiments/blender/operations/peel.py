@@ -35,7 +35,7 @@ def _release(sheet, uv, start, duration, position):
             pose.keyframe_insert(data_path='value', frame=frame+1)
 
 
-def _paper(body, angle, start):
+def _paper(body, angle, start, duration):
     def position(t, s, phase=0.):
         # Lift the outer skin from the neck down, turning out one tapered flap at a time.
         a = pi*(.004+.973*t)
@@ -56,15 +56,20 @@ def _paper(body, angle, start):
         return x*cos(angle)-y*sin(angle), x*sin(angle)+y*cos(angle), z
 
     sheet, uv = skin('Onion skin', body, COPPER, position)
-    _release(sheet, uv, start, 21, position)
+    _release(sheet, uv, start, duration, position)
+
+
+def peel_onion_skin(body, start=3, stagger=4, duration=21):
+    """Unwrap eight overlapping flaps in sequence, starting on the cook's side."""
+    side = -1 if body.location.x < 0 else 1
+    for i in range(8):
+        _paper(body, side*(i+.5)*pi/4-pi/2, start+stagger*i, duration)
 
 
 def peel_onions(view):
     board()
     for side, first in ((-1, 3), (1, 43)):
-        bulb = onion(side*6.7, 0)
-        for i in range(8):
-            _paper(bulb, side*(i+.5)*pi/4-pi/2, first+4*i)
+        peel_onion_skin(onion(side*6.7, 0), first)
     camera((0, 0, 1.95), 45, 50 if view == 'main' else 68)
 
 
@@ -90,24 +95,26 @@ def _ribbon(body, root, side, start, duration):
     _release(sheet, uv, start, duration, position)
 
 
-def peel_roots(view):
+def peel_roots(view, *, row=((CARROT, -14), (CARROT, -8.67), (POTATO, -1.32), (CELERIAC, 9.16))):
     board()
     tool = peeler()
-    for column, (root, x) in enumerate(((CARROT, -14), (CARROT, -8.67), (POTATO, -1.32), (CELERIAC, 9.16))):
+    stride = (LAST-9)//len(row)
+    stroke = round(stride*.625)
+    for column, (root, x) in enumerate(row):
         body = root.peeled(x, 2.45)
-        start = 6+column*24
+        start = 6+column*stride
         for side in (-1.5, -.5, .5, 1.5):
-            _ribbon(body, root, side, start, 21)
-        key(tool, start-4, (x, 6.55, 10.1), (.24, 0, -.99))
-        for i in range(31):
-            t = .065+.87*i/30
+            _ribbon(body, root, side, start, round(.875*stride))
+        key(tool, start-round(stride/6), (x, 6.55, 10.1), (.24, 0, -.99))
+        for i in range(2*stroke+1):
+            t = .065+.87*i/(2*stroke)
             # Support the full blade thickness on the steep ends of each vegetable.
             _, z, y = root.cross_section(t)
             edge = t-.006 if root.taper else t+max(-.006, min(.006, .5-t))
             crown = root.cross_section(edge)[0]
             angle = -.31+.25*t
             key(tool, start+i/2, (x, body.location.y+y, z+crown+.092), (angle, 0, 0))
-        key(tool, start+18, (x, -2.8, 10.7), (.14, 0, -.36))
+        key(tool, start+round(.75*stride), (x, -2.8, 10.7), (.14, 0, -.36))
     key(tool, 101, (16, 5, 9.75), (.74, 0, 0))
     key(tool, LAST, (16, 5.6, .05), (1.044, 0, 0))
     camera((0, 0, 4.2), 49, 51 if view == 'main' else 64, 5)

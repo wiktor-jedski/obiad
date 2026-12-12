@@ -46,11 +46,13 @@ def _rock_jar(body, first, last, pepper):
     return poses
 
 
-def shake(pan, occupied, *, pepper, level=1.44):
+def shake(pan, occupied, *, pepper, level=1.44, first=None, duration=23, surface=None):
+    """Land on a solid surface at surface(x, y), or dissolve in liquid at level."""
     rng = Random(707 if pepper else 706)
     body, holes = shaker(pan, pepper=pepper)
-    first = 60 if pepper else 16
-    last = first + 23
+    if first is None:
+        first = 60 if pepper else 16
+    last = first + duration
     poses = _rock_jar(body, first, last, pepper)
     # A full pot has a shorter drop than a shallow bed of sautéed vegetables.
     flight = round(11*((14.13-level)/(14.13-1.44))**.5)
@@ -70,13 +72,17 @@ def shake(pan, occupied, *, pepper, level=1.44):
         particle = peppercorn(pan, start) if pepper else salt_crystal(pan, start, i)
         _emit(particle, f)
         particle['inside'] = pan['wall']
+        landing = surface(x, y) if surface is not None else level
+        end = Vector((x, y, landing))
         for dt in range(flight+1):
             t = dt/flight
-            pos = start.lerp(Vector((x, y, level)), t)
+            pos = start.lerp(end, t)
             pos.x -= 2.8*t*(1-t)
             pos.y -= 3.7*t*(1-t)
-            pos.z = start.z-(start.z-level)*(.74*t+.26*t*t)
+            pos.z = start.z-(start.z-landing)*(.74*t+.26*t*t)
             key(particle, f+dt, pos)
+        if surface is not None:
+            continue
         # Salt dissolves; pepper sinks just beneath the surface.
         key(particle, f+flight+8, (x, y, level-.47))
         if not pepper:

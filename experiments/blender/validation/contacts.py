@@ -7,7 +7,6 @@ from assets.cookware.board import HALF_DEPTH, HALF_WIDTH
 from assets.cookware.platter import FLOOR as PLATTER_FLOOR
 from assets.cookware.platter import HALF_WIDTH as PLATTER_HALF_WIDTH
 from assets.cookware.roaster import SEAT
-from assets.cookware.salad_bowl import FLOOR as BOWL_FLOOR
 from assets.cookware.skillet import FLOOR, REST_RADIUS
 from core.timing import LAST
 from operations.brown import BATCHES, PLATTER_X, RESTS
@@ -26,10 +25,14 @@ def prop(obj, field, default=None):
 
 
 def intentional(frame, a, b, bodies):
-    if 'Meat thermometer' in bodies:
-        needle = a if a.name == 'Probe needle' else b
-        if needle.name == 'Probe needle' and needle.get('insert_into') in bodies:
-            start, end = needle['insertion']
+    for tip in (a, b):
+        if 'insert_into' not in tip or tip['insert_into'] != prop(b if tip == a else a, 'body'):
+            continue
+        tool = prop(tip, 'body')
+        needle = tool == 'Meat thermometer' and tip.name == 'Probe needle'
+        tine = tool.partition('.')[0] == 'Fork' and tip.name.partition('.')[0] == 'Tine'
+        if needle or tine:
+            start, end = tip['insertion']
             return start <= frame <= end
     if 'Chef' in bodies and 'Board' not in bodies:
         # Only the cutting assembly in the stroke lane can meet food.
@@ -81,12 +84,13 @@ def support(scene, frame, bounds, flag):
 
 
 def pile_support(bounds, names, surfaces, flag):
-    for body, (bottom, _) in bounds.items():
-        if body == 'Serving bowl' or bottom[2] <= BOWL_FLOOR+TOL:
+    vessels = {names[o] for o in surfaces if 'cavity' in o}
+    for body in bounds:
+        if body in vessels:
             continue
         # The support need not be the base and the top may extend above the lip.
         pieces = [s for o, s in surfaces.items() if names[o] == body]
-        others = [s for o, s in surfaces.items() if names[o] != body and names[o] != 'Serving bowl']
+        others = [s for o, s in surfaces.items() if names[o] != body]
         if not any(probe.tree.overlap(t.tree) for s in pieces for probe in [s.shifted(-TOL)] for t in others
                    if (t.hi >= probe.lo).all() and (t.lo <= probe.hi).all()):
             flag(LAST, body, 'pile', 'unsupported at rest')

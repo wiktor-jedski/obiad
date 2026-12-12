@@ -15,15 +15,20 @@ from effects.frying import pan_steam
 from operations.oil import drizzle
 
 
-def heat_skillet(view):
-    pan = skillet()
-    plate = hob(pan, Heat.TO_MEDIUM)
-    # The skillet rests on the raised ring, not inside it; set the separate
-    # control beside the wider base rather than underneath the rim.
+def skillet_hob(pan, heat):
+    """Seat the broad frying pan on the wire and put the dial beyond the rim."""
+    plate = hob(pan, heat)
     plate.location.z -= ELEMENT_Z+ELEMENT_WIRE_RADIUS
-    control = next(child for child in plate.children if child.type == 'EMPTY')
-    control.location.x += 5
-    control.location.y -= 7
+    for child in plate.children:
+        if child.type == 'EMPTY':
+            child.location.x += 5
+            child.location.y -= 7
+    return plate
+
+
+def heat_skillet(view, *, heat=Heat.TO_MEDIUM):
+    pan = skillet()
+    skillet_hob(pan, heat)
     pool, sheens = hot_oil(pan)
     arrival = 21
 

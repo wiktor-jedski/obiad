@@ -97,13 +97,15 @@ def rounds(view):
                     fan=(column-1)*(8-i)*.73)
 
 
-def chop(view):
+def chop(view, *, cloves=2):
     tool = station()
     strikes = [(12+i*11, -.4+i*DICE_PITCH, 11) for i in range(8)]
     draw(tool, strikes, 5.85, initial_chops=len(strikes))
-    for x, y, width, onion, color in [(-4.55, -.4, 3.6, True, '#cf80ac'),
-                                      (2.1, -.4, 1.65, False, '#fff1cb'),
-                                      (2.4, 5., 1.62, False, '#ffebc5')]:
+    pieces = [(-4.55, -.4, 3.6, True, '#cf80ac', -2.4)]
+    for x, y, width, color in ((2.1, -.4, 1.65, '#fff1cb'), (2.4, 5., 1.62, '#ffebc5')):
+        lanes = ((x, 4.1),) if cloves == 2 else ((.85, 3.42), (4.31, 6.25))
+        pieces.extend((lane, y, width, False, color, offset) for lane, offset in lanes)
+    for x, y, width, onion, color, offset in pieces:
         rows, columns = (6, 6) if onion else (4, 3)
         for i in range(rows):
             loc = (x, y+DICE_PITCH*(i-.5), 0)
@@ -111,7 +113,7 @@ def chop(view):
                 piece = aromatic_die(loc, i, j, rows, columns, width, color, onion=onion)
                 hit = strikes[min(7, i+(5 if y > 0 else 0))][0]
                 key(piece, hit, piece.location, (0, 0, 0))
-                shift = 1.37*((columns-1)/2-j) + (-2.4 if onion else 4.1)
+                shift = 1.37*((columns-1)/2-j) + offset
                 gap = (rows-i)*(1.55 if onion else 1.23) + (4.34 if not onion and y < 0 else 0)
                 lane = piece.location.y
                 key(piece, hit+4, (x+shift*.72, lane-gap*.68, 0), (0, 0, 0))

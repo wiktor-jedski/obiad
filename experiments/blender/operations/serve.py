@@ -16,7 +16,7 @@ from operations.pour import flow, tip_angles, volume
 SUBMERGED, PICKUP = 12, 21
 
 
-def _dip_ladle(stock, color):
+def dip_ladle(stock, color):
     spoon = ladle()
     # Exclude stock from the cup, including the air above its contents.
     profile = [*EXTERIOR, (RADIUS+.09, LIP_RADIUS), (0, LIP_RADIUS)]
@@ -33,7 +33,7 @@ def serve(view, *, color, initial_level, garnish, portion=None, vessel=pot):
     bowl = porcelain(right)
     receiving_plane = horizontal_cut('Served soup', FILL_PROFILE, color, bowl)
     pot_soup = liquid(cyl('Creamed soup', (0, 0, 0), 8.97, 1, color, parent=pan, n=96))
-    spoon, ladle_plane = _dip_ladle(pot_soup, color)
+    spoon, ladle_plane = dip_ladle(pot_soup, color)
     start, end, flight = 55, 87, 4
     contact = radians(2.7)
     lip = (9.17, 0, 11.46)
