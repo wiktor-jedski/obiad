@@ -1,8 +1,13 @@
 import type { Page } from "@playwright/test";
+import {
+  createGeometryProbe,
+  type GeometryGroup,
+  type GeometryProbe,
+} from "./geometry";
 import type { FrameLabel } from "./rules";
 
 // Playwright runs this function in the recipe document, not in the CLI.
-async function sampleDrawing(drawing: Element): Promise<FrameLabel[][]> {
+async function sampleDrawing(drawing: Element, probe: GeometryProbe | null) {
   const svg = drawing.querySelector(":scope > div > div > svg");
   if (!(svg instanceof SVGSVGElement) || !svg.parentElement) {
     throw new Error("The selected recipe step has no playback SVG.");
@@ -99,29 +104,90 @@ async function sampleDrawing(drawing: Element): Promise<FrameLabel[][]> {
   try {
     await clock.ready;
     const frames: FrameLabel[][] = [];
-    const intervals = 10;
+    // Sample rapid cuts and turns every 42 ms. Keep the text-only cadence unchanged.
+    const intervals = probe ? 100 : 10;
     for (let i = 0; i <= intervals + 1; i++) {
-      clock.currentTime =
-        i > intervals ? actionMs + 500 : (i * actionMs) / intervals;
+      const time = i > intervals ? actionMs + 500 : (i * actionMs) / intervals;
+      clock.currentTime = time;
       // The viewer already queued its draw callback for this frame.
       const { promise, resolve } = Promise.withResolvers<number>();
       requestAnimationFrame(resolve);
       await promise;
       frames.push(readFrame(svg));
+      probe?.sample(svg, time);
     }
-    return frames;
+    return { frames, groups: probe?.result() ?? [] };
   } finally {
     clock.currentTime = start;
     if (running) clock.play();
   }
 }
 
-/** Sample visible SVG labels on the selected step in an isolated recipe page. */
-export async function captureStep(page: Page): Promise<FrameLabel[][]> {
-  return page
-    .locator(
-      '[role="group"] > figure:has(> figcaption) > div > div > :first-child',
-    )
-    .describe("selected recipe step drawing")
-    .evaluate(sampleDrawing, undefined, { timeout: 5000 });
+const drawingSelector =
+  '[role="group"] > figure:has(> figcaption) > div > div > :first-child';
+
+/** Sample visible labels and, when requested, geometry on the same paused clock. */
+export async function captureStep(page: Page, geometry: boolean) {
+  const drawing = page
+    .locator(drawingSelector)
+    .describe("selected recipe step drawing");
+  if (!geometry)
+    return drawing.evaluate(sampleDrawing, null, { timeout: 5000 });
+  await drawing.scrollIntoViewIfNeeded();
+  const probe = await page.evaluateHandle(createGeometryProbe);
+  try {
+    return await drawing.evaluate(sampleDrawing, probe, { timeout: 10_000 });
+  } finally {
+    await probe.dispose();
+  }
+}
+
+/** Capture the actual composite, including clipping and occlusion, for local review. */
+export async function captureStrip(page: Page, groups: GeometryGroup[]) {
+  const svg = page.locator(drawingSelector).locator(":scope > div > div > svg");
+  const clock = await svg.evaluateHandle(
+    (node) => node.parentElement!.getAnimations()[0],
+  );
+  const start = await clock.evaluate(async (animation) => {
+    const time = Number(animation.currentTime);
+    const running = animation.playState === "running";
+    animation.pause();
+    await animation.ready;
+    return { time, running };
+  });
+  try {
+    const warnings = groups.flatMap((group) => group.warnings);
+    const focus = warnings.sort((a, b) => b.severity - a.severity)[0]?.time;
+    const times =
+      focus === undefined
+        ? [0, 1050, 2100, 3150, 4700]
+        : new Set([
+            0,
+            Math.max(0, focus - 84),
+            focus,
+            Math.min(4700, focus + 84),
+            4700,
+          ]);
+    const frames: string[] = [];
+    for (const time of times) {
+      await clock.evaluate(async (animation, time) => {
+        animation.currentTime = time;
+        const { promise, resolve } = Promise.withResolvers<number>();
+        requestAnimationFrame(resolve);
+        await promise;
+      }, time);
+      const image = await svg.screenshot();
+      const x = frames.length * 320;
+      frames.push(
+        `<image x="${x}" width="320" height="200" href="data:image/png;base64,${image.toString("base64")}"/><text x="${x + 8}" y="218">${time} ms</text>`,
+      );
+    }
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${frames.length * 320}" height="226" fill="white"><rect width="100%" height="100%" fill="#303236"/>${frames.join("")}</svg>`;
+  } finally {
+    await clock.evaluate((animation, { time, running }) => {
+      animation.currentTime = time;
+      if (running) animation.play();
+    }, start);
+    await clock.dispose();
+  }
 }

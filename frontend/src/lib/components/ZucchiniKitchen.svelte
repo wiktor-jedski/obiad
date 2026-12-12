@@ -33,6 +33,7 @@
     fill="#a6774e"
   />
   <path
+    data-geometry="board"
     d="M51 77 H263 Q269 77 271 84 L295 155 Q297 165 284 167 H38 Q26 167 28 157 L46 83Z"
     fill="#dfb889"
   />
@@ -93,7 +94,13 @@
     stroke-width="4"
   />
   <ellipse rx="71" ry="18" fill="#c4dace" />
-  <ellipse rx="65" ry="14.5" fill="#7da5a1" stroke-width="1.4" />
+  <ellipse
+    data-geometry="bowl"
+    rx="65"
+    ry="14.5"
+    fill="#7da5a1"
+    stroke-width="1.4"
+  />
 {/snippet}
 
 {#snippet spoon()}

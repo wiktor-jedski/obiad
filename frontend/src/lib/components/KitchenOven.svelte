@@ -55,7 +55,15 @@
 
 <rect x="47" y="30" width="226" height="120" rx="8" fill="#829397" />
 <rect x="52" y="34" width="216" height="28" rx="4" fill="#bfc8c3" />
-<rect x="60" y="67" width="200" height="73" rx="4" fill="#4c4540" />
+<rect
+  data-geometry="oven-opening"
+  x="60"
+  y="67"
+  width="200"
+  height="73"
+  rx="4"
+  fill="#4c4540"
+/>
 <path
   d="M62 69 H258 V136 H62Z"
   fill="#ae7851"
