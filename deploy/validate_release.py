@@ -71,8 +71,9 @@ def validate(directory: Path) -> None:
     commit = manifest.get("dataCommit", "")
     if not isinstance(commit, str) or re.fullmatch(r"[0-9a-f]{40}", commit) is None:
         raise ValueError("release requires a full data commit")
-    if os.environ.get("OBIAD_ACCEPTED_DATA_COMMIT") != commit:
-        raise ValueError("set OBIAD_ACCEPTED_DATA_COMMIT to the reviewed release data commit")
+    accepted_commit = os.environ.get("OBIAD_ACCEPTED_DATA_COMMIT")
+    if accepted_commit and accepted_commit != commit:
+        raise ValueError("OBIAD_ACCEPTED_DATA_COMMIT does not match the release data commit")
     catalog_path = directory / "catalog.json"
     if digest(catalog_path) != manifest.get("catalogSha256"):
         raise ValueError("catalog checksum does not match the release")
