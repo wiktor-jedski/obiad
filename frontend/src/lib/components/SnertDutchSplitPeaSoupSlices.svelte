@@ -3,6 +3,7 @@
 <script lang="ts">
   import type { Component, Snippet } from "svelte";
   import ChefKnife from "./ChefKnife.svelte";
+  import BoardSlice, { release as drawRelease } from "./BoardSlice.svelte";
   import { whole } from "./BrunLapskausNorwegianBeefVegetableStewFood.svelte";
   import { leek, ring } from "./FishInGreekStyleFood.svelte";
   import { coin } from "./BeefStewFood.svelte";
@@ -30,6 +31,7 @@
     toX = 0,
     toY = 0,
     drawKnife: DrawKnife,
+    placement,
     carrier,
   }: {
     kind: Kind;
@@ -38,6 +40,7 @@
     toX?: number;
     toY?: number;
     drawKnife?: Knife;
+    placement?: { x: number; y: number; scale: number };
     carrier?: Snippet;
   } = $props();
   const id = $props.id();
@@ -62,7 +65,7 @@
   const time = $derived((n - 1) * part(p, 0.035, 0.94));
   const k = $derived(Math.min(n - 2, Math.floor(time))),
     f = $derived(time - k);
-  const release = $derived(DrawKnife ? 0.56 : 0.53);
+  const release = $derived(placement ? drawRelease : DrawKnife ? 0.56 : 0.53);
   const done = $derived(k + Number(f >= release));
   const visible = $derived(done === n - 1 ? n : done);
   function center(u: number) {
@@ -85,6 +88,16 @@
               ? 6
               : 8;
   }
+  const sites = $derived.by(() => {
+    if (!placement) return;
+    const { x, y, scale } = placement;
+    return Array.from({ length: n - 1 }, (_, i) => {
+      const u = (i + 1) / n;
+      const cy = y + center(u) * scale;
+      const r = radius(u) * scale;
+      return { x: x + w * u * scale, back: cy - r, front: cy + r };
+    });
+  });
 </script>
 
 {#snippet source()}
@@ -112,69 +125,88 @@
   {:else}<g transform="translate(67 0)">{@render sausage()}</g>{/if}
 {/snippet}
 
-{#if visible < n}
-  <clipPath id={id + "-remainder"}
-    ><rect
-      x={visible ? (w * visible) / n : -2}
-      y="-32"
-      width={w * (1 - visible / n) + 4}
-      height="63"
-    /></clipPath
-  >
-  <g clip-path={"url(#" + id + "-remainder)"}>{@render source()}</g>
-{/if}
-{#each Array(n) as _, j (j)}
-  {@const i = carrier ? (j + 3) % n : j}
-  {#if carrier && i === 0 && move < 1}{@render carrier()}{/if}
-  {#if i < visible}
-    {@const u = (i + 0.5) / n}
-    {@const opened = ease(
-      time,
-      Math.min(i, n - 2) + release,
-      Math.min(i, n - 2) + 0.83,
-    )}
-    {@const shift =
-      opened * (DrawKnife ? (i === n - 1 ? 1.5 : -1.5) : (i - n + 1) * 1.7)}
-    {@const reserve =
-      kind === "chop" || (kind === "sausage" && i < 3) ? move : 0}
-    {@const x = mix(
-      w * u + shift,
-      toX + i * (kind === "chop" ? 9 : 15),
-      reserve,
-    )}
-    {@const y =
-      mix(
-        center(u) + (i % 2 ? 2 : -2) * opened,
-        toY + (i % 2 ? 1 : -1) * 3,
+<g
+  transform={placement &&
+    `translate(${placement.x} ${placement.y}) scale(${placement.scale})`}
+>
+  {#if visible < n}
+    <clipPath id={id + "-remainder"}
+      ><rect
+        x={visible ? (w * visible) / n : -2}
+        y="-32"
+        width={w * (1 - visible / n) + 4}
+        height="63"
+      /></clipPath
+    >
+    <g
+      data-geometry={placement && p > 0 && p < 1 ? "food" : undefined}
+      clip-path={"url(#" + id + "-remainder)"}>{@render source()}</g
+    >
+  {/if}
+  {#each Array(n) as _, j (j)}
+    {@const i = carrier ? (j + 3) % n : j}
+    {#if carrier && i === 0 && move < 1}{@render carrier()}{/if}
+    {#if i < visible}
+      {@const u = (i + 0.5) / n}
+      {@const opened = ease(
+        time,
+        Math.min(i, n - 2) + release,
+        Math.min(i, n - 2) + 0.83,
+      )}
+      {@const shift =
+        opened *
+        (placement || DrawKnife
+          ? i === n - 1
+            ? 1.5
+            : -1.5
+          : (i - n + 1) * 1.7)}
+      {@const reserve =
+        kind === "chop" || (kind === "sausage" && i < 3) ? move : 0}
+      {@const x = mix(
+        w * u + shift,
+        toX + i * (kind === "chop" ? 9 : 15),
         reserve,
-      ) -
-      17 * Math.sin(Math.PI * reserve)}
-    {@const s = radius(u)}
-    <g transform="translate({x} {y})">
-      {#if kind === "carrot"}<g
-          transform="scale({(0.21 + 0.5 * u) * (0.7 + 0.3 * opened)} {s / 9.6})"
-          >{@render coin()}</g
-        >
-      {:else if kind === "leek"}<g transform="scale({0.44 + 0.13 * opened} .84)"
-          >{@render ring()}</g
-        >
-      {:else if kind === "celery"}<g transform="rotate(-8) scale(.77 .9)"
-          >{@render veg(0)}</g
-        >
-      {:else if kind === "sausage"}<g
-          transform="rotate(-8) scale({0.37 + 0.2 * opened} .97)"
-          >{@render slice(kind, i)}</g
-        >
-      {:else}<g
-          transform="scale({kind === 'belly' ? 0.87 : 0.79} {kind === 'belly'
-            ? 1
-            : s / 16})">{@render slice(kind, i)}</g
-        >{/if}
+      )}
+      {@const y =
+        mix(
+          center(u) + (i % 2 ? 2 : -2) * opened,
+          toY + (i % 2 ? 1 : -1) * 3,
+          reserve,
+        ) -
+        17 * Math.sin(Math.PI * reserve)}
+      {@const s = radius(u)}
+      <g transform="translate({x} {y})">
+        {#if kind === "carrot"}<g
+            transform="scale({(0.21 + 0.5 * u) * (0.7 + 0.3 * opened)} {s /
+              9.6})">{@render coin()}</g
+          >
+        {:else if kind === "leek"}<g
+            transform="scale({0.44 + 0.13 * opened} .84)">{@render ring()}</g
+          >
+        {:else if kind === "celery"}<g transform="rotate(-8) scale(.77 .9)"
+            >{@render veg(0)}</g
+          >
+        {:else if kind === "sausage"}<g
+            transform="rotate(-8) scale({0.37 + 0.2 * opened} .97)"
+            >{@render slice(kind, i)}</g
+          >
+        {:else}<g
+            transform="scale({kind === 'belly' ? 0.87 : 0.79} {kind === 'belly'
+              ? 1
+              : s / 16})">{@render slice(kind, i)}</g
+          >{/if}
+      </g>
+    {/if}
+  {/each}
+  {#if carrier && move === 1}{@render carrier()}{/if}
+</g>
+{#if sites}
+  {#if p > 0 && p < 0.94}
+    <g opacity={ease(p, 0, 0.035)}>
+      <BoardSlice site={sites[k]} next={sites[k + 1]} phase={f} />
     </g>
   {/if}
-{/each}
-{#if carrier && move === 1}{@render carrier()}{/if}
-{#if p > 0 && p < 0.995}
+{:else if p > 0 && p < 0.995}
   {@const boundary = (k + 1) / n}
   {@const lift = 1 - ease(f, 0.04, 0.53) + ease(f, 0.63, 0.87)}
   {@const x = w * (boundary + ease(f, 0.87, 1) * (k < n - 2 ? 1 / n : 0))}

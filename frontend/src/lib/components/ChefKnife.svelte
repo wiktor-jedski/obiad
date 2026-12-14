@@ -5,6 +5,7 @@
 </script>
 
 <g
+  data-geometry="knife"
   {transform}
   stroke="#342d27"
   stroke-width="2.5"

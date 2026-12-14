@@ -33,6 +33,14 @@ bun run review:animations 174/1 75/12 365/11 375/17
 
 Use a meal ID without `/step` to check the whole recipe. Use `--origin URL` if the app is not at `http://127.0.0.1:5173`. The command checks the displayed caption and samples SVG text during playback. It reports the rule, recipe/step, and observed text. Exit codes: `0` no findings, `1` findings, `2` incomplete check. A clean sample is not approval of the step: brief changes between samples, text drawn as paths, and other visual rules still need replay. The command does not edit the ledger.
 
+### Check geometry in the SVG pilot
+
+From `frontend/`, run `bun run review:animations --geometry 19/4 19/6 19/11 19/13 98/15 98/16 280/2 377/5`. The check uses a 320 px viewport. Add `--width 1100` for desktop. Add `--strips /tmp/obiad-review` to save a strip of frames for each step. Keep the strips outside the repository.
+
+The report groups marked drawings by layout. It shows the time in the animation, not the cooking time. For a knife, compare its length and blade depth in CSS pixels. The board and food values are ratios of knife length to reference width. For a rigid drawing, unequal axis lengths or a nonzero absolute cosine indicate distortion. A visibility warning means part of the blade or handle was not visible at the sample points.
+
+These are **review warnings**, not new approval rules. They do not change the exit status of the text checks. A measured step can still contain unmarked objects. A tool without a board measurement has no size check against the board. A step with no marked subject is unmeasured. Inspect the action on the meal page before you decide that a warning is a defect.
+
 ## Knife: orientation and motion are separate checks
 
 **CUT-1 — Move the knife, not the board.** In **473/3** and **473/10**, track one board corner while the knife cuts. The corner stays still; the knife moves.
