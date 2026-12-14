@@ -7,10 +7,7 @@ x-logging: &logging
     max-file: "3"
 
 x-setup: &setup
-  image: obiad-setup:local
-  build:
-    context: .
-    target: setup
+  image: ${OBIAD_REGISTRY:?set OBIAD_REGISTRY}/obiad-setup:${OBIAD_VERSION:?set OBIAD_VERSION}
   read_only: true
   tmpfs:
     - /tmp
@@ -22,8 +19,6 @@ services:
   release-check:
     <<: *setup
     entrypoint: [python3, /opt/obiad/validate_release.py, /opt/obiad/release]
-    environment:
-      OBIAD_ACCEPTED_DATA_COMMIT: ${OBIAD_ACCEPTED_DATA_COMMIT:?set the reviewed data commit}
     network_mode: none
     restart: "no"
 
@@ -57,7 +52,6 @@ services:
       PGPASSWORD: ${OBIAD_POSTGRES_PASSWORD:?set OBIAD_POSTGRES_PASSWORD}
       OBIAD_OWNER_PASSWORD: ${OBIAD_OWNER_PASSWORD:?set OBIAD_OWNER_PASSWORD}
       OBIAD_RUNTIME_PASSWORD: ${OBIAD_RUNTIME_PASSWORD:?set OBIAD_RUNTIME_PASSWORD}
-      OBIAD_ACCEPTED_DATA_COMMIT: ${OBIAD_ACCEPTED_DATA_COMMIT:?set the reviewed data commit}
     networks: [database]
     depends_on:
       postgres:
@@ -65,7 +59,7 @@ services:
     restart: "no"
 
   backend:
-    image: obiad-backend:local
+    image: ${OBIAD_REGISTRY:?set OBIAD_REGISTRY}/obiad-backend:${OBIAD_VERSION:?set OBIAD_VERSION}
     build:
       context: .
       target: backend
@@ -95,7 +89,7 @@ services:
     logging: *logging
 
   frontend:
-    image: obiad-frontend:local
+    image: ${OBIAD_REGISTRY:?set OBIAD_REGISTRY}/obiad-frontend:${OBIAD_VERSION:?set OBIAD_VERSION}
     build:
       context: .
       target: frontend
