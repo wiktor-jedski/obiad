@@ -9,7 +9,7 @@ from assets.cookware.board import board
 from assets.cookware.platter import FLOOR, platter
 from assets.ingredients.crepe import THICKNESS, crepe
 from assets.ingredients.croquette import RADIUS, croquette
-from assets.ingredients.croquette_filling import MEAT, MUSHROOM, filling
+from assets.ingredients.croquette_filling import MUSHROOM, filling
 from assets.utensils.griddle_spatula import spatula
 from core.camera import camera
 from core.motion import ease, key
@@ -32,16 +32,15 @@ def _deform(obj, samples, pose):
         keys.keyframe_insert('eval_time', frame=f)
 
 
-def _press(spec, coords, frame):
+def _press(coords, frame):
     x, y, z = coords.T
-    mushroom = spec is MUSHROOM
+    spec = MUSHROOM
     # The pressure front travels out from the middle in two sweeps. Short
     # grooves follow it, then soften; the bare pastry border stays visible.
-    start = 46 if mushroom else 5
-    t = np.clip((frame-start)/(94-start)*1.6-.41*np.abs(x)/4.86-.17*(y-spec.centre)/spec.depth, 0, 1)
+    t = np.clip((frame-46)/48*1.6-.41*np.abs(x)/4.86-.17*(y-spec.centre)/spec.depth, 0, 1)
     t = t*t*(3-2*t)
-    sx = 1-(.35 if mushroom else .47)*(1-t)
-    sy = 1-(.11 if mushroom else .36)*(1-t)
+    sx = 1-.35*(1-t)
+    sy = 1-.11*(1-t)
     sweep = np.exp(-((y-spec.centre-2.7*np.sin(frame*.092))/.73)**2)
     pressure = 1-.28*sweep*np.sin(pi*t)*(.68+.32*np.cos(4*x))
     rounded = np.maximum(.25, 1-.37*((y-spec.centre)/spec.depth)**2*(1-t))
@@ -49,14 +48,13 @@ def _press(spec, coords, frame):
                             THICKNESS+(z-THICKNESS)*pressure/(sx*sy*rounded)))
 
 
-def spread(view, *, spec):
+def spread(view):
+    spec = MUSHROOM
     board()
     crepe(radius=spec.radius)
     body, coords = filling(spec)
-    _deform(body, list(range(3, 104, 3)), lambda f: _press(spec, coords, f))
+    _deform(body, list(range(3, 104, 3)), lambda f: _press(coords, f))
     cam = camera((0, -.54, .74), 34 if view == 'main' else 41, 46 if view == 'main' else 66, 6)
-    if spec is MEAT:
-        return
     tool = spatula()
     home = cam.location.copy()
     for f in FRAMES:

@@ -15,19 +15,19 @@ from assets.ingredients.croquette import (
     crumb_bed,
 )
 from assets.ingredients.custard import DEPTH, custard
+from assets.utensils.grill_tongs import grill_tongs
 from assets.utensils.transfer import grain_scoop
 from core.camera import camera
 from core.motion import ease, key, scale_at
 from core.primitives import box
 from core.timing import FRAMES
 from operations.beat_eggs import BEATEN, beat_pair
-from operations.fork_folding import Pick
 from operations.grain_stream import grain_stream
 from operations.tong_carry import carry
 
 SECOND = 18.5
 LIFT = 5.51
-TRAVEL = 2.45
+TRAVEL = 2.08
 
 
 def breading_station(view):
@@ -61,17 +61,14 @@ def breading_station(view):
         cam.data.keyframe_insert('ortho_scale', frame=f)
 
 
-def impale(piece, start, end):
-    # The fork is inserted along the long axis through the folded end. The
-    # neck stays clear; only the four tines penetrate, as in fork folding.
-    pick = Pick(1)
-    pick.engage(piece, start, end)
-    return pick.tool
-
-
-def turn_on_fork(piece, tool, frame, x, y, z, angle, withdraw=0):
-    key(piece, frame, (x, y, z), (angle, 0, 0))
-    key(tool, frame, (x+2.86+5*withdraw, y, z-.16+2.9*withdraw), (angle, -.432, 0))
+def _grip(t):
+    """Make four quarter turns. Release the ends before resetting the wrist."""
+    stroke = min(3, int(4*t))
+    phase = 4*t-stroke
+    turn = ease(phase, 0, .56)
+    reset = ease(phase, .66, .91)
+    opening = ease(phase, .56, .66)-ease(phase, .91, 1)
+    return (stroke+turn)/4, -2.94+(turn-reset)*pi/2, opening
 
 
 def roll_coat(view, *, eggs, crumbs=False):
@@ -86,11 +83,12 @@ def roll_coat(view, *, eggs, crumbs=False):
     piece = croquette('crumb' if crumbs else 'egg', start-4, end)
     if not crumbs:
         piece['inside'] = wet['wall']
-    tool = impale(piece, 1, 105)
-    cam = camera((5.75, 0, 3.86), 30.6, 43 if view == 'main' else 64, 4)
+    handle, _, jaws = grill_tongs('for croquettes')
+    cam = camera((0, 5.85, 6.7), 45, 37 if view == 'main' else 54, 14)
     home = cam.location.copy()
-    for f in FRAMES:
-        roll = ease(f, start, end)
+    for n in range(2, 211):
+        f = n/2
+        roll, angle, opening = _grip(min(1., max(0., (f-start)/(end-start))))
         advance = ease(f, 2, start-3)
         exit_bath = ease(f, 90, 104)
         depth = DEPTH+.24*(eggs == 3)-.097*(1 if crumbs else roll)
@@ -99,7 +97,7 @@ def roll_coat(view, *, eggs, crumbs=False):
             scale_at(bed, f, (1, 1, 1-.17*roll))
             follow = ease(f, 7, 29)
             key(cam, f, home+Vector((SECOND*follow, 0, 0)))
-            cam.data.ortho_scale = 30.6+7.82*sin(pi*follow)
+            cam.data.ortho_scale = 45+6*sin(pi*follow)
             cam.data.keyframe_insert('ortho_scale', frame=f)
         else:
             x = 0
@@ -107,4 +105,8 @@ def roll_coat(view, *, eggs, crumbs=False):
             depth += .12*max(0, 1-(z-RADIUS-FLOOR+exit_bath*3)/depth)
         scale_at(bath, f, (1, 1, depth/DEPTH))
         y = TRAVEL*(1-2*roll) - (2*TRAVEL*(1-advance) if crumbs else 0)
-        turn_on_fork(piece, tool, f, x, y, z+(LIFT-z)*exit_bath, tau*roll)
+        pos = (x, y, z+(LIFT-z)*exit_bath)
+        key(piece, f, pos, (tau*roll, 0, 0))
+        key(handle, f, pos, (angle, 0, 0))
+        for side, jaw in zip((-1, 1), jaws):
+            key(jaw, f, rot=(0, 0, -side*(.0284+.019*opening)))
