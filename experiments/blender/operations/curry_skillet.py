@@ -1,12 +1,13 @@
 """Keep the same pan, cuts and stir trajectories from chicken through the last sauté."""
 
-from math import cos, sin, sqrt
+from math import cos, floor, sin, sqrt, tau
 from random import Random
 
 import bpy
 from mathutils import Vector
 
 from assets.appliances.hob import Heat
+from assets.cookware.batter_bowl import FLOOR as BOWL_FLOOR
 from assets.cookware.batter_bowl import batter_bowl
 from assets.cookware.skillet import FLOOR, hot_oil, skillet
 from assets.ingredients.curry_chicken import BROWNED, COATED, coat, cube
@@ -26,28 +27,50 @@ from operations.stir_fry import feed_board, sweep
 
 PEPPERS = 28
 CARROT = 36
-PEAS = 48
+PEAS = 480
+PEA_RADIUS = .43
 VEG = PEPPERS+CARROT
+
+
+class _Scatter:
+    """Keep only nearby neighbours in each spacing or support test."""
+
+    def __init__(self, spacing):
+        self.spacing = spacing
+        self.points = []
+        self.cells = {}
+
+    def _cell(self, x, y):
+        return floor(x/self.spacing), floor(y/self.spacing)
+
+    def add(self, p):
+        self.cells.setdefault(self._cell(p[0], p[1]), []).append(p)
+        self.points.append(p)
+
+    def near(self, x, y):
+        a, b = self._cell(x, y)
+        for i in range(a-1, a+2):
+            for j in range(b-1, b+2):
+                yield from self.cells.get((i, j), ())
 
 
 def _spots(count, radius):
     rng = Random(3400+count)
-    points = []
-    spacing = 1.37*radius/sqrt(count)
-    for _ in range(5000):
+    sites = _Scatter(1.37*radius/sqrt(count))
+    for _ in range(60*count):
         a = rng.uniform(0, 6.283)
         r = radius*sqrt(rng.random())
         p = Vector((r*cos(a), r*sin(a), FLOOR))
-        if all((q-p).length >= spacing for q in points):
-            points.append(p)
-            if len(points) == count:
-                return points
+        if all((q-p).length >= sites.spacing for q in sites.near(p.x, p.y)):
+            sites.add(p)
+            if len(sites.points) == count:
+                return sites.points
     raise ValueError('Insufficient pan area for sauté')
 
 
-def _stir(pos, t):
+def _stir(pos, t, *, rolling=False):
     r = pos.xy.length
-    a = (4.72-.116*r)*t
+    a = (3.8-.011*r if rolling else 4.72-.116*r)*t
     x, y = pos.xy
     return Vector((x*cos(a)-y*sin(a), x*sin(a)+y*cos(a), pos.z)), a
 
@@ -59,9 +82,10 @@ def _cook(pan, pieces, spots, start, *, cooking):
         key(paddle, start-20, (0, 40, 43))
         sizzle(pan, 22, 105, FLOOR+.13)
     for i, (piece, pos) in enumerate(zip(pieces, spots, strict=True)):
+        rolling = piece.get('rolls', False)
         for f in range(start, 102, 2) if cooking else (101,):
             u = ease(f, start, 98)
-            point, a = _stir(pos, u)
+            point, a = _stir(pos, u, rolling=rolling)
             yaw = .57*sin(i*1.72)+a+.38*sin(i*3.47)*u
             if cooking:
                 key(piece, f, point, (0, 0, yaw))
@@ -85,14 +109,8 @@ def _batch(name, pan):
     return batch
 
 
-def _pour_bowl(pieces, spots):
-    bowl = batter_bowl()
-    order = sorted(range(len(pieces)), key=lambda i: pieces[i].location.x)
-    destinations = sorted(spots, key=lambda p: p.x)
-    for i, p in zip(order, destinations, strict=True):
-        p.z = FLOOR+(.56 if pieces[i].name.startswith('Onion dice') else 0)
-        spots[i] = p
-    spill(bowl, pieces, spots, (22, 0, 8), (3.4, 0, 10.1), 17, 47)
+def _pour_bowl(pieces, spots, *, travel=0):
+    spill(batter_bowl(), pieces, spots, (22, 0, 8), (3.4, 0, 10.1), 17, 47, travel=travel)
 
 
 def chicken(pan=None, *, fry=False):
@@ -112,13 +130,13 @@ def chicken(pan=None, *, fry=False):
         piece.rotation_euler.z = .39*sin(i*1.72)
         pieces.append(piece)
     spots = _spots(len(pieces), 13.23)
+    indices = sorted(range(len(pieces)), key=lambda i: pieces[i].location.x)
+    for i, pos in zip(indices, sorted(spots, key=lambda p: p.x), strict=True):
+        spots[i] = pos
+        if i >= MEAT:
+            pos.z += .56
     if fry:
         _pour_bowl(pieces, spots)
-    else:
-        indices = sorted(range(len(pieces)), key=lambda i: pieces[i].location.x)
-        for i, pos in zip(indices, sorted(spots, key=lambda p: p.x), strict=True):
-            spots[i] = pos
-            pos.z += .56 if i >= MEAT else 0
     _cook(pan, pieces, spots, 57, cooking=fry)
     return pieces
 
@@ -145,6 +163,32 @@ def _parcels(template, count, parent):
     return [template]+[linked(template, parent) for _ in range(count-1)]
 
 
+def _fill_bowl(green):
+    """Settle each pea against the floor or the loose peas below it."""
+    rng = Random(3416)
+    settled = _Scatter(.9)
+    base = BOWL_FLOOR+PEA_RADIUS
+    for _ in green:
+        # Try several drops and keep the lowest to avoid narrow towers.
+        height = float('inf')
+        for _ in range(12):
+            a, r = rng.uniform(0, tau), 7.08*sqrt(rng.random())
+            x, y = r*cos(a), r*sin(a)
+            z = base
+            for px, py, pz in settled.near(x, y):
+                rise = settled.spacing**2-(px-x)**2-(py-y)**2
+                if rise > 0:
+                    z = max(z, pz+sqrt(rise))
+            if z < height:
+                height = z
+                resting = (x, y, z)
+            if z == base:
+                break
+        settled.add(resting)
+    for seed, point in zip(green, sorted(settled.points), strict=True):
+        seed.location = point
+
+
 def vegetables(pan=None, *, fry=False, frozen=False):
     cuts = _batch('Softening vegetables', pan)
     pieces = _parcels(peppers(fry=fry), PEPPERS, cuts)
@@ -161,18 +205,19 @@ def vegetables(pan=None, *, fry=False, frozen=False):
     _cook(pan, pieces, positions, 53, cooking=fry)
     if fry:
         return pieces
-    green = _parcels(peas(thaw=frozen), PEAS, cuts)
-    for i, piece in enumerate(green):
-        layer, slot = divmod(i, 16)
-        a, r = slot*2.4+.3*layer, 5.85*sqrt((slot+.5)/16)
-        piece.location = (r*cos(a), r*sin(a), .58+layer*1.38)
-    pea_sites = _spots(PEAS, 12.59)
+    green = peas(cuts, PEAS, thaw=frozen)
+    # Let loose peas roll past the cuts. Scatter about the middle of the
+    # sweep so the radial shear does not leave strings of peas at the end.
+    pea_sites = []
+    for point in _spots(PEAS, 14.48):
+        site, _ = _stir(point, -.5, rolling=True)
+        # The peas sit in the thin film of oil above the skillet floor.
+        site.z += PEA_RADIUS+.05
+        pea_sites.append(site)
+    pea_sites.sort(key=lambda p: p.x)
     if frozen:
-        _pour_bowl(green, pea_sites)
-    else:
-        order = sorted(range(PEAS), key=lambda i: green[i].location.x)
-        for i, p in zip(order, sorted(pea_sites, key=lambda p: p.x), strict=True):
-            pea_sites[i] = p
+        _fill_bowl(green)
+        _pour_bowl(green, pea_sites, travel=10.6)
     positions = [part.location.copy() for part in pieces]
     pieces.extend(green)
     _cook(pan, pieces, positions+pea_sites, 58, cooking=frozen)

@@ -1,6 +1,7 @@
 """Scrape two skillet batches into the wide rice pot, fold in and warm through."""
 
 from math import cos, sin, sqrt
+from random import Random
 
 from mathutils import Vector
 
@@ -33,27 +34,35 @@ def _landings(pieces, *, greens):
         slots.append((x, y))
     positions = [None]*len(pieces)
     for i, (x, y) in zip(order, sorted(slots), strict=True):
-        offset = .41 if pieces[i].name.startswith('Onion dice') else -.08
+        if pieces[i].get('rolls'):
+            offset = .37+.46*sin(i*1.72)
+        else:
+            offset = .41 if pieces[i].name.startswith('Onion dice') else -.08
         positions[i] = Vector((x, y, rice_height(sqrt(x*x+y*y))+offset))
     return positions
 
 
 def _fold(pieces, starts, *, heat):
-    total = len(pieces)
+    # Mix the ingredients across the full disk, not in index order on a spiral.
+    rng = Random(3418)
+    slots = list(range(len(pieces)))
+    rng.shuffle(slots)
     for i, (piece, p) in enumerate(zip(pieces, starts, strict=True)):
-        # Fold the centre out through the two banks. Leave long grains showing
-        # between the pieces rather than stacking a second layer over the rice.
-        r = 12.26*sqrt(((i*97)%total+.5)/total)
-        a = i*2.399963
+        slot = slots[i]
+        r = 12.26*sqrt((slot+.5)/len(slots))
+        a = slot*2.399963+rng.uniform(-.024, .024)
         u, v = r*cos(a), r*sin(a)
         offset = .32 if piece.name.startswith('Onion dice') else -.16
+        if piece.get('rolls'):
+            offset = .1+.41*sin(i*1.72)
+        initial = p.z-rice_height(p.xy.length)
         for f in range(1, 106, 2) if heat else range(63, 106, 2):
             t = 1 if heat else ease(f, 67, 100)
             warm = ease(f, 21, 95) if heat else 0
             angle = (4.72-.19*r)*t+(5.93-.21*r)*warm
             x = p.x+(u-p.x)*t
             y = p.y+(v-p.y)*t
-            z = rice_height(sqrt(x*x+y*y))+offset
+            z = rice_height(sqrt(x*x+y*y))+initial+(offset-initial)*t
             z += .25*sin(i*.65)*sin(3.14*t)
             key(piece, f, (x*cos(angle)-y*sin(angle), x*sin(angle)+y*cos(angle), z),
                 (0, 0, .56*sin(i)+angle))

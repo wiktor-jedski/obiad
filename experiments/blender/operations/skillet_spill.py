@@ -15,7 +15,7 @@ from operations.pour import flow, tip_angles
 OIL = '#bd741a'
 
 
-def spill(source, pieces, targets, origin, lip, start, end, *, oil=False, scrape=False):
+def spill(source, pieces, targets, origin, lip, start, end, *, oil=False, scrape=False, travel=0):
     cavity = list(bpy.data.objects[source['wall']]['cavity'])
     radius, height = cavity[-1]
     floor = cavity[0][1]
@@ -37,7 +37,7 @@ def spill(source, pieces, targets, origin, lip, start, end, *, oil=False, scrape
         arc = sin(pi*(reach-leave))
         loc.z += 14*sqrt(max(0, arc)) if oil else 5*arc
         if not oil:
-            loc.x += 32*leave
+            loc.x += travel*ease(f, start, end)+(32-travel)*leave
         poses[f] = loc, rot, tilt
         key(source, f, loc, (0, -tilt, 0))
         if oil:
@@ -59,17 +59,34 @@ def spill(source, pieces, targets, origin, lip, start, end, *, oil=False, scrape
         piece = pieces[i]
         pos = piece.location.copy()
         angle = piece.rotation_euler.z
-        leave = round(start+3+(end-start-4)*n/(len(order)-1))
-        lane = pos.y*.46
-        edge = Vector((-sqrt((radius-.95)**2-lane**2), lane, height+1.18))
-        for f in range(1, leave+1):
+        # Loose pieces roll across the lip instead of leaving in rows.
+        rolling = piece.get('rolls')
+        leave = start+3+(end-start-4)*n/(len(order)-1)
+        if rolling:
+            lane = .44*pos.y+.22*targets[i][1]
+            clearance = pos.z-floor+1.05
+        else:
+            leave = round(leave)
+            lane = pos.y*.46
+            clearance = 1.18
+        edge = Vector((-sqrt((radius-.95)**2-lane**2), lane, height+clearance))
+        last = int(leave)
+        for f in range(1, last+1):
             loc, rot, tilt = poses[f]
-            t = ease(f, start-5, leave)
+            frame = leave if f == last else f
+            if rolling:
+                # Roll up the sloping wall, then cross the rim before free fall.
+                t = max(0, 1-(leave-frame)/10)**1.5
+                climb = ease(t, .07, .8)
+            else:
+                t = ease(f, start-5, leave)
+                climb = ease(t, .64, 1)
             along = pos.lerp(edge, t)
-            climb = ease(t, .64, 1)
             along.z = pos.z+(edge.z-pos.z)*climb
+            if rolling:
+                along.x -= 2.8*ease(t, .8, 1)
             release = loc+rot@along
-            key(piece, f, release, (0, -tilt, angle))
+            key(piece, frame, release, (0, -tilt, angle))
         for dt in range(1, 10):
             t = dt/9
             point = release.lerp(Vector(targets[i]), t)

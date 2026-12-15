@@ -60,14 +60,14 @@ STEPS = {
         (8, 'Sweet pepper dice*'), (31, 'Coarse shreds*'), (70, 'Turner blade'), (105, 'Coarse shreds*'),
     ), half_frames=True),
     16: Step(partial(fry_vegetables, frozen=True), (
-        (1, 'Green peas*'), (34, 'Green peas*'), (77, 'Turner blade'), (105, 'Green peas*'),
+        (1, 'Green pea*'), (34, 'Green pea*'), (77, 'Turner blade'), (105, 'Green pea*'),
     ), half_frames=True),
     17: Step(partial(transfer, greens=True), (
-        (1, 'Coarse shreds*'), (33, 'Green peas*'), (46, 'Spiced oil stream'), (83, 'Turner blade'),
+        (1, 'Coarse shreds*'), (33, 'Green pea*'), (46, 'Spiced oil stream'), (83, 'Turner blade'),
         (105, 'Chicken fillet*'),
     ), half_frames=True),
     18: Step(reheat, (
         (1, 'Heat indicator'), (41, 'Turner blade'), (73, 'Long grains'), (99, 'Rising steam*'),
-        (105, 'Green peas*'),
+        (105, 'Green pea*'),
     )),
 }
