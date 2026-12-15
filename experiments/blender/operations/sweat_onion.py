@@ -42,13 +42,17 @@ def _spoonful(pan):
             scale_at(glint, f, (spread, spread, 1))
 
 
+def _board_x(frame):
+    return -3.64+.51*max(0, frame-40)
+
+
 def _slide_board():
     board = transfer_board()
     poses = {}
     for f in range(1, 84):
         reach, leave = ease(f, 28, 39), ease(f, 70, 83)
         tilt = .32*reach+.18*ease(f, 40, 69)-.47*leave
-        x = -3.64+36*(1-reach)+.51*max(0, f-40)+15*leave
+        x = _board_x(f)+36*(1-reach)+15*leave
         lip = Vector((x, 0, 7.18))
         key(board, f, lip, (0, -tilt, 0))
         poses[f] = lip, tilt
@@ -65,10 +69,15 @@ def _sweat(raw, cooked):
     return surface
 
 
-def _onions(pan):
-    poses = _slide_board()
-    pulp = _sweat('#f6f7e9', FLESH)
-    peel = _sweat('#e0e5c4', LAYERS)
+def onions(pan, *, settled=False):
+    """Keep the same soft dice and final stir pattern in the next shot."""
+    poses = None if settled else _slide_board()
+    if settled:
+        pulp = translucent('Soft onion', FLESH, .55)
+        peel = translucent('Soft edges', LAYERS, .55)
+    else:
+        pulp = _sweat('#f6f7e9', FLESH)
+        peel = _sweat('#e0e5c4', LAYERS)
     rng = Random(865)
     # The moving board passes across the pan. Each lane continues down
     # the slope and leftwards through the air, never back under the board.
@@ -77,13 +86,17 @@ def _onions(pan):
             piece = onion_dice(pulp=pulp, peel=peel)
             piece['inside'] = pan['wall']
             release = 40+row*4+col%2
-            x = poses[release][0].x-4.39+rng.uniform(-.26, .26)
+            x = _board_x(release)-4.39+rng.uniform(-.26, .26)
             y = (col-3)*2.12+rng.uniform(-.35, .35)
             yaw = rng.uniform(-.81, .81)
-            slide(piece, poses, release, 1.06+row*1.78, (col-3)*1.48+rng.uniform(-.06, .06), .56, 0,
-                  (x, y, FLOOR+.56), yaw, clearance=.94)
+            lane = (col-3)*1.48+rng.uniform(-.06, .06)
+            if poses:
+                slide(piece, poses, release, 1.06+row*1.78, lane, .56, 0,
+                      (x, y, FLOOR+.56), yaw, clearance=.94)
+            else:
+                piece.parent = pan
             radius, angle = hypot(x, y), atan2(y, x)
-            for f in range(release+10, LAST+1):
+            for f in (LAST,) if settled else range(release+10, LAST+1):
                 move = ease(f, max(release+10, 64), 100)
                 soft = ease(f, release+10, 101)
                 a = angle-(4.91-.17*radius)*move
@@ -106,12 +119,14 @@ def _turn():
             (.29, 0, a-.38))
 
 
-def sweat_onion(view):
+def sweat_onion(view, *, tablespoons=1):
     pan = skillet()
     pan.rotation_euler.z = 1.07
     skillet_hob(pan, Heat.MEDIUM)
     _spoonful(pan)
-    _onions(pan)
+    if tablespoons == 2:
+        pour_tablespoon('Oil', GOLD, (1.3, -6.8, 15.6), lambda f: FLOOR+.07*ease(f, 10, 25), 9, 24)
+    onions(pan)
     _turn()
     sizzle(pan, 50, LAST+1, .63)
     for x, y in ((-6.7, 3.2), (-2.8, 4.65), (2.12, 4.42)):

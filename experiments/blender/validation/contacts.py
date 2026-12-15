@@ -25,19 +25,25 @@ def prop(obj, field, default=None):
 
 
 def intentional(frame, a, b, bodies):
-    for tip in (a, b):
-        if 'insert_into' not in tip or tip['insert_into'] != prop(b if tip == a else a, 'body'):
+    for tip, other in ((a, b), (b, a)):
+        if 'insertions' not in tip and 'insert_into' not in tip:
             continue
         tool = prop(tip, 'body')
         needle = tool == 'Meat thermometer' and tip.name == 'Probe needle'
         tine = tool.partition('.')[0] == 'Fork' and tip.name.partition('.')[0] == 'Tine'
-        if needle or tine:
+        target = prop(other, 'body')
+        if (needle or tine) and 'insertions' in tip:
+            window = tip['insertions'].get(target)
+            return window is not None and window[0] <= frame <= window[1]
+        if (needle or tine) and tip.get('insert_into') == target:
             start, end = tip['insertion']
             return start <= frame <= end
     if 'Chef' in bodies and 'Board' not in bodies:
         # Only the cutting assembly in the stroke lane can meet food.
         blade = a if prop(a, 'body') == 'Chef' else b
-        return blade.name in ('Blade', 'Edge', 'Spine') and blade.matrix_world.translation.z < 6.9
+        food = b if blade == a else a
+        ceiling = prop(food, 'cut_ceiling', 6.9)
+        return blade.name in ('Blade', 'Edge', 'Spine') and blade.matrix_world.translation.z < ceiling
     if bodies == {'Fork', 'Morsel'} and frame >= 86:
         return True
     if bodies == {'Portion C', 'Morsel'} and frame <= LIFT:

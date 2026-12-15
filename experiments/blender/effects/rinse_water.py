@@ -29,13 +29,13 @@ def tap_jet(water, height_at, start=7, stop=77):
         scale_at(jet, f, (w, w, drop*(head-tail)))
 
 
-def rinse_water(basket, basket_position):
+def rinse_water(basket, basket_position, *, surface=4.02):
     rng = Random(3280)
     water = translucent('Cool running water', WATER, .64)
     spray = translucent('Aerated water', '#9ce7f5', .48)
-    tap_jet(water, lambda _: 3.59)
+    tap_jet(water, lambda _: surface-.43)
     # Impact fans into the gaps, below a broken crown of glinting spray.
-    splash = liquid(ball('Splash', (0, .36, 4.02), (1.03, .86, .28), spray))
+    splash = liquid(ball('Splash', (0, .36, surface), (1.03, .86, .28), spray))
     for f in range(12, 86):
         amp = ease(f, 12, 16)*(1-ease(f, 80, 85))
         scale_at(splash, f, (amp*(1+.19*sin(f*.6)), amp*(1+.24*cos(f*.41)), amp))
@@ -48,7 +48,7 @@ def rinse_water(basket, basket_position):
         for f in range(f0, f0+10):
             t = (f-f0)/9
             r = .61+distance*t
-            key(drop, f, (r*cos(a), .36+r*sin(a), 4.13+rise*4*t*(1-t)-.69*t*t))
+            key(drop, f, (r*cos(a), .36+r*sin(a), surface+.11+rise*4*t*(1-t)-.69*t*t))
             scale_at(drop, f, (sin(pi*t)**.4,)*3)
     for j in range(5):
         x = (j-2)*1.13

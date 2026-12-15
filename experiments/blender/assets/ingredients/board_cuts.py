@@ -60,7 +60,8 @@ def onion_half_moon(half, i, *, count=5):
     for face in body.data.polygons[:2]:
         face.material_index = 1
     for sign in (-1, 1):
-        y = sign*(.647*5/count-.043)
+        # Thin slices still need room for the full radius of both ring strokes.
+        y = sign*min(.647*5/count-.043, pitch/2-.052)
         rad = sqrt(r*r-(p.location.y+y)**2)
         for k in (.35, .63, .87):
             _growth_ring(p, 'Growth ring', k*rad, .05, y, '#c6a567')

@@ -3,8 +3,8 @@
 from operations.crumble_cheese import crumble_cheese
 from operations.mash import mash
 from operations.mix_filling import mix_filling
-from operations.peel_and_dice import peel_and_dice
 from operations.sweat_onion import sweat_onion
+from recipes.preparations import PEEL_AND_DICE
 from recipes.step import Step
 
 STEPS = {
@@ -14,10 +14,7 @@ STEPS = {
     4: Step(crumble_cheese, (
         (1, 'Twaróg curd*'), (32, 'Twaróg curd*'), (71, 'Twaróg curd*'), (105, 'Twaróg curd*'),
     ), half_frames=True),
-    5: Step(peel_and_dice, (
-        (12, 'Onion skin*'), (26, 'Peeled onion'), (68, 'Blade'), (84, 'Walnut handle'),
-        (105, 'Sweet onion dice*'),
-    ), half_frames=True),
+    5: PEEL_AND_DICE,
     6: Step(sweat_onion, (
         (6, 'Oil'), (14, 'Oil stream'), (49, 'Onion flesh*'),
         (85, 'Turner blade'), (105, 'Onion flesh*'),

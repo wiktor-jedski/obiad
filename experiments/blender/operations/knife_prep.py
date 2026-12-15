@@ -17,13 +17,15 @@ from core.primitives import group
 from operations.cut import draw, spread, station
 
 
-def mince(view):
+def mince(view, *, garlic_only=False):
     tool = station()
     rows = 9
     strikes = [(12+i*11, (i+1)*MINCE_PITCH, 11) for i in range(rows-1)]
     draw(tool, strikes, 3.9, initial_chops=len(strikes))
     rng = Random(491)
-    for lane, x in enumerate((-6.88, -3.4, .08, 3.94)):
+    lanes = (-4.2, .28) if garlic_only else (-6.88, -3.4, .08, 3.94)
+    center = .5 if garlic_only else 1.42
+    for lane, x in enumerate(lanes):
         ginger = lane == 3
         columns = 5 if ginger else 6
         for i in range(rows):
@@ -32,7 +34,7 @@ def mince(view):
             for j in range(columns):
                 piece = minced((x, y, 0), i, rows, j, columns, ginger=ginger)
                 # Clear the blade before tumbling onto the freshly cut faces.
-                offset = (j-(columns-1)/2)*.39 + (lane-1.42)*2.65
+                offset = (j-(columns-1)/2)*.39 + (lane-center)*2.65
                 dx = offset+.39*sin(i*1.74+lane)+rng.uniform(-.08, .08)
                 dy = (rows-i-1)*1.13+rng.uniform(-.08, .08)
                 for f in range(hit, hit+9):

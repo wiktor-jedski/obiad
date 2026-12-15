@@ -22,7 +22,16 @@ def _half_plane(outline, center, neighbor):
     return result
 
 
-def feta():
+def feta(*, block=False):
+    """Whole 200 g block for baking or the smaller irregular salad slab."""
+    if block:
+        # Full-depth fractures, with broad faces for a pair of forks to pull apart.
+        for i in range(5):
+            for j in range(3):
+                center = Vector(((i-2)*2.28, (j-1)*2.28))
+                outline = [(-1.125, -1.125), (1.125, -1.125), (1.125, 1.125), (-1.125, 1.125)]
+                yield cutout('Baking feta', outline, 0, 2.6, '#fffbed', None, .068), center
+        return
     rng = Random(523)
     centers = [Vector((i-3.5+rng.uniform(-.41, .41), 1.23*(j-1.5)+rng.uniform(-.5, .5)))
                for j in range(4) for i in range(8)]

@@ -26,15 +26,31 @@ class Heat(Enum):
     TO_MEDIUM_LOW = auto()
     MEDIUM_LOW = auto()
     LOW = auto()
+    TO_MEDIUM_HIGH = auto()
+    MEDIUM_HIGH = auto()
+    TO_HIGH = auto()
+    HIGH = auto()
+    TO_OFF = auto()
+
+
+# The five marks run from cold to hot. Fractional positions lie between marks.
+_WARM_UP = {Heat.TO_MEDIUM_LOW: .5, Heat.TO_MEDIUM: 0, Heat.TO_MEDIUM_HIGH: -1, Heat.TO_HIGH: -2}
+_COOL_DOWN = {Heat.TO_LOW: (0, 1), Heat.TO_OFF: (1, 2)}
 
 
 def _heating_element(heat):
     medium_low = heat in (Heat.TO_MEDIUM_LOW, Heat.MEDIUM_LOW)
     target = .57 if medium_low else .17 if heat is Heat.LOW else 1.
     color = '#dd6028' if medium_low else '#be4820' if heat is Heat.LOW else '#ff7528'
+    if heat in (Heat.TO_MEDIUM_HIGH, Heat.MEDIUM_HIGH):
+        target, color = 1.4, '#ff8b29'
+    elif heat in (Heat.TO_HIGH, Heat.HIGH):
+        target, color = 1.8, '#ffa231'
     if heat is Heat.TO_LOW:
         ring = tint('#be4820', [(12, '#ff7528'), (45, '#be4820')])
-    elif heat in (Heat.TO_MEDIUM, Heat.TO_MEDIUM_LOW):
+    elif heat is Heat.TO_OFF:
+        ring = tint('#536167', [(12, '#be4820'), (45, '#536167')])
+    elif heat in _WARM_UP:
         ring = tint(color, [(31, '#536167'), (63, color)])
     else:
         ring = mat(color).copy()
@@ -44,7 +60,9 @@ def _heating_element(heat):
     for f in FRAMES[::4]:
         if heat is Heat.TO_LOW:
             strength = 1-.83*ease(f, 12, 45)
-        elif heat in (Heat.TO_MEDIUM, Heat.TO_MEDIUM_LOW):
+        elif heat is Heat.TO_OFF:
+            strength = .17*(1-ease(f, 12, 45))
+        elif heat in _WARM_UP:
             strength = target*ease(f, 32, 63)
         else:
             strength = target
@@ -54,7 +72,6 @@ def _heating_element(heat):
 
 
 def _temperature_control(plate):
-    # The five marks run from cold to hot. The pointer stops at medium or low.
     panel = group('Temperature control', CONTROL_POSITION, plate)
     box('Control base', (0, 0, -.35), CONTROL_SIZE, '#43565d', .51, panel)
     cyl('Dial surround', (0, 0, .22), 3.91, .44, '#f3e5c4', .16, panel)
@@ -76,10 +93,14 @@ def hob(pan, heat: Heat):
     ring = _heating_element(heat)
     tube('Heating element', arc(ELEMENT_RADIUS, 0, tau, ELEMENT_Z, 96), ELEMENT_WIRE_RADIUS, ring, plate)
     tube('Hotplate trim', arc(10.3, 0, tau, -.77, 96), .105, STEEL, plate)
-    if heat in (Heat.TO_MEDIUM, Heat.TO_LOW, Heat.TO_MEDIUM_LOW):
+    if heat in _WARM_UP or heat in _COOL_DOWN:
         dial = _temperature_control(plate)
-        low = heat is Heat.TO_LOW
-        key(dial, 12 if low else 30, rot=(0, 0, 0 if low else 2*DIAL_INCREMENT))
-        mark = 1 if low else .5 if heat is Heat.TO_MEDIUM_LOW else 0
-        key(dial, 45 if low else 62, rot=(0, 0, mark*DIAL_INCREMENT))
+        if heat in _COOL_DOWN:
+            start, end = 12, 45
+            source, target = _COOL_DOWN[heat]
+        else:
+            start, end = 30, 62
+            source, target = 2, _WARM_UP[heat]
+        key(dial, start, rot=(0, 0, source*DIAL_INCREMENT))
+        key(dial, end, rot=(0, 0, target*DIAL_INCREMENT))
     return plate

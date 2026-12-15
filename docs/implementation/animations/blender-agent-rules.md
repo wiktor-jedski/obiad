@@ -25,6 +25,7 @@
 - **POUR-3:** Steering airborne toppings. Move the source to spread them.
 - **STAGE-1:** Idle props that crowd or hide the action.
 - **TOOL-DEPTH-1:** Incorrect depth during pickup, transfer or release. Keep tools intact and distinguish resting food from carried food.
+- **LADLE-1:** Food entering a ladle through the cup wall or bottom. Move every layer around the cup, including loose grains. Keep the cup empty until the entire rim is below the surface. For pressing, keep the rim above the liquid and the cup empty.
 - **FOOD-1:** Food off the board, outside the vessel or stuck on the rim after transfer.
 - **FRAME-1:** Cropping working tools, handles or cloths while in use.
 - **COVER-1:** Gaps under a closed lid or a fully closed lid when the recipe says to leave it ajar.

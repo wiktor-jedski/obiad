@@ -26,21 +26,26 @@ def skillet_hob(pan, heat):
     return plate
 
 
-def heat_skillet(view, *, heat=Heat.TO_MEDIUM):
+def heat_skillet(view, *, heat=Heat.TO_MEDIUM, dose=1.):
+    """Scale jet and film area relative to two tablespoons; deepen a full film."""
+    area = min(1., dose)
+    depth = max(1., dose)
     pan = skillet()
     skillet_hob(pan, heat)
     pool, sheens = hot_oil(pan)
     arrival = 21
 
     def level(f):
-        return FLOOR+.07*ease(f, arrival, 68)
+        return FLOOR+.07*depth*ease(f, arrival, 68)
 
-    drizzle((3, 0, 16.5), level, ripples=True)
+    drizzle((3, 0, 16.5), level, width=.67*dose**.5, ripples=True)
+    for glint in sheens:
+        glint.location.z = .07*(depth-1)
     for f in FRAMES:
-        spread = ease(f, arrival, 78)**.5
+        spread = (area*ease(f, arrival, 78))**.5
         hot = ease(f, 43, 82)
-        scale_at(pool, f, (spread, spread, 1))
-        key(pool, f, (0, 0, level(f)-.035))
+        scale_at(pool, f, (spread, spread, depth))
+        key(pool, f, (0, 0, level(f)-.035*depth))
         for i, glint in enumerate(sheens):
             size = spread*(1+.038*hot*sin(i+f*.23))
             scale_at(glint, f, (size, size, spread))

@@ -4,12 +4,12 @@ from math import cos, pi, radians, sin
 
 from assets.cookware.pot import POT_R, pot
 from assets.cookware.serving_bowl import FILL_PROFILE, fill_height, porcelain
-from assets.utensils.ladle import EXTERIOR, INTERIOR, LIP_RADIUS, RADIUS, ladle
+from assets.utensils.ladle import INTERIOR, RADIUS, ladle
 from core.camera import camera
 from core.motion import ease, hidden_at, key, scale_at
-from core.primitives import arc, cyl, group, lathe, tube
+from core.primitives import arc, cyl, group, tube
 from core.timing import FRAMES, LAST
-from effects.liquids import cut_liquid, horizontal_cut, liquid, set_level
+from effects.liquids import horizontal_cut, liquid, set_level
 from effects.steam import steam
 from operations.pour import flow, tip_angles, volume
 
@@ -17,11 +17,7 @@ SUBMERGED, PICKUP = 12, 21
 
 
 def dip_ladle(stock, color):
-    spoon = ladle()
-    # Exclude stock from the cup, including the air above its contents.
-    profile = [*EXTERIOR, (RADIUS+.09, LIP_RADIUS), (0, LIP_RADIUS)]
-    displaced = lathe('Ladle displacement', profile, color, parent=spoon)
-    cut_liquid(stock, displaced, 'DIFFERENCE')
+    spoon = ladle(stock)
     plane = horizontal_cut('Ladle soup', [(0, INTERIOR[0][1]), *INTERIOR, (0, 0)], color, spoon)
     return spoon, plane
 

@@ -10,7 +10,7 @@ from core.geometry import Surface
 from core.timing import LAST
 from validation.collision import TOL, cavity, crossing, overlap
 from validation.contacts import intentional, pile_support, prop, support
-from validation.equipment import control_clearance, ladle_fill
+from validation.equipment import control_clearance, ladle_fill, risotto_pickup
 
 LEAF_NAMES = {leaf.name for leaf in LEAVES}
 
@@ -80,8 +80,10 @@ def validate(scene, folder, *, half_frames):
             pile_support(bounds, names, surfaces, flag)
         if frame == 1 and 'Temperature control' in scene.objects:
             counts['control'] = control_clearance(scene, surfaces, flag)
-        if 'Ladle' in scene.objects:
+        if 'Ladle cup' in scene.objects:
             ladle_fill(scene, frame, graph, flag)
+        if 'Carried risotto' in scene.objects:
+            risotto_pickup(scene, frame, graph, flag)
         # Broad phase on all evaluated surfaces, not just object origins or their undeformed boxes.
         keys = list(surfaces)
         lo = np.array([s.lo for s in surfaces.values()])

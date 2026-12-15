@@ -3,6 +3,7 @@
 from math import cos, pi, sin, tau
 
 from assets.cookware.board import board
+from assets.ingredients.garlic import clove, surface
 from assets.ingredients.peels import (
     CARROT,
     CELERIAC,
@@ -15,6 +16,7 @@ from assets.ingredients.peels import (
 from assets.utensils.peeler import peeler
 from core.camera import camera
 from core.motion import ease, key
+from core.primitives import group
 from core.timing import LAST
 
 
@@ -64,6 +66,42 @@ def peel_onion_skin(body, start=3, stagger=4, duration=21):
     side = -1 if body.location.x < 0 else 1
     for i in range(8):
         _paper(body, side*(i+.5)*pi/4-pi/2, start+stagger*i, duration)
+
+
+def _garlic_paper(body, side, start, duration):
+    def position(t, s, phase=0.):
+        x, y, z = surface(t, (.5+s)*pi/2, .055)
+        unfold = ease(phase, t*.49, t*.49+.51)
+        x += .41*sin(4*t+side)*unfold
+        y += (2.84+.51*t-1.32*s-y)*unfold
+        z += 1.01*sin(pi*unfold)+(.11+.42*s**2+.43*t**7-z)*unfold
+        return x, side*y, z
+
+    paper, uv = skin('Garlic paper', body, ('#cc8c82', '#f4d0b8', '#ac6d60'), position)
+    _release(paper, uv, start, duration, position)
+
+
+def peel_aromatics(view, *, bulbs=1, cloves=0):
+    """Peel the bulbs first, then open the two paper flaps on each clove."""
+    board()
+    for i in range(bulbs):
+        x = (i-(bulbs-1)/2)*13.4
+        bulb = onion(x, 3.64 if cloves else 0)
+        if cloves:
+            peel_onion_skin(bulb, 3+i*19, stagger=2, duration=16)
+        else:
+            peel_onion_skin(bulb, 3, stagger=7, duration=39)
+    if cloves:
+        first = 41+10*(bulbs-1) if bulbs else 3
+        span = (LAST-4-first)/(cloves+.4)
+        for i in range(cloves):
+            root = group('Garlic clove', (6.2*(i-(cloves-1)/2), -8.13 if bulbs else 0, 0))
+            clove(root)
+            for side in (-1, 1):
+                start = first+round((i+(.36 if side > 0 else 0))*span)
+                _garlic_paper(root, side, start, round(span))
+    width = 43 if bulbs == 2 else 37 if bulbs else 19
+    camera((0, -.62 if bulbs else 0, 1.04), width, 54 if view == 'main' else 68, 3)
 
 
 def peel_onions(view):

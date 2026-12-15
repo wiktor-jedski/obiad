@@ -5,11 +5,11 @@ from functools import partial
 from operations.basting import add_boiling_water, oil_racks
 from operations.brown import brown
 from operations.cut import half_moons
-from operations.peel import peel_onions
-from operations.preheat import heat_skillet, preheat_oven
+from operations.preheat import heat_skillet
 from operations.rack_layers import layer_racks, swap_racks
 from operations.rack_prep import divide_racks, season_racks
 from operations.roast import roast
+from recipes.preparations import PEEL_TWO_ONIONS, PREHEAT_OVEN
 from recipes.step import Step
 
 STEPS = {
@@ -19,9 +19,7 @@ STEPS = {
     2: Step(season_racks, (
         (12, 'Salt jar'), (32, 'Pepper jar'), (52, 'Grip*'), (95, 'Rack A'),
     ), half_frames=True),
-    3: Step(peel_onions, (
-        (24, 'Onion skin*'), (85, 'Peeled onion*'), (105, 'Onion skin*'),
-    )),
+    3: PEEL_TWO_ONIONS,
     4: Step(half_moons, (
         (10, 'Blade'), (48, 'Edge'), (48, 'Walnut handle'), (105, 'Sweet onion.002'),
     )),
@@ -31,9 +29,7 @@ STEPS = {
     6: Step(brown, (
         (3, 'Rack A'), (25, 'Rack A'), (25, 'Paddle'), (32, 'Rack A'), (79, 'Rack C'), (100, 'Rack C'),
     ), half_frames=True, high_view=True),
-    7: Step(preheat_oven, (
-        (11, 'Selector'), (35, 'Selector.001'), (55, 'Heating element.001'), (94, 'Heating element'),
-    )),
+    7: PREHEAT_OVEN,
     8: Step(layer_racks, (
         (15, 'Rack C'), (59, 'Onion*'), (72, 'Rack D'), (105, 'Rack B'),
     ), half_frames=True),

@@ -65,23 +65,26 @@ def mushrooms(view):
             spread(piece, hit, (5-i)*1.91, min(.65, (5-i)*.37), low, 2 if i == 5 else 0, fan)
 
 
-def half_moons(view):
+def half_moons(view, *, count=5):
     tool = station()
     strikes = [(10, 0, 13)]
+    period = 32/(count-1)
+    pitch = MOON_PITCH*5/count
     for side, first in [(-1, 32), (1, 69)]:
         row = side*5.15
-        cuts = [first+8*i for i in range(4)]
-        strikes += [(f, row+(i-1.5)*MOON_PITCH, 8) for i, f in enumerate(cuts)]
+        cuts = [first+round(period*i) for i in range(count-1)]
+        strikes += [(f, row+(i+1-count/2)*pitch, round(period)) for i, f in enumerate(cuts)]
         for x in (-5.32, 1.98):
             half = group('Halved onion')
             for frame in range(10, 26):
                 t = ease(frame, 10, 25)
                 a = -side*pi/2*(1-t)
                 key(half, frame, (x, row*cos(a)+side*.08*(1-t), 3.3*abs(sin(a))), (a, 0, 0))
-            for i in range(5):
-                piece = onion_half_moon(half, i)
-                spread(piece, cuts[min(3, i)], (4-i)*.82, min(.34, (4-i)*.21),
-                        fan=(1 if x > 0 else -1)*(4-i)*1.15)
+            for i in range(count):
+                piece = onion_half_moon(half, i, count=count)
+                n = (count-1-i)*4/(count-1)
+                spread(piece, cuts[min(count-2, i)], n*.82, min(.34, n*.21),
+                       fan=(1 if x > 0 else -1)*n*1.15)
     draw(tool, strikes, 7.35, initial_chops=1)
 
 
