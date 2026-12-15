@@ -113,6 +113,8 @@ Use following file format:
 
 Keep messages concise and focused on one change.
 
+Commit and push after each signal of verifiable work done.
+
 ## Security & Configuration Tips
 
 Do not commit real secrets. Treat local service credentials, API tokens, food data provider keys as local-only configuration.
