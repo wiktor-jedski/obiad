@@ -90,7 +90,7 @@ def _transfer(piece, end, poses, meat):
     yaw = piece.rotation_euler.z
     release = round(63-16*start.x/(7.7 if meat else 11.6))
     # The leading corner, not the centre, rides up the flared wall.
-    extent = 1.48 if piece.name.startswith('Cured pork') else 1.04
+    extent = 1.04
     lane = start.y
     axis = Matrix.Rotation(yaw, 3, 'Z')
     radial = sqrt(17.76**2-lane**2)

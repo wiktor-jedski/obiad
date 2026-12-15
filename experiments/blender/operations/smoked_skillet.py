@@ -18,6 +18,7 @@ from core.primitives import group
 from core.timing import FRAMES
 from effects.frying import pan_steam, sizzle
 from effects.steam import steam
+from operations.cured_dice import BACON_SCALE, SAUSAGE_SCALE
 from operations.oil import GOLD, drizzle
 from operations.preheat import skillet_hob
 from operations.saute_slices import sauce
@@ -197,13 +198,17 @@ def meats(*, adding=None):
                 piece['body'] = piece.name
             else:
                 piece = slab(None, shades, lane//2+1, j)
+            scale = SAUSAGE_SCALE if sausage else BACON_SCALE
+            piece.scale = (scale,)*3
             pieces.append(piece)
-            x, y = 3.85*(j-2), 3.39*lane
-            angle = (.83 if sausage else .152)*sin(lane+j*2.38)
+            # Stagger the landings without changing the order down the board.
+            phase = 2.39*(7*j+lane)
+            x, y = 3.85*(j-2)+.62*sin(phase), 3.39*lane+.48*cos(phase)
+            angle = 1.27*sin(lane+j*2.38)
             if adding == ('sausage' if sausage else 'bacon'):
                 release = 18+9*j
-                slide(piece, board, release, 1.71+2.68*j, lane*(1.34 if sausage else 1.49), .014, 0,
-                      (x, y, FLOOR), angle, 1.04 if sausage else 1.56)
+                slide(piece, board, release, 1.2+2.23*j, lane*1.21, .014, 0,
+                      (x, y, FLOOR), angle, .96)
             else:
                 piece.location = x, y, FLOOR
                 piece.rotation_euler.z = angle

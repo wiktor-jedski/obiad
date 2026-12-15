@@ -12,17 +12,22 @@ from core.motion import ease, hidden_at, key
 from core.primitives import group
 from operations.crosscuts import stroke
 
+# Fine dice for folding into the 2.2 cm pasta squares, from the board to the plate.
+BACON_SCALE = 1.3/BACON
+SAUSAGE_SCALE = 1.4/PITCH
+
 
 def _change(obj, hit, hidden):
     hidden_at(obj, hit-1, not hidden)
     hidden_at(obj, hit, hidden)
 
 
-def cut_link(tool, start, end, *, x, y):
+def cut_link(tool, start, end, *, x, y, scale=1):
     unit = (end-start)/26
     split, turn = start+round(2*unit), start+round(13*unit)
     across = [start+round(i*unit) for i in (18, 21, 24)]
     batch = group('Turn split link', (x, y, 0))
+    batch.scale = (scale,)*3
     link = link_section(batch)
     link.location.z = PITCH
     _change(link, split, True)
@@ -31,7 +36,7 @@ def cut_link(tool, start, end, *, x, y):
     for side, u in ((-1, 8), (1, 11)):
         hit = start+round(unit*u)
         lane = side*(PITCH+.26)
-        stroke(tool, hit, (x, y+lane), 0, 2, 4.8, 3*unit)
+        stroke(tool, hit, (x, y+lane*scale), 0, 2, 4.8, 3*unit)
         half = link_section(batch, half=True)
         _change(half, split, False)
         _change(half, hit, True)
@@ -55,8 +60,8 @@ def cut_link(tool, start, end, *, x, y):
     key(batch, turn, rot=(0, 0, 0))
     key(batch, across[0]-1.5*unit, rot=(0, 0, pi/2))
     for i, hit in enumerate(across):
-        stroke(tool, hit, (x, y+(i-1)*PITCH), 0, 2, 4.8, 3*unit)
-    key(tool, end, (x-.7, y+PITCH, 4.8))
+        stroke(tool, hit, (x, y+(i-1)*PITCH*scale), 0, 2, 4.8, 3*unit)
+    key(tool, end, (x-.7, y+PITCH*scale, 4.8))
 
 
 def dice_meats(view):
@@ -65,13 +70,14 @@ def dice_meats(view):
     key(tool, 1, (-9, -4.25, 4.75))
     x, y = -8.13, -2.63
     batch = group('Turn bacon strips', (x, y, 0))
+    batch.scale = (BACON_SCALE,)*3
     key(batch, 19, rot=(0, 0, 0))
     key(batch, 27, rot=(0, 0, pi/2))
     colors = layers()
     for i in range(ROWS-1):
-        stroke(tool, 8+8*i, (x, y+(i-.5)*BACON), 0, 2.6, 4.75, 8)
+        stroke(tool, 8+8*i, (x, y+(i-.5)*BACON*BACON_SCALE), 0, 2.6, 4.75, 8)
     for j in range(COLS-1):
-        stroke(tool, 31+6*j, (x, y+(j-1.5)*BACON), 0, 2.6, 4.75, 6)
+        stroke(tool, 31+6*j, (x, y+(j-1.5)*BACON*BACON_SCALE), 0, 2.6, 4.75, 6)
     for i in range(ROWS):
         for j in range(COLS):
             piece = slab(batch, colors, i, j)
@@ -83,5 +89,5 @@ def dice_meats(view):
             hit = 31+6*min(j, 3)
             key(piece, hit, (px, py, 0), (0, 0, 0))
             key(piece, hit+6, (px-.84*(4-j), py+.23*sin(j*2.9+i), 0), (0, 0, .08*sin(i-j)))
-    cut_link(tool, 57, 103, x=4.2, y=5.38)
+    cut_link(tool, 57, 103, x=4.2, y=5.38, scale=SAUSAGE_SCALE)
     camera((1.45, .2, 2.83), 52, 44 if view == 'main' else 59, 5)

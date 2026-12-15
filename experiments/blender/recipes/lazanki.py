@@ -100,6 +100,7 @@ STEPS = {
     ), half_frames=True),
     22: Step(fold_serve, (
         (1, 'Pasta squares*'), (21, 'Colander hoop*'), (54, 'Turner blade'),
-        (74, 'Turner lip'), (85, 'Skimmer cheek*'), (97, 'Porcelain well'), (105, 'Pasta squares*'),
+        (74, 'Turner lip'), (85, 'Skimmer cheek*'), (97, 'Porcelain well'),
+        (105, 'Pasta squares*'), (105, 'Sauerkraut*'), (105, 'Pancetta*'), (105, 'Kielbasa dice*'),
     ), half_frames=True),
 }

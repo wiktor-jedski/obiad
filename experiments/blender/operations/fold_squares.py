@@ -108,13 +108,13 @@ def _swirl(parts, adding, start, amount, *, separate=False):
         for f in range(start, 99) if adding else (98,):
             progress = ease(f, start, 98)
             t = turn*progress
-            u, v, spin = x, y, yaw+t
+            u, v, spin, lift = x, y, yaw+t, 0
             if separate:
-                # The leading corner of the blade displaces adjacent lanes unequally.
+                # The blade folds the centre into the cabbage. The edges stay on the pan.
                 u += (x*.11+.11*sin(i*3.1))*progress
-                v += (.87*sin(.72*x+.51)+.38*cos(.65*x+t))*progress
+                v += (.38+.87*sin(.72*x+.51)+.38*cos(.65*x+t))*progress
                 spin += .32*cos(1.38*i)*progress
-            lift = .052*sin(progress*pi) if separate else 0
+                lift = (.012+(.57+.41*sin(2.39*i))*(1-ease(u*u+v*v, 49, 72)))*progress
             pos = u*cos(t)-v*sin(t), u*sin(t)+v*cos(t), z+lift
             if adding:
                 key(piece, f, pos, (0, 0, spin))
@@ -160,11 +160,11 @@ def fry_kraut(view):
 
 def season_kraut(view):
     pot, meats, veg, cabbage = _mixture()
-    # Keep one broad bacon face free for paprika, separate from the coarser crystals.
-    site = (-1.11, 5.79)
+    # Drop the paprika on the raised cabbage, away from the salt and pepper.
+    site = (4, 4.5)
     season_food(pot, meats+veg+cabbage, FLOOR, duration=12, starts=(16, 49), clearance=8,
                 reserve=[(*site, 4.27)])
-    add_spoonful(pot, 'Sweet paprika', '#ce3315', *site, 92, 3.26, 122, powder=True)
+    add_spoonful(pot, 'Sweet paprika', '#ce3315', *site, 92, 2.98, 122, powder=True)
     camera((4.8, 0, 5.86), 56, 48 if view == 'main' else 64, 5)
 
 
@@ -188,31 +188,36 @@ def _fold(meats, veg, cabbage, pasta):
         x, y, z = obj.location
         yaw = obj.rotation_euler.z
         u, v = x*cos(TURN)+y*sin(TURN), y*cos(TURN)-x*sin(TURN)
-        picked = abs(u) < 4 and 1.71 < v < 7.61
-        for f in range(45, 60):
-            t = ease(f, 45, 59)
-            angle = (2*pi-TURN)*t
-            height = z+(SPOON+1.23-z)*ease(f, 49, 59) if picked else z+.012
-            key(obj, f, (x*cos(angle)-y*sin(angle), x*sin(angle)+y*cos(angle), height),
-                (0, 0, yaw+angle))
+        picked = abs(u) < 4.5 and 1 < v < 9.42
         if picked:
             load.append(obj)
-    for items, n, z in ((cabbage, 3, SPOON+.21), (pasta, 12, SPOON+.22), (veg[:36], 7, SPOON+.85),
-                        (veg[36:], 4, SPOON+1.85)):
+            # Gather the outer pieces onto the spoon, at different depths in the pasta.
+            width = .9-.19*ease(v, 6, 9)
+            end = Vector((width*u, 4.65+.76*(v-5), SPOON+1.53+.42*sin(u+1.7*v)))
+        else:
+            end = Vector((u, v, FLOOR+.012))
+        start = Vector((u, v, z))
+        for f in range(45, 60):
+            angle = (2*pi-TURN)*ease(f, 45, 59)
+            pos = start.lerp(end, ease(f, 49, 59))
+            key(obj, f, Matrix.Rotation(TURN+angle, 3, 'Z') @ pos, (0, 0, yaw+angle))
+    for items, n, z in ((cabbage, 4, SPOON+.21), (pasta, 10, SPOON+.22), (veg[:36], 7, SPOON+.85),
+                        (veg[36:], 3, SPOON+1.81)):
         for i, obj in enumerate(items):
             start = obj.location.copy()
             yaw = obj.rotation_euler.z
             if i < n:
                 # Centre a fan of each ingredient on the slotted spoon's pickup area.
                 a = i*tau/n+.44*n
-                radius = 3.78 if i < 8 else 1.94
-                if n == 12:
+                radius = 3.78
+                height = z
+                if items is pasta:
                     a = i*tau/8+.79
                     if i >= 8:
                         radius = 1.38
-                        a = (i-8)*tau/4+.2
-                    z = SPOON+(.22 if i < 10 else 1.42)
-                end = Vector((radius*cos(a), 4.65+.65*radius*sin(a), z))
+                        a = (i-8)*pi+.2
+                    height += .36*(1+sin(i*2.39)) if i < 8 else 1.15
+                end = Vector((radius*cos(a), 4.65+.65*radius*sin(a), height))
                 load.append(obj)
             else:
                 end = Matrix.Rotation(1.63+.27*sin(i), 3, 'Z') @ start
@@ -265,6 +270,6 @@ def fold_serve(view):
         fold = ease(f, 32, 48)
         carry_plate = ease(f, 69, 84)
         close = ease(f, 88, 105)
-        frame_camera(cam, f, (7-7*fold+18*carry_plate+19*close, 0, 16-10*fold+4*carry_plate-8*close),
-                     83-24*fold+26*carry_plate-44*close,
+        frame_camera(cam, f, (7-7*fold+18*carry_plate+20.5*close, 0, 16-10*fold+4*carry_plate-8*close),
+                     83-24*fold+26*carry_plate-(47.5 if view == 'main' else 42)*close,
                      (39 if view == 'main' else 52)+14*fold-9*carry_plate+6*close, 4)
