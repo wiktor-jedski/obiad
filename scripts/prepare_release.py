@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import os
@@ -112,13 +113,22 @@ def write_meal_images(
             shutil.copyfile(image, target)
             image = target
         if stage_images:
+            # A fresh checkout must produce the same photo layer as the previous build.
+            image.chmod(0o644)
+            os.utime(image, (0, 0))
             manifest[key] = {"file": image.relative_to(output.parent).as_posix(), "sha256": digest(image)}
+            url = f"/images/{image.name}?v={manifest[key]['sha256']}"
+            entries.append(f"  [{json.dumps(key)}, {json.dumps(url)}],")
+            continue
         relative = Path(os.path.relpath(image, output)).as_posix()
         if not relative.startswith(("./", "../")):
             relative = f"./{relative}"
         variable = f"mealImage{identifier}"
         imports.append(f"import {variable} from {json.dumps(relative)};")
         entries.append(f"  [{json.dumps(key)}, {variable}],")
+    if stage_images:
+        staged.chmod(0o755)
+        os.utime(staged, (0, 0))
     (output / "generated-meal-images.ts").write_text("\n".join([
         *imports, "", "/** Maps selected Meal keys to their bundled images. */",
         "export const mealImages: ReadonlyMap<string, string> = new Map([",
@@ -170,29 +180,47 @@ def prepare_preview_recipes(catalog: Path, temporary: Path) -> Path | None:
     return output
 
 
-def prepare() -> None:
+def prepare_synthetic(release: Path) -> tuple[list[dict], dict[str, dict[str, str]]]:
+    """Stage only public fixtures, even if a private checkout exists locally."""
+    with tempfile.TemporaryDirectory(prefix="obiad-fixtures-") as directory:
+        work = Path(directory)
+        subprocess.run(
+            [sys.executable, str(ROOT / "frontend/e2e/prepare_recipes.py"), directory, "--release"],
+            check=True,
+        )
+        catalog = (work / "catalog.json").rename(release / "catalog.json")
+        objects = json.loads(catalog.read_text())["foodObjects"]
+        recipes = (work / "bundle").rename(release / "recipe-assets")
+        meals = read_records(work / "meals")
+        return objects, write_meal_images(recipes, work, objects, meals, stage_images=True)
+
+
+def prepare(*, synthetic: bool = False) -> None:
     """Export validated Meals and publish the completed build inputs."""
-    commit = data_commit()
+    commit = git(ROOT, "rev-parse", "HEAD") if synthetic else data_commit()
     with tempfile.TemporaryDirectory(prefix="obiad-release-") as temporary:
         release = Path(temporary)
-        objects = export_catalog(release / "catalog.json")
+        recipes = release / "recipe-assets"
+        if synthetic:
+            objects, images = prepare_synthetic(release)
+        else:
+            objects = export_catalog(release / "catalog.json")
+            meals = read_records(DATA / "meals")
+            if set(meals) != {item["id"] for item in objects}:
+                raise ValueError("catalog IDs do not match the pinned Meal records")
+            images = write_recipe_bundle(recipes, DATA, commit, objects, meals, stage_images=True)
+            if data_commit() != commit:
+                raise ValueError("data changed during release preparation")
         (release / "catalog.json").chmod(0o644)
         if len(objects) < 10:
             raise ValueError("production requires at least ten validated Meals")
-        meals = read_records(DATA / "meals")
-        if set(meals) != {item["id"] for item in objects}:
-            raise ValueError("catalog IDs do not match the pinned Meal records")
-        recipes = release / "recipe-assets"
-        images = write_recipe_bundle(recipes, DATA, commit, objects, meals, stage_images=True)
         manifest = {
             "schemaVersion": 2, "dataCommit": commit,
             "catalogSha256": digest(release / "catalog.json"),
             "recipeIndexSha256": digest(recipes / "index.json"),
-            "mealIds": sorted(meals), "images": images,
+            "mealIds": sorted(item["id"] for item in objects), "images": images,
         }
         (release / "release.json").write_text(json.dumps(manifest, indent=2) + "\n")
-        if data_commit() != commit:
-            raise ValueError("data changed during release preparation")
         staged = ROOT / ".release-next"
         if staged.exists():
             raise ValueError("remove the incomplete .release-next directory before retrying")
@@ -210,8 +238,11 @@ def prepare() -> None:
 
 def main() -> int:
     """Prepare release inputs without accepting them for publication."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--synthetic", action="store_true", help="use only the browser test fixtures")
+    args = parser.parse_args()
     try:
-        prepare()
+        prepare(synthetic=args.synthetic)
     except (OSError, ValueError, KeyError, TypeError, subprocess.CalledProcessError) as error:
         print(f"release preparation failed: {error}", file=sys.stderr)
         return 1

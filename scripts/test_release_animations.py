@@ -88,7 +88,7 @@ class ReleaseAnimationsTest(TestCase):
         self.assertEqual(matching_preview_meals([unrelated], [first, second]), [])
         self.assertEqual(matching_preview_meals([unrelated, second], [first, second]), [second])
 
-    def test_release_imports_relocate_with_checksummed_images(self) -> None:
+    def test_release_urls_select_the_checksummed_photo_layer(self) -> None:
         (self.data / "images").mkdir()
         (self.data / "images" / "Photo.PNG").write_bytes(PNG)
         release = self.root / "staging"
@@ -107,7 +107,9 @@ class ReleaseAnimationsTest(TestCase):
         staged = [published / manifest[f"meal-{i}"]["file"] for i in sorted(identifiers)]
         for path in staged:
             self.assertEqual(path.read_bytes(), PNG)
-        self.assertEqual(image_imports(published / "recipe-assets"), staged)
+        registry = (published / "recipe-assets/generated-meal-images.ts").read_text()
+        for key, image in manifest.items():
+            self.assertIn(f'["{key}", "/{image["file"]}?v={image["sha256"]}"]', registry)
 
     def test_preview_stages_only_images_with_url_significant_paths(self) -> None:
         originals = self.data / "images"

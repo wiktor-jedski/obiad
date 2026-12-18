@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-FROM golang:1.26.6-alpine AS go-build
+FROM golang:1.27.5-alpine@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa AS go-build
 WORKDIR /src/backend
 COPY backend/go.mod backend/go.sum ./
 RUN --mount=type=cache,target=/go/pkg/mod go mod download
@@ -9,22 +9,25 @@ RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache
     go generate ./internal/transport && \
     CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o /out/ ./cmd/server ./cmd/dbsetup ./cmd/catalogload ./cmd/catalogcheck ./cmd/dbbootstrap
 
-FROM alpine:3.23 AS backend
-RUN addgroup -S obiad && adduser -S -G obiad obiad
+FROM alpine:3.23@sha256:469c9ea410b9215eaee7976ba6c0639039b444be8e5d638f7abbada189971eb2 AS runtime
+RUN apk upgrade --no-cache && addgroup -S obiad && adduser -S -G obiad obiad
+
+FROM runtime AS backend
 COPY --from=go-build /out/server /usr/local/bin/server
 USER obiad
 EXPOSE 8080
 ENTRYPOINT ["server"]
 
-FROM postgres:17.10-alpine AS setup
+FROM runtime AS setup
 RUN apk add --no-cache python3
 COPY --from=go-build /out/dbsetup /out/catalogload /out/catalogcheck /out/dbbootstrap /usr/local/bin/
 COPY deploy/validate_release.py deploy/setup.sh /opt/obiad/
-COPY --chown=postgres:postgres .release/catalog.json .release/release.json /opt/obiad/release/
-COPY --chown=postgres:postgres .release/images/ /opt/obiad/release/images/
-COPY --chown=postgres:postgres .release/recipe-assets/index.json /opt/obiad/release/recipe-assets/
-COPY --chown=postgres:postgres .release/recipe-assets/public/ /opt/obiad/release/recipe-assets/public/
-USER postgres
+COPY .release/catalog.json .release/release.json /opt/obiad/release/
+# Keep the same independent photo layer in setup and frontend.
+COPY --link=true .release/images/ /opt/obiad/release/images/
+COPY .release/recipe-assets/index.json /opt/obiad/release/recipe-assets/
+COPY .release/recipe-assets/public/ /opt/obiad/release/recipe-assets/public/
+USER obiad
 ENTRYPOINT ["/bin/sh", "/opt/obiad/setup.sh"]
 
 FROM oven/bun:1.3.14-alpine AS frontend-build
@@ -33,7 +36,6 @@ COPY frontend/package.json frontend/bun.lock ./
 RUN bun install --frozen-lockfile
 COPY frontend/ ./
 COPY api/ /src/api/
-COPY .release/images/ /src/.release/images/
 COPY .release/recipe-assets/ /src/.release/recipe-assets/
 COPY .release/release.json /src/.release/
 RUN test -f /src/.release/recipe-assets/generated-meal-animations.ts && \
@@ -44,8 +46,10 @@ RUN test -f /src/.release/recipe-assets/generated-meal-animations.ts && \
     VITE_DATA_COMMIT="$(bun -e 'console.log(require("../.release/release.json").dataCommit)')" bun --bun run build && \
     cp /src/.release/release.json dist/
 
-FROM nginx:1.30.0-alpine AS frontend
+FROM nginx:1.30.7-alpine3.24@sha256:caf4e1e032a20f9c3c5e28fc7f25ffd768ad8677b4975c54193075997b3a97e3 AS frontend
+RUN apk upgrade --no-cache
 COPY deploy/nginx.conf /etc/nginx/nginx.conf
+COPY --link=true .release/images/ /opt/obiad/release/images/
 COPY --chown=nginx:nginx --from=frontend-build /src/frontend/dist/ /usr/share/nginx/html/
 USER nginx
 EXPOSE 8080
