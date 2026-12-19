@@ -123,7 +123,9 @@ jobs:
 
   scan:
     name: Scan synthetic images
-    if: github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/master'
+    if: >-
+      github.event_name == 'pull_request' ||
+      (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/master')
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -138,7 +140,7 @@ jobs:
         name: Verify the local release with isolated PostgreSQL
         run: bash scripts/verify-images.sh
       - name: Scan synthetic images
-        uses: &images wiktor-jedski/infra-vps/.github/actions/images@6376fc93e9a59e0007e183e303820cb824a381a4  # infra-vps PR #4
+        uses: &images wiktor-jedski/infra-vps/.github/actions/images@0ddc24448c379998e62be21236d9cbaa30066110  # infra-vps PR #5
 
   publish:
     name: Publish pinned release
@@ -204,7 +206,7 @@ jobs:
     permissions: {}
     steps:
       - name: Pull private images by digest
-        uses: wiktor-jedski/infra-vps/.github/actions/pull@6376fc93e9a59e0007e183e303820cb824a381a4  # infra-vps PR #4
+        uses: wiktor-jedski/infra-vps/.github/actions/pull@0ddc24448c379998e62be21236d9cbaa30066110  # infra-vps PR #5
         with:
           username: *registry-user
           token: ${{ secrets.GHCR_READ_TOKEN }}
