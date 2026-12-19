@@ -18,10 +18,18 @@ jobs:
     steps:
       - &checkout
         name: Check out application only
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           submodules: false
           persist-credentials: false
+
+      - &versions
+        name: Read Go and Bun versions from the release builders
+        id: versions
+        run: |
+          go=$(grep -oP '^FROM golang:\K[0-9.]+(?=-)' Dockerfile)
+          bun=$(grep -oP '^FROM oven/bun:\K[0-9.]+(?=-)' Dockerfile)
+          printf 'go=%s\nbun=%s\n' "$go" "$bun" >> "$GITHUB_OUTPUT"
 
       - &python
         name: Set up Python
@@ -44,7 +52,7 @@ jobs:
         name: Set up Go
         uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
         with:
-          go-version-file: backend/go.mod
+          go-version: ${{ steps.versions.outputs.go }}
           cache-dependency-path: backend/go.sum
 
       - name: Run backend checks
@@ -57,6 +65,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - *checkout
+      - *versions
       - *python
       - *uv
       - *tooling
@@ -64,7 +73,7 @@ jobs:
         name: Set up Bun
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
-          bun-version: "1.3.14"
+          bun-version: ${{ steps.versions.outputs.bun }}
 
       - name: Run frontend static checks
         run: python3 scripts/ci_check.py --frontend
@@ -76,6 +85,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - *checkout
+      - *versions
       - *python
       - *go
       - *bun
@@ -102,6 +112,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - *checkout
+      - *versions
       - *go
       - *bun
       - *postgres
@@ -121,16 +132,13 @@ jobs:
       - name: Prepare synthetic release
         run: python3 scripts/prepare_release.py --synthetic
       - &build
-        name: Build all images and check the packaged release offline
-        shell: bash
-        run: |
-          for target in backend setup frontend; do
-            echo "Building obiad-$target"
-            docker build --platform linux/amd64 --target "$target" -t "obiad-$target:local" . >/dev/null 2>&1
-          done
-          docker run --rm --read-only --network none obiad-setup:local --check >/dev/null 2>&1
-      - id: images
-        uses: wiktor-jedski/infra-vps/.github/actions/images@bd90005b115f95daf2115bd7a5e1082ef0f0526d
+        name: Build release images
+        run: bash scripts/build-images.sh
+      - &verify
+        name: Verify the local release with isolated PostgreSQL
+        run: bash scripts/verify-images.sh
+      - name: Scan synthetic images
+        uses: &images wiktor-jedski/infra-vps/.github/actions/images@bd90005b115f95daf2115bd7a5e1082ef0f0526d  # infra-vps PR #3
 
   publish:
     name: Publish pinned release
@@ -154,18 +162,9 @@ jobs:
       - *python
       - *uv
       - name: Fetch the pinned data with the read-only deploy key
-        shell: bash
         env:
           DEPLOY_KEY: ${{ secrets.OBIAD_DATA_DEPLOY_KEY }}
-        run: |
-          umask 077
-          keys=$(mktemp -d)
-          trap 'rm -rf "$keys"' EXIT
-          printf '%s\n' "${DEPLOY_KEY:?missing release deploy key}" > "$keys/key"
-          unset DEPLOY_KEY
-          echo 'github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl' > "$keys/known_hosts"
-          export GIT_SSH_COMMAND="ssh -F /dev/null -i $keys/key -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$keys/known_hosts"
-          git -c submodule.data.url=git@github.com:wiktor-jedski/obiad-data.git submodule update --init --checkout --depth 1 -- data >/dev/null 2>&1
+        run: bash scripts/fetch-data.sh
       - name: Check the pin and package the private release
         id: data
         shell: bash
@@ -175,14 +174,15 @@ jobs:
           jq -e --arg revision "$revision" '.dataCommit == $revision' .release/release.json >/dev/null
           echo "revision=$revision" >> "$GITHUB_OUTPUT"
       - *build
-      - id: images
-        uses: wiktor-jedski/infra-vps/.github/actions/images@bd90005b115f95daf2115bd7a5e1082ef0f0526d
+      - *verify
+      - name: Scan and publish images to GHCR
+        id: images
+        uses: *images
         with:
           token: ${{ github.token }}
           data-revision: ${{ steps.data.outputs.revision }}
 
-  verify:
-    name: Pull private images by digest
+  verify-registry:
     needs: publish
     if: ${{ !cancelled() && needs.publish.result == 'success' }}
     runs-on: ubuntu-latest
@@ -190,7 +190,8 @@ jobs:
     permissions:
       packages: read
     steps:
-      - uses: wiktor-jedski/infra-vps/.github/actions/pull@bd90005b115f95daf2115bd7a5e1082ef0f0526d
+      - name: Pull private images by digest
+        uses: wiktor-jedski/infra-vps/.github/actions/pull@bd90005b115f95daf2115bd7a5e1082ef0f0526d  # infra-vps PR #3
         with:
           token: ${{ github.token }}
           refs: ${{ needs.publish.outputs.refs }}

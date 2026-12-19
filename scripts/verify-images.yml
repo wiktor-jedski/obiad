@@ -1,0 +1,62 @@
+x-app: &app
+  platform: linux/amd64
+  pull_policy: never
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  logging: {driver: none}
+
+x-health: &health
+  test: [CMD, wget, -q, -O, /dev/null, http://127.0.0.1:8080/health]
+  interval: 1s
+  timeout: 3s
+  retries: 30
+
+services:
+  check:
+    <<: *app
+    image: obiad-setup:local
+    network_mode: none
+    command: [--check]
+
+  postgres:
+    image: postgres:17.10-alpine
+    environment:
+      POSTGRES_PASSWORD: verify-admin
+    tmpfs: [/var/lib/postgresql/data]
+    healthcheck:
+      <<: *health
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, postgres]
+
+  setup:
+    <<: *app
+    image: obiad-setup:local
+    tmpfs: [/tmp]
+    environment:
+      PGHOST: postgres
+      PGPORT: '5432'
+      PGUSER: postgres
+      PGDATABASE: postgres
+      PGSSLMODE: disable
+      PGPASSWORD: verify-admin
+      OBIAD_OWNER_PASSWORD: verify-owner
+      OBIAD_RUNTIME_PASSWORD: verify-runtime
+
+  backend:
+    <<: *app
+    image: obiad-backend:local
+    environment:
+      OBIAD_LISTEN_ADDR: ':8080'
+      OBIAD_RUNTIME_DATABASE_URL: host=postgres port=5432 user=obiad_runtime dbname=obiad sslmode=disable
+      PGPASSWORD: verify-runtime
+    healthcheck: *health
+
+  frontend:
+    <<: *app
+    image: obiad-frontend:local
+    tmpfs: [/tmp]
+    healthcheck: *health
+
+networks:
+  default:
+    internal: true
