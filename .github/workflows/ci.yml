@@ -18,7 +18,7 @@ jobs:
     steps:
       - &checkout
         name: Check out application only
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        uses: &checkout-action actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           submodules: false
           persist-credentials: false
@@ -161,18 +161,25 @@ jobs:
       - *checkout
       - *python
       - *uv
-      - name: Fetch the pinned data with the read-only deploy key
-        env:
-          DEPLOY_KEY: ${{ secrets.OBIAD_DATA_DEPLOY_KEY }}
-        run: bash scripts/fetch-data.sh
+      - name: Read the pinned data revision
+        id: pin
+        run: |
+          revision=$(git rev-parse --verify HEAD:data)
+          echo "revision=$revision" >> "$GITHUB_OUTPUT"
+      - name: Check out the pinned catalog with the read-only deploy key
+        uses: *checkout-action
+        with:
+          repository: wiktor-jedski/obiad-data
+          ref: &revision ${{ steps.pin.outputs.revision }}
+          path: data
+          ssh-key: ${{ secrets.OBIAD_DATA_DEPLOY_KEY }}
+          persist-credentials: false
       - name: Check the pin and package the private release
-        id: data
-        shell: bash
+        env:
+          REVISION: *revision
         run: |
           python3 scripts/prepare_release.py >/dev/null 2>&1
-          revision=$(git -C data rev-parse HEAD)
-          jq -e --arg revision "$revision" '.dataCommit == $revision' .release/release.json >/dev/null
-          echo "revision=$revision" >> "$GITHUB_OUTPUT"
+          jq -e --arg revision "$REVISION" '.dataCommit == $revision' .release/release.json >/dev/null
       - *build
       - *verify
       - name: Scan and publish images to GHCR
@@ -180,7 +187,7 @@ jobs:
         uses: *images
         with:
           token: ${{ github.token }}
-          data-revision: ${{ steps.data.outputs.revision }}
+          data-revision: *revision
 
   verify-registry:
     needs: publish
