@@ -138,7 +138,7 @@ jobs:
         name: Verify the local release with isolated PostgreSQL
         run: bash scripts/verify-images.sh
       - name: Scan synthetic images
-        uses: &images wiktor-jedski/infra-vps/.github/actions/images@bd90005b115f95daf2115bd7a5e1082ef0f0526d  # infra-vps PR #3
+        uses: &images wiktor-jedski/infra-vps/.github/actions/images@6376fc93e9a59e0007e183e303820cb824a381a4  # infra-vps PR #4
 
   publish:
     name: Publish pinned release
@@ -150,14 +150,19 @@ jobs:
         needs.frontend.result == 'success' && needs.e2e.result == 'success' &&
         needs.performance.result == 'success'))
     environment: release
-    permissions:
-      contents: read
-      packages: write
     runs-on: ubuntu-latest
     timeout-minutes: 45
     outputs:
       refs: ${{ steps.images.outputs.refs }}
     steps:
+      - name: Require both registry credentials before publication
+        env:
+          READY: ${{ secrets.GHCR_WRITE_TOKEN != '' && secrets.GHCR_READ_TOKEN != '' }}
+        run: |
+          if [[ "$READY" != true ]]; then
+            echo "::error::Set GHCR_WRITE_TOKEN and GHCR_READ_TOKEN in the release environment."
+            exit 1
+          fi
       - *checkout
       - *python
       - *uv
@@ -186,7 +191,8 @@ jobs:
         id: images
         uses: *images
         with:
-          token: ${{ github.token }}
+          username: &registry-user ${{ vars.GHCR_USERNAME || github.repository_owner }}
+          token: ${{ secrets.GHCR_WRITE_TOKEN }}
           data-revision: *revision
 
   verify-registry:
@@ -194,11 +200,12 @@ jobs:
     if: ${{ !cancelled() && needs.publish.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    permissions:
-      packages: read
+    environment: release
+    permissions: {}
     steps:
       - name: Pull private images by digest
-        uses: wiktor-jedski/infra-vps/.github/actions/pull@bd90005b115f95daf2115bd7a5e1082ef0f0526d  # infra-vps PR #3
+        uses: wiktor-jedski/infra-vps/.github/actions/pull@6376fc93e9a59e0007e183e303820cb824a381a4  # infra-vps PR #4
         with:
-          token: ${{ github.token }}
+          username: *registry-user
+          token: ${{ secrets.GHCR_READ_TOKEN }}
           refs: ${{ needs.publish.outputs.refs }}
