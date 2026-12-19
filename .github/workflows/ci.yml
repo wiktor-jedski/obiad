@@ -140,7 +140,7 @@ jobs:
         name: Verify the local release with isolated PostgreSQL
         run: bash scripts/verify-images.sh
       - name: Scan synthetic images
-        uses: &images wiktor-jedski/infra-vps/.github/actions/images@cdb3bce76c3862d387c1d5a24721a9db0af1ddea  # infra-vps PR #6
+        uses: &images wiktor-jedski/infra-vps/.github/actions/images@0da74dff8d7be60b46ba4161cfc702bdb1e86dd7  # infra-vps PR #6
 
   publish:
     name: Publish pinned release
@@ -207,7 +207,7 @@ jobs:
     permissions: {}
     steps:
       - name: Pull private images by digest
-        uses: wiktor-jedski/infra-vps/.github/actions/pull@cdb3bce76c3862d387c1d5a24721a9db0af1ddea  # infra-vps PR #6
+        uses: wiktor-jedski/infra-vps/.github/actions/pull@0da74dff8d7be60b46ba4161cfc702bdb1e86dd7  # infra-vps PR #6
         with:
           username: *registry-user
           token: ${{ secrets.GHCR_READ_TOKEN }}
@@ -225,7 +225,7 @@ jobs:
     permissions: {}
     steps:
       - name: Propose verified images
-        uses: wiktor-jedski/infra-vps/.github/actions/promote@cdb3bce76c3862d387c1d5a24721a9db0af1ddea  # infra-vps PR #6
+        uses: wiktor-jedski/infra-vps/.github/actions/promote@0da74dff8d7be60b46ba4161cfc702bdb1e86dd7  # infra-vps PR #6
         with:
           refs: *release-refs
           data-revision: ${{ needs.publish.outputs.catalog }}
