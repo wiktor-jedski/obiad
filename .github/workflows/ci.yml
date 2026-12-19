@@ -140,7 +140,7 @@ jobs:
         name: Verify the local release with isolated PostgreSQL
         run: bash scripts/verify-images.sh
       - name: Scan synthetic images
-        uses: &images wiktor-jedski/infra-vps/.github/actions/images@0ddc24448c379998e62be21236d9cbaa30066110  # infra-vps PR #5
+        uses: &images wiktor-jedski/infra-vps/.github/actions/images@6e4ec0b7dce4e605ebac399c1f7ec366276ebc25  # infra-vps PR #6
 
   publish:
     name: Publish pinned release
@@ -156,6 +156,7 @@ jobs:
     timeout-minutes: 45
     outputs:
       refs: ${{ steps.images.outputs.refs }}
+      catalog: &revision ${{ steps.pin.outputs.revision }}
     steps:
       - name: Require both registry credentials before publication
         env:
@@ -177,7 +178,7 @@ jobs:
         uses: *checkout-action
         with:
           repository: wiktor-jedski/obiad-data
-          ref: &revision ${{ steps.pin.outputs.revision }}
+          ref: *revision
           path: data
           ssh-key: ${{ secrets.OBIAD_DATA_DEPLOY_KEY }}
           persist-credentials: false
@@ -206,8 +207,27 @@ jobs:
     permissions: {}
     steps:
       - name: Pull private images by digest
-        uses: wiktor-jedski/infra-vps/.github/actions/pull@0ddc24448c379998e62be21236d9cbaa30066110  # infra-vps PR #5
+        uses: wiktor-jedski/infra-vps/.github/actions/pull@6e4ec0b7dce4e605ebac399c1f7ec366276ebc25  # infra-vps PR #6
         with:
           username: *registry-user
           token: ${{ secrets.GHCR_READ_TOKEN }}
-          refs: ${{ needs.publish.outputs.refs }}
+          refs: &release-refs ${{ needs.publish.outputs.refs }}
+
+  promote:
+    needs: [publish, verify-registry]
+    if: >-
+      !cancelled() && github.ref == 'refs/heads/master' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+      needs.publish.result == 'success' && needs.verify-registry.result == 'success'
+    environment: promotion
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Propose verified images
+        uses: wiktor-jedski/infra-vps/.github/actions/promote@6e4ec0b7dce4e605ebac399c1f7ec366276ebc25  # infra-vps PR #6
+        with:
+          refs: *release-refs
+          data-revision: ${{ needs.publish.outputs.catalog }}
+          client-id: ${{ vars.PROMOTION_CLIENT_ID }}
+          private-key: ${{ secrets.PROMOTION_PRIVATE_KEY }}
