@@ -2,6 +2,12 @@
 set -eu
 
 python3 /opt/obiad/validate_release.py /opt/obiad/release
+case "$*" in
+    --check) exit 0 ;;
+    "") ;;
+    *) echo "usage: setup.sh [--check]" >&2; exit 2 ;;
+esac
+
 : "${OBIAD_OWNER_PASSWORD:?set OBIAD_OWNER_PASSWORD}"
 : "${OBIAD_RUNTIME_PASSWORD:?set OBIAD_RUNTIME_PASSWORD}"
 

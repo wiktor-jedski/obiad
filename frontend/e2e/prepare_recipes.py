@@ -1,5 +1,6 @@
-"""Build two synthetic recipe assets for the browser suite's dummy catalog."""
+"""Build synthetic recipes and animations from the application-owned dummy catalog."""
 
+import argparse
 import json
 import shutil
 import subprocess
@@ -9,11 +10,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def prepare(work: Path) -> None:
-    """Use the release asset generator with the selected and second-page test meals."""
+def prepare(work: Path, *, release: bool = False) -> None:
+    """Use the same fixtures for browser tests and synthetic Docker builds."""
     (work / "meals").mkdir(parents=True)
     (work / "ingredients").mkdir()
-    foods = json.loads((ROOT / "backend/catalog/dummy.json").read_text())["foodObjects"]
+    catalog = json.loads((ROOT / "backend/catalog/dummy.json").read_text())
+    if release:
+        (work / "images").mkdir()
+        shutil.copyfile(ROOT / "frontend/src/lib/assets/rage-faces/boss.png", work / "images/test.png")
     for index, names in enumerate([
         {"en": "Flour", "pl": "Mąka"},
         {"en": "Tomato", "pl": "Pomidor"},
@@ -21,7 +25,7 @@ def prepare(work: Path) -> None:
         {"en": "Water", "pl": "Woda"},
     ], 1):
         (work / "ingredients" / f"{index}.json").write_text(json.dumps({"id": index, "names": names}))
-    for food in foods:
+    for food in catalog["foodObjects"]:
         meal_id = food["id"]
         food["source"] = f"https://example.org/recipes/{meal_id}"
         meal = {
@@ -34,6 +38,9 @@ def prepare(work: Path) -> None:
                 {"en": "Cook for 15 minutes.", "pl": "Gotuj przez 15 minut."},
             ],
         }
+        if release and "imageKey" in food:
+            food["imageKey"] = f"meal-{meal_id}"
+            meal["image_path"] = "images/test.png"
         if meal_id == 1:
             meal["composition"][1] = {
                 "ingredient_id": 2, "quantity_g": 180,
@@ -54,10 +61,10 @@ def prepare(work: Path) -> None:
                 {"en": "Use the cook's timer on the gas hob. Cook for 5 minutes.", "pl": "Użyj minutnika na kuchence gazowej. Gotuj przez 5 minut."},
             ]
         (work / "meals" / f"{meal_id}.json").write_text(json.dumps(meal))
-    catalog = work / "catalog.json"
-    catalog.write_text(json.dumps({"foodObjects": foods}))
+    catalog_path = work / "catalog.json"
+    catalog_path.write_text(json.dumps(catalog))
     subprocess.run([sys.executable, str(ROOT / "scripts/recipe_assets.py"), "--data", str(work),
-                    "--catalog", str(catalog), "--output", str(work / "bundle")], check=True)
+                    "--catalog", str(catalog_path), "--output", str(work / "bundle")], check=True)
     bundle = work / "bundle"
     drawings = bundle / "animations"
     drawings.mkdir()
@@ -68,4 +75,8 @@ def prepare(work: Path) -> None:
 
 
 if __name__ == "__main__":
-    prepare(Path(sys.argv[1]))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("work", type=Path)
+    parser.add_argument("--release", action="store_true")
+    args = parser.parse_args()
+    prepare(args.work, release=args.release)

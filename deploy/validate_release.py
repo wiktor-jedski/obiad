@@ -86,9 +86,18 @@ def validate(directory: Path) -> None:
         raise ValueError("catalog IDs do not match the release Meals")
     validate_recipes(directory, objects, manifest["recipeIndexSha256"])
     images = manifest.get("images")
-    keys = {item["imageKey"] for item in objects if "imageKey" in item}
+    keys = set()
+    for item in objects:
+        if "imageKey" in item:
+            if item["imageKey"] != f"meal-{item['id']}":
+                raise ValueError("catalog image key does not match the Meal ID")
+            keys.add(item["imageKey"])
     if not isinstance(images, dict) or set(images) != keys:
         raise ValueError("image manifest does not match catalog image keys")
+    photos = directory / "images"
+    if photos.is_symlink():
+        raise ValueError("the photo directory must not be a symlink")
+    expected = set()
     for key, image in images.items():
         if not isinstance(image, dict):
             raise TypeError("invalid image manifest entry")
@@ -97,9 +106,12 @@ def validate(directory: Path) -> None:
             r"images/meal-[1-9][0-9]*\.(jpg|jpeg|png|webp|avif)", relative
         ) is None or Path(relative).stem != key:
             raise ValueError("invalid release image path")
-        path = (directory / relative).resolve(strict=True)
-        if not path.is_relative_to(directory.resolve()) or digest(path) != image.get("sha256"):
+        path = directory / relative
+        if path.is_symlink() or digest(path) != image.get("sha256"):
             raise ValueError(f"image checksum does not match: {key}")
+        expected.add(path)
+    if expected != set(photos.iterdir()):
+        raise ValueError("unlisted files in public photos")
     print(f"Accepted release {commit}: {count} Meals")
 
 
