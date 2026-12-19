@@ -156,6 +156,7 @@ jobs:
     timeout-minutes: 45
     outputs:
       refs: ${{ steps.images.outputs.refs }}
+      catalog: &revision ${{ steps.pin.outputs.revision }}
     steps:
       - name: Require both registry credentials before publication
         env:
@@ -177,7 +178,7 @@ jobs:
         uses: *checkout-action
         with:
           repository: wiktor-jedski/obiad-data
-          ref: &revision ${{ steps.pin.outputs.revision }}
+          ref: *revision
           path: data
           ssh-key: ${{ secrets.OBIAD_DATA_DEPLOY_KEY }}
           persist-credentials: false
@@ -210,4 +211,23 @@ jobs:
         with:
           username: *registry-user
           token: ${{ secrets.GHCR_READ_TOKEN }}
-          refs: ${{ needs.publish.outputs.refs }}
+          refs: &release-refs ${{ needs.publish.outputs.refs }}
+
+  promote:
+    needs: [publish, verify-registry]
+    if: >-
+      !cancelled() && github.ref == 'refs/heads/master' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+      needs.publish.result == 'success' && needs.verify-registry.result == 'success'
+    environment: promotion
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Propose verified images
+        uses: wiktor-jedski/infra-vps/.github/actions/promote@367c43220fc7e5a650c836e272797f7e9f3d3e5e  # infra-vps PR #6
+        with:
+          refs: *release-refs
+          data-revision: ${{ needs.publish.outputs.catalog }}
+          client-id: ${{ vars.PROMOTION_CLIENT_ID }}
+          private-key: ${{ secrets.PROMOTION_PRIVATE_KEY }}
