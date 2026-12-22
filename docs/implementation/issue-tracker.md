@@ -425,3 +425,29 @@ Status: ready-for-human
 Use the action-only viewer from `prototype/meal-step-viewer` at `1f732a4a7b`. The cook selects the step. Only the drawing repeats. Use the same viewer for recipes without drawings. Mushroom soup with buckwheat (meal 280) is the approved reference.
 
 Author and review each complete meal in the working app. Follow the [recipe animation guide](animations/recipe-animation-guide.md) before starting another meal.
+
+## ISSUE-027: Choose a loading card for more search results
+
+Type: Improvement
+Status: ready-for-human
+Resolution: The user approved variant C. It replaces the spinner and striped card backs.
+
+### Decision
+
+Use C from `prototype/loading-card` at `0ad05fab19` for IDEA-013. The user
+selected the plain card with a centered sage bowl and three rising steam waves.
+Remove the diagonal lines and the pagination spinner. Keep the localized status
+for screen readers. With reduced motion, show the bowl and steam without movement.
+The one-second minimum and retry behavior do not change.
+
+### Comments
+
+Prototype: branch `prototype/loading-card`, commit `18d41b242d`. Run
+`scripts/start.py` and open `/meals/1/substitutions?variant=A`. Use the arrows
+to compare A (stirring on stripes), B (whisk and nutrition placeholders), and
+C (steaming pot with ingredient drawings). Hold keeps the animation visible.
+Live resumes normal pagination. Without `variant`, the spinner stays in use.
+
+Revision `617ce870a3` uses simple sage outlines for all three animations.
+Revision `0ad05fab19` changes C to a bowl with three rising steam waves on a
+plain card. A and B keep their previous designs.

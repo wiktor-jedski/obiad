@@ -791,7 +791,7 @@ This document is the source of truth for the active product requirements of the 
 
 ## REQ-074 — Request response time
 
-**Statement:** After warm-up, each search and next-page request shall end in 500 ms or less with one active request. This limit measures the HTTP request, not the pagination spinner minimum interval.
+**Statement:** After warm-up, each search and next-page request shall end in 500 ms or less with one active request. This limit measures the HTTP request, not the loading card minimum interval.
 
 | Attribute | Value |
 | --- | --- |
@@ -809,7 +809,7 @@ This document is the source of truth for the active product requirements of the 
 | Status | Active |
 | Verification | Browser performance check: Each of 20 searches meets the limit. |
 
-**Notes:** Reconfirmed after the G cutover in ISSUE-024. Measure from search confirmation until the first substitute card is fully revealed, including image decode and the flip. Use 20 consecutive searches after warm-up with normal motion. The pagination spinner minimum interval does not change this first-page limit.
+**Notes:** Reconfirmed after the G cutover in ISSUE-024. Measure from search confirmation until the first substitute card is fully revealed, including image decode and the flip. Use 20 consecutive searches after warm-up with normal motion. The loading card minimum interval does not change this first-page limit.
 
 ## REQ-076 — Autocomplete match order
 
@@ -1052,8 +1052,10 @@ This document is the source of truth for the active product requirements of the 
 | Attribute | Value |
 | --- | --- |
 | Type | Behavior |
-| Status | Active |
+| Status | Deprecated |
 | Verification | Browser timing: Fast and delayed responses and retries obey both conditions. No visual spinner appears below Search or inside any selected-food or substitute card; card reverses contain only reverse art and localized loading text. |
+
+**Notes:** ISSUE-027 replaces the spinner with a loading card. REQ-117 keeps the same timing.
 
 ## REQ-099 — Pagination failure and retry
 
@@ -1063,7 +1065,7 @@ This document is the source of truth for the active product requirements of the 
 | --- | --- |
 | Type | Behavior |
 | Status | Active |
-| Verification | Browser integration: An outage retains IDs and edits; only Try again/Spróbuj ponownie starts the retry, with the same spinner minimum interval. |
+| Verification | Browser integration: An outage retains IDs and edits; only Try again/Spróbuj ponownie starts the retry, with the same loading card minimum interval. |
 
 ## REQ-100 — Image-ready card reveal
 
@@ -1236,3 +1238,13 @@ WHEN a valid profile is submitted, the browser shall replace the current form hi
 | Type | Behavior |
 | Status | Active |
 | Verification | Playwright: English and Polish results show the agreed headings, custom name, placeholder, fixed `100 g`, derived calories, no meal link, and no unit toggle; quantity, calorie, and macro edits reproject every loaded card without a request or a change in order or similarity; page failures and retries keep the custom selected card and accumulated results. |
+
+## REQ-117 — Loading card for more results
+
+**Statement:** WHEN a next-page request or explicit retry starts, the browser shall show one loading card below the retained results until the request ends and at least one second has elapsed since the card first painted.
+
+| Attribute | Value |
+| --- | --- |
+| Type | Behavior |
+| Status | Active |
+| Verification | Browser integration: Fast and delayed responses, failures, and retries meet both timing conditions. The loading card and card backs show the same centered sage bowl with three rising steam waves on a plain surface. The steam stays still with reduced motion. Screen readers receive localized loading text. |

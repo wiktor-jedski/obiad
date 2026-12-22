@@ -42,7 +42,7 @@ Every path uses the same header. The `obiad` wordmark opens native `details` wit
 | --- | --- |
 | Type | Module |
 | Status | Active |
-| Requirements | REQ-018–REQ-021, REQ-027, REQ-044–REQ-045, REQ-048, REQ-050, REQ-058–REQ-059, REQ-084–REQ-085, REQ-097–REQ-099, REQ-101, REQ-114–REQ-116 |
+| Requirements | REQ-018–REQ-021, REQ-027, REQ-044–REQ-045, REQ-048, REQ-050, REQ-058–REQ-059, REQ-084–REQ-085, REQ-097, REQ-099, REQ-101, REQ-114–REQ-117 |
 | Dependencies | ARCH-001, ARCH-003, ARCH-008, ARCH-010–ARCH-012, ARCH-019–ARCH-020, ARCH-023 |
 
 **Responsibility:** Own browser interaction transitions.
@@ -203,7 +203,7 @@ A selection creates a normal history entry at `/meals/:id`. A later meal-page ac
 | --- | --- |
 | Type | Collaboration |
 | Status | Active |
-| Requirements | REQ-020, REQ-022, REQ-036, REQ-044–REQ-045, REQ-048, REQ-050, REQ-074, REQ-084–REQ-085, REQ-093, REQ-097–REQ-101, REQ-110–REQ-111, REQ-114–REQ-116 |
+| Requirements | REQ-020, REQ-022, REQ-036, REQ-044–REQ-045, REQ-048, REQ-050, REQ-074, REQ-084–REQ-085, REQ-093, REQ-097, REQ-099–REQ-101, REQ-110–REQ-111, REQ-114–REQ-117 |
 | Dependencies | ARCH-001, ARCH-002, ARCH-005, ARCH-006, ARCH-008, ARCH-018–ARCH-020, ARCH-023–ARCH-024 |
 
 **Responsibility:** Coordinate new searches, local portion projection, and accumulated result pages.
@@ -368,14 +368,14 @@ For the requested page, supply either the calculation basis for the selected Foo
 | --- | --- |
 | Type | Mechanism |
 | Status | Active |
-| Requirements | REQ-048, REQ-050, REQ-074, REQ-080, REQ-097–REQ-099 |
+| Requirements | REQ-048, REQ-050, REQ-074, REQ-080, REQ-097, REQ-099, REQ-117 |
 | Dependencies | ARCH-002, ARCH-008, ARCH-010–ARCH-011, ARCH-016 |
 
 **Responsibility:** Bound request concurrency, duration, retry behavior, and visible failure transitions.
 
 **Behavior:** Suggestion requests use an independent latest-query lane. The browser aborts stale requests and ignores stale responses. The 450 ms backend context bounds stale Fiber and pgx work. Substitution Search and pagination share one global lock. Local numeric commits neither acquire that lock nor start HTTP requests. The system queues no later intent.
 
-TanStack Query performs no automatic retry. A later identical intent starts a real backend request. A retained query observer prevents refetch when a failed page rolls back. Fiber passes a 450 ms context through the operation Module to pgx; the frontend aborts at 500 ms. Timeouts use `SEARCH_TIMEOUT` and localized retry. ResultsView holds the pagination spinner until response settlement and at least one second after paint, including explicit retries. It does not delay the HTTP request itself.
+TanStack Query performs no automatic retry. A later identical intent starts a real backend request. A retained query observer prevents refetch when a failed page rolls back. Fiber passes a 450 ms context through the operation Module to pgx; the frontend aborts at 500 ms. Timeouts use `SEARCH_TIMEOUT` and localized retry. ResultsView shows one loading card below the retained results until response settlement and at least one second after paint, including explicit retries. It does not delay the HTTP request itself.
 
 Structured backend logs contain request ID, method, route template, status, duration, stable error code, and internal cause when applicable. They exclude Search Query text, quantities, request bodies, SQL parameters, database credentials, and stack details from HTTP responses.
 
@@ -387,7 +387,7 @@ Structured backend logs contain request ID, method, route template, status, dura
 | --- | --- |
 | Type | Mechanism |
 | Status | Active |
-| Requirements | REQ-003, REQ-011, REQ-018–REQ-021, REQ-036–REQ-038, REQ-044, REQ-055, REQ-060–REQ-061, REQ-063, REQ-068–REQ-069, REQ-073, REQ-078, REQ-080, REQ-084–REQ-085, REQ-092–REQ-105, REQ-109–REQ-112, REQ-114, REQ-116 |
+| Requirements | REQ-003, REQ-011, REQ-018–REQ-021, REQ-036–REQ-038, REQ-044, REQ-055, REQ-060–REQ-061, REQ-063, REQ-068–REQ-069, REQ-073, REQ-078, REQ-080, REQ-084–REQ-085, REQ-092–REQ-097, REQ-099–REQ-105, REQ-109–REQ-112, REQ-114, REQ-116–REQ-117 |
 | Dependencies | ARCH-001–ARCH-003, ARCH-015 |
 
 **Responsibility:** Present every browser state with the required layout, data, keyboard behavior, focus, and accessibility semantics.
@@ -444,7 +444,7 @@ A dedicated serial GitHub Actions job starts the optimized real stack, warms it 
 | --- | --- |
 | Type | Module |
 | Status | Active |
-| Requirements | REQ-027, REQ-029, REQ-031, REQ-039–REQ-040, REQ-092–REQ-099, REQ-101–REQ-102, REQ-116 |
+| Requirements | REQ-027, REQ-029, REQ-031, REQ-039–REQ-040, REQ-092–REQ-097, REQ-099, REQ-101–REQ-102, REQ-116–REQ-117 |
 | Dependencies | ARCH-001–ARCH-003, ARCH-008, ARCH-015, ARCH-019–ARCH-020, ARCH-024 |
 
 **Responsibility:** Own the canonical portion, accumulated raw pages, local editors, and pagination presentation.
@@ -459,12 +459,12 @@ A dedicated serial GitHub Actions job starts the optimized real stack, warms it 
 | --- | --- |
 | Type | Mechanism |
 | Status | Active |
-| Requirements | REQ-011, REQ-068, REQ-098, REQ-100 |
+| Requirements | REQ-011, REQ-068, REQ-100, REQ-117 |
 | Dependencies | ARCH-015, ARCH-020, ARCH-023 |
 
 **Responsibility:** Reveal selected-food and substitute cards only after image readiness.
 
-**Behavior:** CardReveal waits for actual image.decode(), including appended cards. It paints reverse art and localized loading text before an 800 ms flip, even for cached images. It uses X rotation at 640 px and wider and Y rotation below. It does not show a visual spinner. A failed image decodes the bundled placeholder; if both fail, localized Image unavailable/Obraz niedostępny replaces the image. The front remains inert until shown. Local edits do not replay reveal. Reduced motion reveals after readiness without movement. No fade Module remains.
+**Behavior:** CardReveal shows a centered sage bowl with three rising steam waves on a plain card back. It supplies localized loading text to screen readers. ResultsView uses the same back for pagination. CardReveal waits for image.decode() and paints the back before an 800 ms flip, including cached and appended images. It uses X rotation at 640 px and wider and Y rotation below. A failed image decodes the bundled placeholder; if both fail, localized Image unavailable/Obraz niedostępny replaces the image. The front remains inert until shown. Local edits do not replay reveal. Reduced motion keeps the steam still and reveals the front without movement after readiness.
 
 ## ARCH-025 — Production Compose Deployment
 
@@ -595,7 +595,7 @@ A dedicated serial GitHub Actions job starts the optimized real stack, warms it 
 | REQ-095 | ARCH-023, ARCH-020 |
 | REQ-096 | ARCH-023, ARCH-020 |
 | REQ-097 | ARCH-023, ARCH-020 |
-| REQ-098 | ARCH-023, ARCH-020 |
+| REQ-098 (Deprecated) | Superseded by REQ-117 |
 | REQ-099 | ARCH-023, ARCH-020 |
 | REQ-100 | ARCH-024, ARCH-015 |
 | REQ-101 | ARCH-023, ARCH-020 |
@@ -614,3 +614,4 @@ A dedicated serial GitHub Actions job starts the optimized real stack, warms it 
 | REQ-114 | ARCH-001–ARCH-003, ARCH-008, ARCH-011, ARCH-020 |
 | REQ-115 | ARCH-005, ARCH-008, ARCH-011, ARCH-018 |
 | REQ-116 | ARCH-001–ARCH-003, ARCH-011, ARCH-020, ARCH-023–ARCH-024 |
+| REQ-117 | ARCH-002, ARCH-011, ARCH-019–ARCH-020, ARCH-023–ARCH-024 |

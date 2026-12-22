@@ -193,7 +193,7 @@ async function expectNewSearchFailure(
   await expect(page.locator("[data-failure-region]")).toBeVisible();
 
   await expect(page.locator("[data-result-card]")).toHaveCount(0);
-  await expect(page.locator("[data-pagination-spinner]")).toHaveCount(0);
+  await expect(page.locator("[data-pagination-card]")).toHaveCount(0);
 
   await expect(page.locator("[data-card-spinner]")).toHaveCount(0);
 
@@ -220,7 +220,7 @@ async function prepareSuccessfulIntermediatePage(
   await expect
     .poll(async () => renderedCardIDs(page))
     .toEqual([13, 29, 3, ...PIZZA_PAGE_1_IDS]);
-  await expect(page.locator("[data-pagination-spinner]")).toHaveCount(0);
+  await expect(page.locator("[data-pagination-card]")).toHaveCount(0);
 }
 
 async function renderedCardIDs(page: Page): Promise<number[]> {
@@ -363,7 +363,7 @@ async function expectNewSearchFailureLanguageChange(
   await expect(polishControl).toBeFocused();
 
   await expect(page.locator("[data-result-card]")).toHaveCount(0);
-  await expect(page.locator("[data-pagination-spinner]")).toHaveCount(0);
+  await expect(page.locator("[data-pagination-card]")).toHaveCount(0);
 }
 
 async function expectMoreFailureLanguageChange(
@@ -415,7 +415,7 @@ async function expectMoreFailureLanguageChange(
 }
 
 test.describe("Substitution request failures", () => {
-  test("a new Search and a next-page request fail after only the outage stack's PostgreSQL stops: each prepared English and Polish page keeps its retained state, control state, and focus, ends every pending spinner, releases the lock, and shows and announces the exact ISSUE-013 retry message with exactly one closed 503 CATALOG_UNAVAILABLE response per activation and no automatic retry (P13-G1, P13-G2, REQ-050, REQ-051)", async ({
+  test("a new Search and a next-page request fail after only the outage stack's PostgreSQL stops: each prepared English and Polish page keeps its retained state, control state, and focus, removes the loading card, releases the lock, and shows and announces the exact ISSUE-013 retry message with exactly one closed 503 CATALOG_UNAVAILABLE response per activation and no automatic retry (P13-G1, P13-G2, REQ-050, REQ-051)", async ({
     browser,
   }) => {
     const englishContext = await browser.newContext({

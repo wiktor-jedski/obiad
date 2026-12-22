@@ -79,7 +79,7 @@ for (const fixture of [
       await expect(cards).toHaveCount(
         fixture.pages.slice(0, index + 1).flat().length,
       );
-      await expect(page.locator("[data-pagination-spinner]")).toHaveCount(0);
+      await expect(page.locator("[data-pagination-card]")).toHaveCount(0);
       expect(
         await cards.evaluateAll((elements) =>
           elements.map((element) =>
@@ -92,7 +92,7 @@ for (const fixture of [
     }
     await page.locator("[data-pagination-sentinel]").scrollIntoViewIfNeeded();
     await page.waitForTimeout(1100);
-    await expect(page.locator("[data-pagination-spinner]")).toHaveCount(0);
+    await expect(page.locator("[data-pagination-card]")).toHaveCount(0);
     expect(posts).toEqual(
       fixture.pages.map((_, pageIndex) => ({
         foodObjectId: fixture.id,

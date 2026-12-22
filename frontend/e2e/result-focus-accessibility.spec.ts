@@ -260,7 +260,7 @@ test.describe("Result focus and accessibility", () => {
     await expect
       .poll(() => renderedCardIDs(page))
       .toEqual(PIZZA_ALL_PAGES.slice(0, 12).flat());
-    await expect(page.locator("[data-pagination-spinner]")).toHaveCount(0);
+    await expect(page.locator("[data-pagination-card]")).toHaveCount(0);
     await expect(heading).toHaveText(COPY.en.selectedFood);
     await expect(editor).toBeFocused();
 
@@ -375,7 +375,7 @@ test.describe("Result focus and accessibility", () => {
     await expect
       .poll(() => renderedCardIDs(page))
       .toEqual(CHICKEN_ALL_PAGES.slice(0, 13).flat());
-    await expect(page.locator("[data-pagination-spinner]")).toHaveCount(0);
+    await expect(page.locator("[data-pagination-card]")).toHaveCount(0);
     await expect(page.locator("[data-result-card]")).toHaveCount(37);
     await expect(heading).toHaveText(COPY.pl.selectedFood);
     await expect(editor).toBeFocused();

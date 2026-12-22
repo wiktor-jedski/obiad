@@ -696,7 +696,7 @@ for (const language of ["en", "pl"] as const) {
     await expect(quantity).toHaveValue("1");
     await page.locator("[data-pagination-sentinel]").scrollIntoViewIfNeeded();
     await gates.waitForPosts(2);
-    await expect(page.locator("[data-pagination-spinner]")).toBeVisible();
+    await expect(page.locator("[data-pagination-card]")).toBeVisible();
     await quantity.fill("2");
     await quantity.press("Enter");
     await expect(page.locator("[data-nutrition-editor=calories]")).toHaveValue(
@@ -706,7 +706,7 @@ for (const language of ["en", "pl"] as const) {
     expect(gates.count()).toBe(2);
     gates.releasePost(1);
     await expect(page.locator("[data-result-card]")).toHaveCount(6);
-    await expect(page.locator("[data-pagination-spinner]")).toHaveCount(0);
+    await expect(page.locator("[data-pagination-card]")).toHaveCount(0);
   });
 }
 

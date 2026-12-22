@@ -47,10 +47,10 @@
   let enteredBaseQuantity = $state(initial?.enteredBaseQuantity);
   let chosenUnit: QuantityUnit | undefined = $state(initial?.chosenUnit);
   let editorError: NutritionEditError | undefined = $state();
-  let pageSpinner = $state(false);
-  let spinnerMinimumDone = $state(false);
-  let spinnerFrame = 0;
-  let spinnerTimer = 0;
+  let showLoadingCard = $state(false);
+  let minimumElapsed = $state(false);
+  let loadingFrame = 0;
+  let loadingTimer = 0;
   let destroyed = false;
   let sentinel: HTMLDivElement | undefined = $state();
   let selectedHeading: HTMLHeadingElement | undefined = $state();
@@ -136,9 +136,9 @@
     if (!response || !responseMatchesSelected(response)) return;
     const previous = untrack(() => pages);
     if (previous[response.pageIndex] === response) return;
-    if (response.pageIndex > 0 && pageSpinner && !spinnerMinimumDone) return;
+    if (response.pageIndex > 0 && showLoadingCard && !minimumElapsed) return;
     pages = [...previous.slice(0, response.pageIndex), response];
-    pageSpinner = false;
+    showLoadingCard = false;
     if (response.pageIndex === 0) {
       const empty = response.items.length === 0;
       void tick().then(() => {
@@ -150,8 +150,8 @@
   });
 
   $effect(() => {
-    if (pageSpinner && spinnerMinimumDone && interaction.name === "moreFailure")
-      pageSpinner = false;
+    if (showLoadingCard && minimumElapsed && interaction.name === "moreFailure")
+      showLoadingCard = false;
   });
 
   $effect(() => {
@@ -159,7 +159,7 @@
       !sentinel ||
       !latest?.hasMore ||
       locked ||
-      pageSpinner ||
+      showLoadingCard ||
       interaction.name !== "results"
     )
       return;
@@ -206,24 +206,24 @@
   });
   onDestroy(() => {
     destroyed = true;
-    cancelAnimationFrame(spinnerFrame);
-    clearTimeout(spinnerTimer);
+    cancelAnimationFrame(loadingFrame);
+    clearTimeout(loadingTimer);
   });
 
   function requestMore(): void {
     if (
-      pageSpinner ||
+      showLoadingCard ||
       locked ||
       (interaction.name !== "results" && interaction.name !== "moreFailure")
     )
       return;
-    pageSpinner = true;
-    spinnerMinimumDone = false;
-    // Measure the minimum from a painted spinner, not from request dispatch.
-    spinnerFrame = requestAnimationFrame(() => {
-      spinnerFrame = requestAnimationFrame(() => {
-        spinnerTimer = window.setTimeout(() => {
-          spinnerMinimumDone = true;
+    showLoadingCard = true;
+    minimumElapsed = false;
+    // Start the minimum interval after the loading card paints.
+    loadingFrame = requestAnimationFrame(() => {
+      loadingFrame = requestAnimationFrame(() => {
+        loadingTimer = window.setTimeout(() => {
+          minimumElapsed = true;
         }, 1000);
       });
     });
@@ -408,43 +408,51 @@
   <div
     bind:this={sentinel}
     data-pagination-sentinel
-    class="mt-8 flex min-h-16 flex-col items-center justify-center gap-3"
+    class="mt-8 grid min-h-16 place-items-center"
   >
-    {#if pageSpinner || interaction.name === "loadingMore"}
-      <span role="status" class="flex justify-center">
-        <span
-          data-pagination-spinner
-          class="size-6 rounded-full border-2 border-dark-secondary/25 border-t-dark-primary motion-safe:animate-spin"
-        ></span>
-        <span class="sr-only">{dictionary.loadingNutritionValues()}</span>
-      </span>
-    {:else if interaction.name === "moreFailure" || interaction.name === "newSearchFailure"}
-      <div data-failure-region>
-        <p
-          data-retry-message
-          role="status"
-          class="text-center text-sm text-dark-error"
-        >
-          {dictionary.retryMessage()}
-        </p>
+    {#if showLoadingCard || interaction.name === "loadingMore"}
+      <div data-pagination-card role="status" class="w-full">
+        <CardReveal ready={false} label={dictionary.loadingNutritionValues()} />
       </div>
-      <button
-        type="button"
-        aria-disabled={locked}
-        onclick={() => {
-          if (!locked) {
-            if (interaction.name === "moreFailure") requestMore();
-            else onretry();
-          }
-        }}
-        class="min-h-11 rounded border border-dark-secondary px-4 text-sm transition-colors duration-200 hover:text-dark-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dark-primary aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
-      >
-        {dictionary.retryButtonLabel()}
-      </button>
-    {:else if latest && !latest.hasMore && projection && projection.items.length > 0}
-      <p class="text-sm text-dark-text-muted">
-        {dictionary.endOfResultsMessage()}
-      </p>
+    {:else}
+      {#if latest?.hasMore}
+        <!-- Keep the same scroll range before loading and after a failed request. -->
+        <div
+          class="loading-card-space col-start-1 row-start-1"
+          aria-hidden="true"
+        ></div>
+      {/if}
+      {#if interaction.name === "moreFailure" || interaction.name === "newSearchFailure"}
+        <div
+          data-failure-region
+          class="col-start-1 row-start-1 flex flex-col items-center gap-3"
+        >
+          <p
+            data-retry-message
+            role="status"
+            class="text-center text-sm text-dark-error"
+          >
+            {dictionary.retryMessage()}
+          </p>
+          <button
+            type="button"
+            aria-disabled={locked}
+            onclick={() => {
+              if (!locked) {
+                if (interaction.name === "moreFailure") requestMore();
+                else onretry();
+              }
+            }}
+            class="min-h-11 rounded border border-dark-secondary px-4 text-sm transition-colors duration-200 hover:text-dark-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dark-primary aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+          >
+            {dictionary.retryButtonLabel()}
+          </button>
+        </div>
+      {:else if latest && !latest.hasMore && projection && projection.items.length > 0}
+        <p class="text-sm text-dark-text-muted">
+          {dictionary.endOfResultsMessage()}
+        </p>
+      {/if}
     {/if}
   </div>
 </div>

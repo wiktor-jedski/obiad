@@ -23,7 +23,7 @@ test("pending pagination permits local edits and keeps one page per request", as
   await expect(quantity).toHaveValue("1");
   await page.locator("[data-pagination-sentinel]").scrollIntoViewIfNeeded();
   await expect.poll(() => requests.length).toBe(2);
-  await expect(page.locator("[data-pagination-spinner]")).toBeVisible();
+  await expect(page.locator("[data-pagination-card]")).toBeVisible();
   await expect(page.locator("[data-result-card]")).toHaveCount(3);
   await quantity.fill("2");
   await expect(quantity).toBeFocused();
@@ -42,7 +42,7 @@ test("pending pagination permits local edits and keeps one page per request", as
   expect(requests).toHaveLength(2);
   pageGate.resolve();
   await expect(page.locator("[data-result-card]")).toHaveCount(6);
-  await expect(page.locator("[data-pagination-spinner]")).toHaveCount(0);
+  await expect(page.locator("[data-pagination-card]")).toHaveCount(0);
   await expect(page.locator("[data-result-card-calories]")).toHaveText(
     Array(6).fill("1750 kcal"),
   );
