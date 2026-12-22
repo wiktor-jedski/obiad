@@ -66,12 +66,33 @@
       {#if children}
         {@render children()}
       {:else}
-        <div class="empty-front"></div>
+        <div class="loading-card-space"></div>
       {/if}
     </div>
-    <div aria-hidden="true" class="back">
-      <span>{label}</span>
-    </div>
+    {#if !shown}
+      <div aria-hidden="true" class="back">
+        <svg
+          viewBox="0 0 100 90"
+          class="w-[min(46%,112px)] text-dark-secondary"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="3.5"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+        >
+          <path d="M10 45H90C88 63 77 76 63 81H37C23 76 12 63 10 45Z" />
+          {#each [34, 50, 66] as x, index (x)}
+            <g transform="translate({x} 31)">
+              <path
+                class="steam"
+                style:animation-delay="{-index * 0.6}s"
+                d="M0 0C-9 -8 9 -10 0 -18"
+              />
+            </g>
+          {/each}
+        </svg>
+      </div>
+    {/if}
   </div>
   {#if !shown}<span class="sr-only">{label}</span>{/if}
 </div>
@@ -96,11 +117,6 @@
     border-radius: inherit;
     backface-visibility: hidden;
   }
-  .empty-front {
-    aspect-ratio: 1;
-    padding-bottom: 210px;
-    box-sizing: content-box;
-  }
   .back {
     position: absolute;
     inset: 0;
@@ -111,13 +127,6 @@
       color-mix(in srgb, var(--color-dark-secondary) 25%, transparent);
     border-radius: inherit;
     background-color: var(--color-dark-surface);
-    background-image: repeating-linear-gradient(
-      45deg,
-      transparent 0 12px,
-      color-mix(in srgb, var(--color-dark-secondary) 8%, transparent) 12px 14px
-    );
-    color: var(--color-dark-text-muted);
-    font-size: 12px;
     transform: rotate3d(var(--flip-axis), 180deg);
     backface-visibility: hidden;
   }
@@ -125,16 +134,27 @@
     transform: rotate3d(var(--flip-axis), 0deg);
     transition: transform 800ms cubic-bezier(0.22, 0.7, 0.2, 1);
   }
-  [data-shown="true"] .back {
-    display: none;
+  @media (prefers-reduced-motion: no-preference) {
+    .steam {
+      animation: steam 1.8s ease-in-out infinite;
+    }
+  }
+  @keyframes steam {
+    0% {
+      opacity: 0;
+      transform: translateY(5px);
+    }
+    42% {
+      opacity: 0.9;
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(-9px);
+    }
   }
   @media (min-width: 640px) {
     .card-reveal {
       --flip-axis: 1, 0, 0;
-    }
-    .empty-front {
-      aspect-ratio: 50 / 19;
-      padding-bottom: 0;
     }
   }
   @media (prefers-reduced-motion: reduce) {

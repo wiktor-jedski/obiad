@@ -63,3 +63,8 @@ search scrollable
 ## IDEA-012
 
 optimize tests. why do we turn the server on and off for the later e2e tests. split tests into batches and run in parallel
+
+## IDEA-013 - implemented
+
+When more search results load, show one plain card with a steaming bowl instead
+of a spinner. Use the same design on the card backs. See [ISSUE-027](issue-tracker.md#issue-027-choose-a-loading-card-for-more-search-results).
