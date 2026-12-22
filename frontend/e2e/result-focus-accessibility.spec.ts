@@ -179,7 +179,7 @@ for (const fixture of [
     const editor = page.locator("[data-nutrition-editor=quantity]");
     const cards = page.locator("[data-result-card]");
     const sentinel = page.locator("[data-pagination-sentinel]");
-    const spinner = page.locator("[data-pagination-spinner]");
+    const loadingCard = page.locator("[data-pagination-card]");
     await openSubstitutions(page, fixture.query, fixture.id);
     await expect(main).toHaveAttribute("data-interaction-state", "loadingNew");
     await expect(page.getByPlaceholder(copy.searchPlaceholder)).toBeFocused();
@@ -225,7 +225,7 @@ for (const fixture of [
       expect(result.pageIndex).toBe(pageIndex);
       ids.push(...result.items.map((item) => item.foodObjectId));
       await expect(cards).toHaveCount(ids.length);
-      await expect(spinner).toHaveCount(0);
+      await expect(loadingCard).toHaveCount(0);
       expect(await renderedCardIDs(page)).toEqual(ids);
       await expect(cards.first()).toHaveAttribute("data-retained-card", "true");
       await expect(editor).toBeFocused();
@@ -243,7 +243,7 @@ for (const fixture of [
     expectNoResultLiveAnnouncements(await liveRegionEntries(page), "all pages");
     await sentinel.scrollIntoViewIfNeeded();
     await expect(sentinel).toBeInViewport();
-    await expect(spinner).toHaveCount(0);
+    await expect(loadingCard).toHaveCount(0);
     expect(posts).toEqual(
       Array.from({ length: pageIndex + 1 }, (_, index) => ({
         foodObjectId: fixture.id,
