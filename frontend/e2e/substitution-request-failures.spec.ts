@@ -172,7 +172,7 @@ async function expectNewSearchFailure(
   await expect(page.locator("[data-failure-region]")).toBeVisible();
 
   await expect(page.locator("[data-result-card]")).toHaveCount(0);
-  await expect(page.locator("[data-pagination-spinner]")).toHaveCount(0);
+  await expect(page.locator("[data-pagination-card]")).toHaveCount(0);
 
   await expect(page.locator("[data-card-spinner]")).toHaveCount(0);
 
@@ -200,7 +200,7 @@ async function prepareSuccessfulIntermediatePage(
   await expect
     .poll(async () => renderedCardIDs(page))
     .toEqual([13, 29, 3, ...PIZZA_PAGE_1_IDS]);
-  await expect(page.locator("[data-pagination-spinner]")).toHaveCount(0);
+  await expect(page.locator("[data-pagination-card]")).toHaveCount(0);
 }
 
 async function renderedCardIDs(page: Page): Promise<number[]> {
@@ -344,7 +344,7 @@ async function expectNewSearchFailureLanguageChange(
   await expect(polishControl).toBeFocused();
 
   await expect(page.locator("[data-result-card]")).toHaveCount(0);
-  await expect(page.locator("[data-pagination-spinner]")).toHaveCount(0);
+  await expect(page.locator("[data-pagination-card]")).toHaveCount(0);
 }
 
 async function expectMoreFailureLanguageChange(

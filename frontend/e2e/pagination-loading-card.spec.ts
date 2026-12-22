@@ -4,7 +4,7 @@ import { openSubstitutionsFromMeal } from "./navigation";
 
 for (const language of ["en-US", "pl-PL"]) {
   for (const responseDelay of [0, 1300]) {
-    test(`${language}: pagination spinner lasts at least one painted second and waits for a ${responseDelay} ms response`, async ({
+    test(`${language}: pagination card lasts at least one painted second and waits for a ${responseDelay} ms response`, async ({
       page,
     }) => {
       await page.addInitScript((tag) => {
@@ -56,8 +56,8 @@ for (const language of ["en-US", "pl-PL"]) {
         const result = Promise.withResolvers<{ start: number; end: number }>();
         let start: number | undefined;
         const sample = (now: number) => {
-          const spinner = document.querySelector("[data-pagination-spinner]");
-          if (spinner && spinner.getBoundingClientRect().height > 0) {
+          const bowl = document.querySelector("[data-pagination-card] svg");
+          if (bowl && bowl.getBoundingClientRect().height > 0) {
             start ??= now;
           } else if (start !== undefined) {
             result.resolve({ start, end: now });
@@ -69,7 +69,13 @@ for (const language of ["en-US", "pl-PL"]) {
         return result.promise;
       });
       await page.locator("[data-pagination-sentinel]").scrollIntoViewIfNeeded();
-      await expect(page.locator("[data-pagination-spinner]")).toBeVisible();
+      const loading = page.locator("[data-pagination-card]");
+      await expect(loading.locator("svg")).toBeInViewport();
+      await expect(loading).toHaveText(
+        language === "en-US"
+          ? "Loading nutrition values"
+          : "Ładowanie wartości odżywczych",
+      );
       await expect(page.locator("[data-result-card]")).toHaveCount(3);
       const quantity = page.locator("[data-nutrition-editor=quantity]");
       // Editing a retained card does not need another HTTP request, even while a page is pending.
@@ -93,7 +99,7 @@ for (const language of ["en-US", "pl-PL"]) {
   }
 }
 
-test("a failed page retains cards and an explicit retry receives its own one-second spinner", async ({
+test("a failed page retains cards and an explicit retry receives its own one-second loading card", async ({
   page,
 }) => {
   await page.addInitScript(() => {
@@ -122,9 +128,8 @@ test("a failed page retains cards and an explicit retry receives its own one-sec
       const result = Promise.withResolvers<number>();
       let start: number | undefined;
       const sample = (now: number) => {
-        const spinner = document.querySelector("[data-pagination-spinner]");
-        if (spinner && spinner.getBoundingClientRect().height > 0)
-          start ??= now;
+        const bowl = document.querySelector("[data-pagination-card] svg");
+        if (bowl && bowl.getBoundingClientRect().height > 0) start ??= now;
         else if (start !== undefined) {
           result.resolve(now - start);
           return;

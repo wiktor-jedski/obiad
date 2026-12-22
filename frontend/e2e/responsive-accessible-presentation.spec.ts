@@ -169,7 +169,7 @@ async function runPrimaryFlow(
   const sentinel = page.locator("[data-pagination-sentinel]");
   await sentinel.scrollIntoViewIfNeeded();
   await expect(main).toHaveAttribute("data-interaction-state", "loadingMore");
-  await expect(page.locator("[data-pagination-spinner]")).toBeVisible();
+  await expect(sentinel.getByRole("status").locator("svg")).toBeInViewport();
   await expectNoHorizontalOverflow(page, `${vp.name} pending-pagination`);
   posts.release(2);
   await expect(main).toHaveAttribute("data-interaction-state", "results");

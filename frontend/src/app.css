@@ -44,6 +44,9 @@
 }
 
 @layer components {
+  .loading-card-space {
+    @apply box-content aspect-square w-full pb-[210px] sm:aspect-[50/19] sm:pb-0;
+  }
   .header-menu-item {
     @apply flex min-h-11 w-full cursor-pointer items-center px-3 text-sm text-dark-text-primary hover:bg-dark-primary hover:text-dark-text-on-bright focus-visible:bg-dark-primary focus-visible:text-dark-text-on-bright;
   }

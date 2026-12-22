@@ -62,9 +62,13 @@ test.describe("Result Card motion", () => {
       await expect(
         page.locator('[data-card-reveal-state="waiting"]'),
       ).toHaveCount(4);
-      await expect(
-        page.locator("[data-card-reveal] .loader, [data-card-spinner]"),
-      ).toHaveCount(0);
+      const bowls = reveals.locator('[aria-hidden="true"].back svg');
+      await expect(bowls).toHaveCount(4);
+      expect(
+        await bowls
+          .first()
+          .evaluate((svg) => svg.getAnimations({ subtree: true }).length),
+      ).toBeGreaterThan(0);
       const quantity = page.locator("[data-nutrition-editor=quantity]");
       await quantity.evaluate((element) => {
         if (element instanceof HTMLElement) element.focus();
@@ -120,6 +124,11 @@ test.describe("Result Card motion", () => {
     await expect(
       page.locator('[data-card-reveal-state="waiting"]'),
     ).toHaveCount(4);
+    const bowl = page.locator("[data-card-reveal] .back svg").first();
+    await expect(bowl).toBeVisible();
+    expect(
+      await bowl.evaluate((svg) => svg.getAnimations({ subtree: true }).length),
+    ).toBe(0);
     await page.evaluate(() => window.__presentationDecode?.release());
     await expect(page.locator('[data-card-reveal-state="shown"]')).toHaveCount(
       4,
