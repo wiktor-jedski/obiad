@@ -13,14 +13,16 @@ FROM alpine:3.23@sha256:469c9ea410b9215eaee7976ba6c0639039b444be8e5d638f7abbada1
 RUN apk upgrade --no-cache && addgroup -S obiad && adduser -S -G obiad obiad
 
 FROM runtime AS backend
-COPY --from=go-build /out/server /usr/local/bin/server
+COPY --link=true --from=go-build /out/server /usr/local/bin/server
 USER obiad
 EXPOSE 8080
 ENTRYPOINT ["server"]
 
-FROM runtime AS setup
+FROM runtime AS setup-runtime
 RUN apk add --no-cache python3
-COPY --from=go-build /out/dbsetup /out/catalogload /out/catalogcheck /out/dbbootstrap /usr/local/bin/
+
+FROM setup-runtime AS setup
+COPY --link=true --from=go-build /out/dbsetup /out/catalogload /out/catalogcheck /out/dbbootstrap /usr/local/bin/
 COPY deploy/validate_release.py deploy/setup.sh /opt/obiad/
 COPY .release/catalog.json .release/release.json /opt/obiad/release/
 # Keep the same independent photo layer in setup and frontend.
@@ -46,8 +48,10 @@ RUN test -f /src/.release/recipe-assets/generated-meal-animations.ts && \
     VITE_DATA_COMMIT="$(bun -e 'console.log(require("../.release/release.json").dataCommit)')" bun --bun run build && \
     cp /src/.release/release.json dist/
 
-FROM nginx:1.30.7-alpine3.24@sha256:caf4e1e032a20f9c3c5e28fc7f25ffd768ad8677b4975c54193075997b3a97e3 AS frontend
+FROM nginx:1.30.7-alpine3.24@sha256:caf4e1e032a20f9c3c5e28fc7f25ffd768ad8677b4975c54193075997b3a97e3 AS frontend-runtime
 RUN apk upgrade --no-cache
+
+FROM frontend-runtime AS frontend
 COPY deploy/nginx.conf /etc/nginx/nginx.conf
 COPY --link=true .release/images/ /opt/obiad/release/images/
 COPY --chown=nginx:nginx --from=frontend-build /src/frontend/dist/ /usr/share/nginx/html/
