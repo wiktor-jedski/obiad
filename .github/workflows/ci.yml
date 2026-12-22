@@ -123,7 +123,9 @@ jobs:
 
   scan:
     name: Scan synthetic images
-    if: github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/master'
+    if: >-
+      github.event_name == 'pull_request' ||
+      (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/master')
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -138,7 +140,7 @@ jobs:
         name: Verify the local release with isolated PostgreSQL
         run: bash scripts/verify-images.sh
       - name: Scan synthetic images
-        uses: &images wiktor-jedski/infra-vps/.github/actions/images@bd90005b115f95daf2115bd7a5e1082ef0f0526d  # infra-vps PR #3
+        uses: &images wiktor-jedski/infra-vps/.github/actions/images@6e4ec0b7dce4e605ebac399c1f7ec366276ebc25  # infra-vps PR #6
 
   publish:
     name: Publish pinned release
@@ -150,14 +152,20 @@ jobs:
         needs.frontend.result == 'success' && needs.e2e.result == 'success' &&
         needs.performance.result == 'success'))
     environment: release
-    permissions:
-      contents: read
-      packages: write
     runs-on: ubuntu-latest
     timeout-minutes: 45
     outputs:
       refs: ${{ steps.images.outputs.refs }}
+      catalog: &revision ${{ steps.pin.outputs.revision }}
     steps:
+      - name: Require both registry credentials before publication
+        env:
+          READY: ${{ secrets.GHCR_WRITE_TOKEN != '' && secrets.GHCR_READ_TOKEN != '' }}
+        run: |
+          if [[ "$READY" != true ]]; then
+            echo "::error::Set GHCR_WRITE_TOKEN and GHCR_READ_TOKEN in the release environment."
+            exit 1
+          fi
       - *checkout
       - *python
       - *uv
@@ -170,7 +178,7 @@ jobs:
         uses: *checkout-action
         with:
           repository: wiktor-jedski/obiad-data
-          ref: &revision ${{ steps.pin.outputs.revision }}
+          ref: *revision
           path: data
           ssh-key: ${{ secrets.OBIAD_DATA_DEPLOY_KEY }}
           persist-credentials: false
@@ -186,7 +194,8 @@ jobs:
         id: images
         uses: *images
         with:
-          token: ${{ github.token }}
+          username: &registry-user ${{ vars.GHCR_USERNAME || github.repository_owner }}
+          token: ${{ secrets.GHCR_WRITE_TOKEN }}
           data-revision: *revision
 
   verify-registry:
@@ -194,11 +203,31 @@ jobs:
     if: ${{ !cancelled() && needs.publish.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    permissions:
-      packages: read
+    environment: release
+    permissions: {}
     steps:
       - name: Pull private images by digest
-        uses: wiktor-jedski/infra-vps/.github/actions/pull@bd90005b115f95daf2115bd7a5e1082ef0f0526d  # infra-vps PR #3
+        uses: wiktor-jedski/infra-vps/.github/actions/pull@6e4ec0b7dce4e605ebac399c1f7ec366276ebc25  # infra-vps PR #6
         with:
-          token: ${{ github.token }}
-          refs: ${{ needs.publish.outputs.refs }}
+          username: *registry-user
+          token: ${{ secrets.GHCR_READ_TOKEN }}
+          refs: &release-refs ${{ needs.publish.outputs.refs }}
+
+  promote:
+    needs: [publish, verify-registry]
+    if: >-
+      !cancelled() && github.ref == 'refs/heads/master' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+      needs.publish.result == 'success' && needs.verify-registry.result == 'success'
+    environment: promotion
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Propose verified images
+        uses: wiktor-jedski/infra-vps/.github/actions/promote@6e4ec0b7dce4e605ebac399c1f7ec366276ebc25  # infra-vps PR #6
+        with:
+          refs: *release-refs
+          data-revision: ${{ needs.publish.outputs.catalog }}
+          client-id: ${{ vars.PROMOTION_CLIENT_ID }}
+          private-key: ${{ secrets.PROMOTION_PRIVATE_KEY }}
