@@ -98,16 +98,6 @@ jobs:
           OBIAD_E2E_SHARD: ${{ matrix.shard }}
         run: python3 scripts/ci_check.py --e2e
 
-  # Branch protection requires this exact check, including when a shard fails.
-  e2e:
-    name: End-to-end checks
-    needs: playwright
-    if: always() && github.event_name != 'workflow_dispatch'
-    runs-on: ubuntu-latest
-    steps:
-      - name: Require all Playwright shards
-        run: test "${{ needs.playwright.result }}" = success
-
   performance:
     name: Search performance checks
     if: github.event_name != 'workflow_dispatch'
@@ -147,12 +137,12 @@ jobs:
 
   publish:
     name: Publish pinned release
-    needs: [backend, frontend, e2e, performance]
+    needs: [backend, frontend, playwright, performance]
     if: >-
       !cancelled() && github.ref == 'refs/heads/master' &&
       (github.event_name == 'workflow_dispatch' ||
        (github.event_name == 'push' && needs.backend.result == 'success' &&
-        needs.frontend.result == 'success' && needs.e2e.result == 'success' &&
+        needs.frontend.result == 'success' && needs.playwright.result == 'success' &&
         needs.performance.result == 'success'))
     environment: release
     runs-on: ubuntu-latest
