@@ -587,7 +587,10 @@ for (const language of ["en", "pl"] as const) {
     await expect(page.getByRole("listbox")).toHaveCount(0);
     await expect(search).toHaveValue(copy.chickenQuery);
     await search.fill("margherita");
-    await expect(page.locator("#food-suggestion-option-1")).toBeVisible();
+    await expect(search).toHaveAttribute(
+      "aria-activedescendant",
+      optionId(PIZZA_FOOD_OBJECT_ID),
+    );
     await search.press("Enter");
     await expect(page).toHaveURL(/\/meals\/1$/);
     await expect(page.getByRole("combobox")).toHaveCount(0);

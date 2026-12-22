@@ -45,11 +45,12 @@ test.describe("meal substitution navigation", () => {
 
     await page.goBack();
     await expect(page).toHaveURL("/");
-    await page.getByRole("combobox", { name: "Search" }).fill("margherita");
-    await expect(
-      page.getByRole("listbox", { name: "Suggestions" }),
-    ).toBeVisible();
-    await page.getByRole("combobox", { name: "Search" }).press("Enter");
+    await search.fill("margherita");
+    await expect(search).toHaveAttribute(
+      "aria-activedescendant",
+      "food-suggestion-option-1",
+    );
+    await search.press("Enter");
     await expect(page).toHaveURL(/\/meals\/1$/);
     await expect(page.locator('[data-meal-page="1"]')).toBeVisible();
     expect(
