@@ -845,7 +845,10 @@ async function startDatabase(resources: OwnedResources, tempDir: string) {
       "127.0.0.1::5432",
       POSTGRES_IMAGE,
     ],
-    { env: { ...process.env, POSTGRES_PASSWORD: postgresPassword } },
+    {
+      env: { ...process.env, POSTGRES_PASSWORD: postgresPassword },
+      timeoutMs: POSTGRES_START_TIMEOUT_MS,
+    },
   );
   assertBoundedStepSucceeded(
     dockerRun,
@@ -977,7 +980,19 @@ async function runStack(
   assertStepSucceeded(status, "bun run build");
   log("optimized build emitted");
 
-  const { runtimeDatabaseUrl } = await startDatabase(resources, tempDir);
+  log("preparing PostgreSQL and the pinned Chromium headless shell");
+  const [{ runtimeDatabaseUrl }, browserStatus] = await Promise.all([
+    startDatabase(resources, tempDir),
+    runStep(
+      resources,
+      "bun",
+      ["x", "playwright", "install", "--only-shell", "chromium"],
+      { cwd: FRONTEND },
+    ),
+  ]);
+  assertRunning();
+  assertStepSucceeded(browserStatus, "playwright install chromium");
+
   const serverBinary = join(tempDir, "obiad-server");
   log("generating the Go transport models");
   status = await runStep(resources, "go", ["generate", "./..."], {
@@ -1033,16 +1048,6 @@ async function runStack(
   );
   assertRunning();
   log("Vite preview is serving the optimized build");
-
-  log("ensuring the pinned Playwright Chromium is installed");
-  status = await runStep(
-    resources,
-    "bun",
-    ["x", "playwright", "install", "--only-shell", "chromium"],
-    { cwd: FRONTEND },
-  );
-  assertRunning();
-  assertStepSucceeded(status, "playwright install chromium");
 
   async function runTests(args: string[], outageContainer?: string) {
     const result = await runStep(
