@@ -1,13 +1,13 @@
 # syntax=docker/dockerfile:1
 FROM golang:1.27.5-alpine@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa AS go-build
 WORKDIR /src/backend
-COPY backend/go.mod backend/go.sum ./
-RUN --mount=type=cache,target=/go/pkg/mod go mod download
 COPY backend/ ./
 COPY api/ /src/api/
+# Share compiled packages with the generator and fetch only release dependencies.
+ENV CGO_ENABLED=0 GOFLAGS="-trimpath -mod=readonly"
 RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache/go-build \
     go generate ./internal/transport && \
-    CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o /out/ ./cmd/server ./cmd/dbsetup ./cmd/catalogload ./cmd/catalogcheck ./cmd/dbbootstrap
+    go build -ldflags='-s -w' -o /out/ ./cmd/server ./cmd/dbsetup ./cmd/catalogload ./cmd/catalogcheck ./cmd/dbbootstrap
 
 FROM alpine:3.23@sha256:469c9ea410b9215eaee7976ba6c0639039b444be8e5d638f7abbada189971eb2 AS runtime
 RUN apk upgrade --no-cache && addgroup -S obiad && adduser -S -G obiad obiad

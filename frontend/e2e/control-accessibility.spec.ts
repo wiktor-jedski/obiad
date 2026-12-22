@@ -1,6 +1,6 @@
 import { languageSummary, wordmark } from "./header";
 import { isLandingDialogueRequest } from "./request-purpose";
-import { execFileSync } from "node:child_process";
+import { stopOutagePostgresAndWait } from "./outage";
 import { openSubstitutionsFromMeal } from "./navigation";
 import { expect, test, type Page } from "@playwright/test";
 import { AxeBuilder } from "@axe-core/playwright";
@@ -587,7 +587,10 @@ for (const language of ["en", "pl"] as const) {
     await expect(page.getByRole("listbox")).toHaveCount(0);
     await expect(search).toHaveValue(copy.chickenQuery);
     await search.fill("margherita");
-    await expect(page.locator("#food-suggestion-option-1")).toBeVisible();
+    await expect(search).toHaveAttribute(
+      "aria-activedescendant",
+      optionId(PIZZA_FOOD_OBJECT_ID),
+    );
     await search.press("Enter");
     await expect(page).toHaveURL(/\/meals\/1$/);
     await expect(page.getByRole("combobox")).toHaveCount(0);
@@ -710,43 +713,11 @@ for (const language of ["en", "pl"] as const) {
   });
 }
 
-async function stopOutagePostgresAndWait(): Promise<void> {
-  const containerName = process.env.OBIAD_E2E_OUTAGE_CONTAINER;
-  if (containerName === undefined || containerName === "") {
-    throw new Error(
-      "OBIAD_E2E_OUTAGE_CONTAINER is not set; run through the e2e launcher outage suite",
-    );
-  }
-  execFileSync("docker", ["stop", containerName], {
-    timeout: 30_000,
-    stdio: "pipe",
-  });
-  const deadline = Date.now() + 30_000;
-  while (Date.now() < deadline) {
-    try {
-      const response = await fetch("http://127.0.0.1:8080/health", {
-        signal: AbortSignal.timeout(2_000),
-      });
-      if (response.status === 503) {
-        return;
-      }
-    } catch {}
-    const { promise: sleep, resolve: wake } = Promise.withResolvers<void>();
-    setTimeout(wake, 250);
-    await sleep;
-  }
-  throw new Error(
-    "the outage Fiber did not report catalog unavailability after its PostgreSQL stopped",
-  );
-}
-
 test.describe("Control accessibility failure states", () => {
   test("after the outage, English and Polish search and page failures retain accessible retry controls", async ({
     browser,
   }) => {
-    const context = await browser.newContext({
-      baseURL: "http://127.0.0.1:4173",
-    });
+    const context = await browser.newContext({ reducedMotion: "reduce" });
     const surfaces: { page: Page; language: "en" | "pl"; paging: boolean }[] =
       [];
     try {

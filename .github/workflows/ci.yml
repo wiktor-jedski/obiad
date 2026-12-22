@@ -33,7 +33,7 @@ jobs:
 
       - &python
         name: Set up Python
-        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
 
@@ -50,7 +50,7 @@ jobs:
 
       - &go
         name: Set up Go
-        uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: ${{ steps.versions.outputs.go }}
           cache-dependency-path: backend/go.sum
@@ -78,31 +78,24 @@ jobs:
       - name: Run frontend static checks
         run: python3 scripts/ci_check.py --frontend
 
-  e2e:
-    name: End-to-end checks
+  playwright:
+    name: Playwright (${{ matrix.shard }})
     if: github.event_name != 'workflow_dispatch'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ["1/2", "2/2", serial]
     steps:
       - *checkout
       - *versions
       - *python
       - *go
       - *bun
-      - &postgres
-        name: Install PostgreSQL client
-        run: |
-          sudo apt-get update
-          sudo apt-get install --yes postgresql-client
-
-      - &playwright
-        name: Install Playwright Chromium
-        working-directory: frontend
-        run: |
-          bun install --frozen-lockfile
-          bun x playwright install --with-deps chromium
-
       - name: Run end-to-end checks
+        env:
+          OBIAD_E2E_SHARD: ${{ matrix.shard }}
         run: python3 scripts/ci_check.py --e2e
 
   performance:
@@ -115,11 +108,11 @@ jobs:
       - *versions
       - *go
       - *bun
-      - *postgres
-      - *playwright
       - name: Run search performance checks
         working-directory: frontend
-        run: bun run test:performance
+        run: |
+          bun install --frozen-lockfile
+          bun run test:performance
 
   scan:
     name: Scan synthetic images
@@ -144,12 +137,12 @@ jobs:
 
   publish:
     name: Publish pinned release
-    needs: [backend, frontend, e2e, performance]
+    needs: [backend, frontend, playwright, performance]
     if: >-
       !cancelled() && github.ref == 'refs/heads/master' &&
       (github.event_name == 'workflow_dispatch' ||
        (github.event_name == 'push' && needs.backend.result == 'success' &&
-        needs.frontend.result == 'success' && needs.e2e.result == 'success' &&
+        needs.frontend.result == 'success' && needs.playwright.result == 'success' &&
         needs.performance.result == 'success'))
     environment: release
     runs-on: ubuntu-latest
