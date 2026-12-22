@@ -1,5 +1,6 @@
 import { chooseLanguage, languageSummary } from "./header";
-import { execFileSync } from "node:child_process";
+import { stopOutagePostgresAndWait } from "./outage";
+import { expectNoHorizontalOverflow, VIEWPORTS } from "./responsive";
 import { isActionRequest, isLandingDialogueRequest } from "./request-purpose";
 import { openSubstitutionsFromMeal } from "./navigation";
 import { expect, test, type Page } from "@playwright/test";
@@ -126,34 +127,12 @@ async function prepareSecondSuggestion(
   await expect(searchInput).toBeFocused();
 }
 
-async function stopOutagePostgresAndWait(): Promise<void> {
-  const containerName = process.env.OBIAD_E2E_OUTAGE_CONTAINER;
-  if (containerName === undefined || containerName === "") {
-    throw new Error(
-      "OBIAD_E2E_OUTAGE_CONTAINER is not set; run through the e2e launcher outage suite",
-    );
+async function expectFailureLayout(page: Page, surface: string) {
+  for (const { width, height, name } of VIEWPORTS) {
+    await page.setViewportSize({ width, height });
+    await expect(page.locator("[data-retry-message]")).toBeVisible();
+    await expectNoHorizontalOverflow(page, `${name} ${surface}`);
   }
-  execFileSync("docker", ["stop", containerName], {
-    timeout: 30_000,
-    stdio: "pipe",
-  });
-  const deadline = Date.now() + 30_000;
-  while (Date.now() < deadline) {
-    try {
-      const response = await fetch("http://127.0.0.1:8080/health", {
-        signal: AbortSignal.timeout(2_000),
-      });
-      if (response.status === 503) {
-        return;
-      }
-    } catch {}
-    const { promise: sleep, resolve: wake } = Promise.withResolvers<void>();
-    setTimeout(wake, 250);
-    await sleep;
-  }
-  throw new Error(
-    "the outage Fiber did not report catalog unavailability after its PostgreSQL stopped",
-  );
 }
 
 async function expectNewSearchFailure(
@@ -207,6 +186,7 @@ async function expectNewSearchFailure(
     page.getByRole("button", { name: copy.retry, exact: true }),
   ).toBeEnabled();
 
+  await expectFailureLayout(page, `${copy.language} newSearchFailure`);
   await page.waitForTimeout(500);
   expect(posts).toHaveLength(2);
 }
@@ -301,6 +281,7 @@ async function expectMoreFailure(
   await expect(retryMessage).toHaveAttribute("role", "status");
   await expect(page.getByText(copy.retryMessage)).toHaveCount(1);
 
+  await expectFailureLayout(page, `${copy.language} moreFailure`);
   await page.waitForTimeout(500);
   expect(posts).toHaveLength(3);
 
@@ -415,15 +396,13 @@ async function expectMoreFailureLanguageChange(
 }
 
 test.describe("Substitution request failures", () => {
-  test("a new Search and a next-page request fail after only the outage stack's PostgreSQL stops: each prepared English and Polish page keeps its retained state, control state, and focus, ends every pending spinner, releases the lock, and shows and announces the exact ISSUE-013 retry message with exactly one closed 503 CATALOG_UNAVAILABLE response per activation and no automatic retry (P13-G1, P13-G2, REQ-050, REQ-051)", async ({
+  test("a database outage retains localized search and pagination failure states across viewport sizes without automatic retries", async ({
     browser,
   }) => {
     const englishContext = await browser.newContext({
-      baseURL: "http://127.0.0.1:4173",
+      reducedMotion: "reduce",
     });
-    const polishContext = await browser.newContext({
-      baseURL: "http://127.0.0.1:4173",
-    });
+    const polishContext = await browser.newContext({ reducedMotion: "reduce" });
     const englishPage = await englishContext.newPage();
     const polishPage = await polishContext.newPage();
     await useBrowserLanguages(englishPage, ["en-US"]);
@@ -451,38 +430,41 @@ test.describe("Substitution request failures", () => {
       }
     });
 
-    await englishPage.goto("/");
-    await polishPage.goto("/");
-    await englishMorePage.goto("/");
-    await polishMorePage.goto("/");
-
-    await prepareSuccessfulCards(
-      englishPage,
-      "margherita",
-      PIZZA_FOOD_OBJECT_ID,
-      COPY.en,
+    await Promise.all(
+      [englishPage, polishPage, englishMorePage, polishMorePage].map((page) =>
+        page.goto("/"),
+      ),
     );
-    await prepareSecondSuggestion(
-      englishPage,
-      "chicken",
-      CHICKEN_FOOD_OBJECT_ID,
-      COPY.en,
-    );
-    await prepareSuccessfulCards(
-      polishPage,
-      "margherita",
-      PIZZA_FOOD_OBJECT_ID,
-      COPY.pl,
-    );
-    await prepareSecondSuggestion(
-      polishPage,
-      "kurczak",
-      CHICKEN_FOOD_OBJECT_ID,
-      COPY.pl,
-    );
-
-    await prepareSuccessfulIntermediatePage(englishMorePage, COPY.en);
-    await prepareSuccessfulIntermediatePage(polishMorePage, COPY.pl);
+    await Promise.all([
+      prepareSuccessfulCards(
+        englishPage,
+        "margherita",
+        PIZZA_FOOD_OBJECT_ID,
+        COPY.en,
+      ),
+      prepareSuccessfulCards(
+        polishPage,
+        "margherita",
+        PIZZA_FOOD_OBJECT_ID,
+        COPY.pl,
+      ),
+      prepareSuccessfulIntermediatePage(englishMorePage, COPY.en),
+      prepareSuccessfulIntermediatePage(polishMorePage, COPY.pl),
+    ]);
+    await Promise.all([
+      prepareSecondSuggestion(
+        englishPage,
+        "chicken",
+        CHICKEN_FOOD_OBJECT_ID,
+        COPY.en,
+      ),
+      prepareSecondSuggestion(
+        polishPage,
+        "kurczak",
+        CHICKEN_FOOD_OBJECT_ID,
+        COPY.pl,
+      ),
+    ]);
 
     await stopOutagePostgresAndWait();
 

@@ -78,32 +78,35 @@ jobs:
       - name: Run frontend static checks
         run: python3 scripts/ci_check.py --frontend
 
-  e2e:
-    name: End-to-end checks
+  playwright:
+    name: Playwright (${{ matrix.shard }})
     if: github.event_name != 'workflow_dispatch'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ["1/2", "2/2", serial]
     steps:
       - *checkout
       - *versions
       - *python
       - *go
       - *bun
-      - &postgres
-        name: Install PostgreSQL client
-        run: |
-          sudo apt-get update
-          sudo apt-get install --yes postgresql-client
-
-      - &playwright
-        name: Install Playwright Chromium
-        working-directory: frontend
-        run: |
-          bun install --frozen-lockfile
-          bun x playwright install --with-deps chromium
-
       - name: Run end-to-end checks
+        env:
+          OBIAD_E2E_SHARD: ${{ matrix.shard }}
         run: python3 scripts/ci_check.py --e2e
+
+  # Branch protection requires this exact check, including when a shard fails.
+  e2e:
+    name: End-to-end checks
+    needs: playwright
+    if: always() && github.event_name != 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require all Playwright shards
+        run: test "${{ needs.playwright.result }}" = success
 
   performance:
     name: Search performance checks
@@ -115,11 +118,11 @@ jobs:
       - *versions
       - *go
       - *bun
-      - *postgres
-      - *playwright
       - name: Run search performance checks
         working-directory: frontend
-        run: bun run test:performance
+        run: |
+          bun install --frozen-lockfile
+          bun run test:performance
 
   scan:
     name: Scan synthetic images

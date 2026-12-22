@@ -1,6 +1,10 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page, type Request } from "@playwright/test";
+import type {
+  SubstituteSearchRequest,
+  SubstituteSearchResponse,
+} from "../src/client/types.gen";
 import { isLandingDialogueRequest } from "./request-purpose";
-import { openSubstitutionsFromMeal } from "./navigation";
+import { openSubstitutions } from "./navigation";
 
 const COPY = {
   en: {
@@ -12,37 +16,6 @@ const COPY = {
     selectedFood: "Wybrany produkt",
   },
 } as const;
-
-const PIZZA_ALL_PAGES: readonly (readonly number[])[] = [
-  [13, 29, 3],
-  [26, 35, 10],
-  [21, 30, 14],
-  [33, 4, 34],
-  [15, 28, 36],
-  [24, 32, 25],
-  [31, 17, 16],
-  [12, 38, 8],
-  [22, 20, 37],
-  [27, 7, 6],
-  [9, 11, 5],
-  [18, 19, 23],
-] as const;
-
-const CHICKEN_ALL_PAGES: readonly (readonly number[])[] = [
-  [23, 11, 20],
-  [6, 7, 17],
-  [12, 38, 16],
-  [22, 33, 27],
-  [10, 15, 30],
-  [29, 3, 21],
-  [34, 2, 13],
-  [1, 4, 28],
-  [26, 24, 36],
-  [14, 35, 25],
-  [32, 31, 18],
-  [19, 8, 37],
-  [9],
-] as const;
 
 async function useBrowserLanguages(
   page: Page,
@@ -141,253 +114,157 @@ async function renderedCardIDs(page: Page): Promise<number[]> {
   );
 }
 
-async function selectFoodObject(
-  page: Page,
-  query: string,
-  foodObjectId: number,
-  copy: (typeof COPY)[keyof typeof COPY],
-): Promise<void> {
-  const searchInput = page.getByPlaceholder(copy.searchPlaceholder);
-  await searchInput.fill(query);
-  const option = page.locator(`#food-suggestion-option-${foodObjectId}`);
-  await expect(option).toBeVisible();
-  await option.click();
-  await expect(page).toHaveURL(new RegExp(`/meals/${foodObjectId}$`));
-  await openSubstitutionsFromMeal(page, foodObjectId);
+function isSubstitutionSearch(request: Request) {
+  return (
+    request.method() === "POST" &&
+    request.url().includes("/api/v1/substitutes/search") &&
+    !isLandingDialogueRequest(request)
+  );
 }
 
-test.describe("Result focus and accessibility", () => {
-  test("English searches focus the selected heading; infinite pages preserve editor focus through the full final page without live result announcements", async ({
+async function nextSearchResponse(
+  page: Page,
+): Promise<SubstituteSearchResponse> {
+  const response = await page.waitForResponse((response) =>
+    isSubstitutionSearch(response.request()),
+  );
+  expect(response.status()).toBe(200);
+  return response.json();
+}
+
+for (const fixture of [
+  {
+    language: "en",
+    query: "margherita",
+    id: 1,
+    lastPageSize: 3,
+    defaultQuantity: "1",
+    quantity: "2",
+    calories: "1750 kcal",
+  },
+  {
+    language: "pl",
+    query: "kurczaka",
+    id: 5,
+    lastPageSize: 1,
+    defaultQuantity: "100",
+    quantity: "200",
+    calories: "313 kcal",
+  },
+] as const) {
+  test(`${fixture.language}: scrolling appends every page in order, preserves focus without announcements and resets the portion on a new search`, async ({
     page,
   }) => {
-    await useBrowserLanguages(page, ["en-US"]);
     test.setTimeout(60_000);
+    const copy = COPY[fixture.language];
+    await useBrowserLanguages(page, [fixture.language]);
     await trackLiveRegions(page);
 
-    let postCount = 0;
-    let releaseNewSearchGate: () => void = () => {};
-    const newSearchGate = new Promise<void>((resolve) => {
-      releaseNewSearchGate = resolve;
-    });
-    let releaseMoreGate: () => void = () => {};
-    const moreGate = new Promise<void>((resolve) => {
-      releaseMoreGate = resolve;
-    });
+    const posts: SubstituteSearchRequest[] = [];
+    const initial = Promise.withResolvers<void>();
+    const more = Promise.withResolvers<void>();
     await page.route("**/api/v1/substitutes/search", async (route) => {
-      if (isLandingDialogueRequest(route.request())) {
-        await route.continue();
-        return;
-      }
-      postCount += 1;
-      if (postCount === 1) {
-        await newSearchGate;
-      } else if (postCount === 2) {
-        await moreGate;
+      const request = route.request();
+      if (isSubstitutionSearch(request)) {
+        posts.push(request.postDataJSON());
+        if (posts.length === 1) await initial.promise;
+        if (posts.length === 2) await more.promise;
       }
       await route.continue();
     });
 
     await page.goto("/");
+    const main = page.locator("main");
     const heading = page.locator("[data-selected-food-heading]");
-    const searchInput = page.getByPlaceholder(COPY.en.searchPlaceholder);
-
-    await selectFoodObject(page, "margherita", 1, COPY.en);
-
-    await expect(page.locator("main")).toHaveAttribute(
-      "data-interaction-state",
-      "loadingNew",
-    );
-    await expect(searchInput).toBeFocused();
-    await expect(heading).toHaveText(COPY.en.selectedFood);
+    const editor = page.locator("[data-nutrition-editor=quantity]");
+    const cards = page.locator("[data-result-card]");
+    const sentinel = page.locator("[data-pagination-sentinel]");
+    const spinner = page.locator("[data-pagination-spinner]");
+    await openSubstitutions(page, fixture.query, fixture.id);
+    await expect(main).toHaveAttribute("data-interaction-state", "loadingNew");
+    await expect(page.getByPlaceholder(copy.searchPlaceholder)).toBeFocused();
+    await expect(heading).toHaveText(copy.selectedFood);
     await expect(heading).not.toBeFocused();
 
-    releaseNewSearchGate();
-    await expect(page.locator("main")).toHaveAttribute(
-      "data-interaction-state",
-      "results",
-    );
-    await expect(page.locator("[data-result-card]")).toHaveCount(3);
-    await expect(heading).toHaveText(COPY.en.selectedFood);
+    const first = nextSearchResponse(page);
+    initial.resolve();
+    let result = await first;
+    const ids = result.items.map((item) => item.foodObjectId);
+    await expect(main).toHaveAttribute("data-interaction-state", "results");
+    await expect(cards).toHaveCount(3);
     await expect(heading).toBeFocused();
-
-    let snapshot = await liveRegionEntries(page);
-    expectNoResultLiveAnnouncements(snapshot, "new Search (English)");
-
-    const editor = page.locator("[data-nutrition-editor=quantity]");
+    expectNoResultLiveAnnouncements(
+      await liveRegionEntries(page),
+      "new search",
+    );
     await expect(page.locator('[data-card-reveal-state="shown"]')).toHaveCount(
       4,
     );
     await editor.focus();
-    await page.locator("[data-pagination-sentinel]").scrollIntoViewIfNeeded();
-    const scrollBefore = await page.evaluate(() => scrollY);
+    await cards
+      .first()
+      .evaluate((card) => card.setAttribute("data-retained-card", "true"));
 
-    await expect(page.locator("main")).toHaveAttribute(
-      "data-interaction-state",
-      "loadingMore",
-    );
-    await expect(editor).toBeFocused();
-    await expect(heading).not.toBeFocused();
-
-    releaseMoreGate();
-    await expect(page.locator("main")).toHaveAttribute(
-      "data-interaction-state",
-      "results",
-    );
-    await expect
-      .poll(() => renderedCardIDs(page))
-      .toEqual(PIZZA_ALL_PAGES.slice(0, 2).flat());
-    await expect(editor).toBeFocused();
-
-    expect(
-      Math.abs((await page.evaluate(() => scrollY)) - scrollBefore),
-    ).toBeLessThan(2);
-    let next = await liveRegionEntries(page);
-    expectNoResultLiveAnnouncements(
-      next.slice(snapshot.length),
-      "intermediate pagination page (English)",
-    );
-    snapshot = next;
-
-    for (let pageIndex = 2; pageIndex <= 10; pageIndex++) {
-      await page.locator("[data-pagination-sentinel]").scrollIntoViewIfNeeded();
-      await expect
-        .poll(() => renderedCardIDs(page))
-        .toEqual(PIZZA_ALL_PAGES.slice(0, pageIndex + 1).flat());
+    expect(result.hasMore).toBe(true);
+    let pageIndex = 0;
+    while (result.hasMore) {
+      pageIndex++;
+      const next = nextSearchResponse(page);
+      await sentinel.scrollIntoViewIfNeeded();
+      const scrollBefore = await page.evaluate(() => scrollY);
+      if (pageIndex === 1) {
+        await expect(main).toHaveAttribute(
+          "data-interaction-state",
+          "loadingMore",
+        );
+        await expect(editor).toBeFocused();
+        await expect(heading).not.toBeFocused();
+        more.resolve();
+      }
+      result = await next;
+      expect(result.pageIndex).toBe(pageIndex);
+      ids.push(...result.items.map((item) => item.foodObjectId));
+      await expect(cards).toHaveCount(ids.length);
+      await expect(spinner).toHaveCount(0);
+      expect(await renderedCardIDs(page)).toEqual(ids);
+      await expect(cards.first()).toHaveAttribute("data-retained-card", "true");
       await expect(editor).toBeFocused();
+      const scrollAfter = await page.evaluate(() => scrollY);
+      expect(scrollAfter).toBeGreaterThan(0);
+      if (pageIndex === 1) {
+        expect(Math.abs(scrollAfter - scrollBefore)).toBeLessThan(2);
+      }
     }
 
-    await page.locator("[data-pagination-sentinel]").scrollIntoViewIfNeeded();
-    await expect
-      .poll(() => renderedCardIDs(page))
-      .toEqual(PIZZA_ALL_PAGES.slice(0, 12).flat());
-    await expect(page.locator("[data-pagination-spinner]")).toHaveCount(0);
-    await expect(heading).toHaveText(COPY.en.selectedFood);
-    await expect(editor).toBeFocused();
-
-    next = await liveRegionEntries(page);
-    expectNoResultLiveAnnouncements(
-      next.slice(snapshot.length),
-      "full last page (English)",
+    expect(result.items).toHaveLength(fixture.lastPageSize);
+    expect(ids).toHaveLength(result.totalEligibleCount);
+    expect(new Set(ids).size).toBe(ids.length);
+    await expect(heading).toHaveText(copy.selectedFood);
+    expectNoResultLiveAnnouncements(await liveRegionEntries(page), "all pages");
+    await sentinel.scrollIntoViewIfNeeded();
+    await expect(sentinel).toBeInViewport();
+    await expect(spinner).toHaveCount(0);
+    expect(posts).toEqual(
+      Array.from({ length: pageIndex + 1 }, (_, index) => ({
+        foodObjectId: fixture.id,
+        pageIndex: index,
+      })),
     );
-    expectNoResultLiveAnnouncements(next, "whole English flow (REQ-085)");
-  });
 
-  test("Polish searches focus the selected heading; infinite pages preserve editor focus through the partial final page without live result announcements", async ({
-    page,
-  }) => {
-    await useBrowserLanguages(page, ["pl-PL"]);
-    test.setTimeout(60_000);
-    await trackLiveRegions(page);
-
-    let postCount = 0;
-    let releaseNewSearchGate: () => void = () => {};
-    const newSearchGate = new Promise<void>((resolve) => {
-      releaseNewSearchGate = resolve;
-    });
-    let releaseMoreGate: () => void = () => {};
-    const moreGate = new Promise<void>((resolve) => {
-      releaseMoreGate = resolve;
-    });
-    await page.route("**/api/v1/substitutes/search", async (route) => {
-      if (isLandingDialogueRequest(route.request())) {
-        await route.continue();
-        return;
-      }
-      postCount += 1;
-      if (postCount === 1) {
-        await newSearchGate;
-      } else if (postCount === 2) {
-        await moreGate;
-      }
-      await route.continue();
-    });
-
-    await page.goto("/");
-    const heading = page.locator("[data-selected-food-heading]");
-    const searchInput = page.getByPlaceholder(COPY.pl.searchPlaceholder);
-
-    await selectFoodObject(page, "kurczaka", 5, COPY.pl);
-
-    await expect(page.locator("main")).toHaveAttribute(
-      "data-interaction-state",
-      "loadingNew",
+    await editor.fill(fixture.quantity);
+    await editor.press("Enter");
+    await expect(page.locator("[data-result-card-calories]")).toHaveText(
+      Array(ids.length).fill(fixture.calories),
     );
-    await expect(searchInput).toBeFocused();
-    await expect(heading).toHaveText(COPY.pl.selectedFood);
-    await expect(heading).not.toBeFocused();
-
-    releaseNewSearchGate();
-    await expect(page.locator("main")).toHaveAttribute(
-      "data-interaction-state",
-      "results",
-    );
-    await expect(page.locator("[data-result-card]")).toHaveCount(3);
-    await expect(heading).toHaveText(COPY.pl.selectedFood);
+    expect(posts).toHaveLength(pageIndex + 1);
+    await openSubstitutions(page, fixture.query, fixture.id);
+    await expect(cards).toHaveCount(3);
+    await expect(editor).toHaveValue(fixture.defaultQuantity);
     await expect(heading).toBeFocused();
-
-    let snapshot = await liveRegionEntries(page);
-    expectNoResultLiveAnnouncements(snapshot, "new Search (Polish)");
-
-    const editor = page.locator("[data-nutrition-editor=quantity]");
-    await expect(page.locator('[data-card-reveal-state="shown"]')).toHaveCount(
-      4,
-    );
-    await editor.focus();
-    await page.locator("[data-pagination-sentinel]").scrollIntoViewIfNeeded();
-    const scrollBefore = await page.evaluate(() => scrollY);
-
-    await expect(page.locator("main")).toHaveAttribute(
-      "data-interaction-state",
-      "loadingMore",
-    );
-    await expect(editor).toBeFocused();
-    await expect(heading).not.toBeFocused();
-
-    releaseMoreGate();
-    await expect(page.locator("main")).toHaveAttribute(
-      "data-interaction-state",
-      "results",
-    );
-    await expect
-      .poll(() => renderedCardIDs(page))
-      .toEqual(CHICKEN_ALL_PAGES.slice(0, 2).flat());
-    await expect(editor).toBeFocused();
-
-    expect(
-      Math.abs((await page.evaluate(() => scrollY)) - scrollBefore),
-    ).toBeLessThan(2);
-    let next = await liveRegionEntries(page);
-    expectNoResultLiveAnnouncements(
-      next.slice(snapshot.length),
-      "intermediate pagination page (Polish)",
-    );
-    snapshot = next;
-
-    for (let pageIndex = 2; pageIndex <= 11; pageIndex++) {
-      await page.locator("[data-pagination-sentinel]").scrollIntoViewIfNeeded();
-      await expect
-        .poll(() => renderedCardIDs(page))
-        .toEqual(CHICKEN_ALL_PAGES.slice(0, pageIndex + 1).flat());
-      await expect(editor).toBeFocused();
-    }
-
-    await page.locator("[data-pagination-sentinel]").scrollIntoViewIfNeeded();
-    await expect
-      .poll(() => renderedCardIDs(page))
-      .toEqual(CHICKEN_ALL_PAGES.slice(0, 13).flat());
-    await expect(page.locator("[data-pagination-spinner]")).toHaveCount(0);
-    await expect(page.locator("[data-result-card]")).toHaveCount(37);
-    await expect(heading).toHaveText(COPY.pl.selectedFood);
-    await expect(editor).toBeFocused();
-
-    next = await liveRegionEntries(page);
-    expectNoResultLiveAnnouncements(
-      next.slice(snapshot.length),
-      "partial last page (Polish)",
-    );
-    expectNoResultLiveAnnouncements(next, "whole Polish flow (REQ-085)");
+    expect(posts).toHaveLength(pageIndex + 2);
+    expect(posts.at(-1)).toEqual({ foodObjectId: fixture.id, pageIndex: 0 });
   });
-});
+}
 
 for (const language of ["en-US", "pl-PL"]) {
   test(`${language}: failed pagination and failed new searches do not move focus`, async ({
@@ -396,7 +273,7 @@ for (const language of ["en-US", "pl-PL"]) {
     await useBrowserLanguages(page, [language]);
     const copy = language === "en-US" ? COPY.en : COPY.pl;
     await page.goto("/");
-    await selectFoodObject(page, "margherita", 1, copy);
+    await openSubstitutions(page, "margherita", 1);
     await expect(page.locator('[data-card-reveal-state="shown"]')).toHaveCount(
       4,
     );
@@ -414,11 +291,10 @@ for (const language of ["en-US", "pl-PL"]) {
       Math.abs((await page.evaluate(() => scrollY)) - scrollBefore),
     ).toBeLessThan(2);
     await expect(page.locator("[data-result-card]")).toHaveCount(3);
-    await selectFoodObject(
+    await openSubstitutions(
       page,
       language === "en-US" ? "chicken" : "kurczak",
       5,
-      copy,
     );
     await expect(page.locator("main")).toHaveAttribute(
       "data-interaction-state",

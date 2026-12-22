@@ -20,20 +20,12 @@ const PREVIEW_ORIGIN = `http://127.0.0.1:${PREVIEW_PORT}`;
 
 const POSTGRES_IMAGE = "postgres:17-alpine";
 
+const PERFORMANCE_SUITE = "Search performance";
+const MOTION_SUITE = "Result Card motion";
 const OUTAGE_SUITES = [
-  {
-    grep: "Substitution request failures",
-    label: "Substitution request failures",
-  },
-  {
-    grep: "Control accessibility failure states",
-    label: "Control accessibility failure states",
-  },
-  {
-    grep: "Responsive presentation failure surfaces",
-    label: "Responsive presentation failure surfaces",
-  },
-] as const;
+  "Substitution request failures",
+  "Control accessibility failure states",
+];
 
 const PROCESS_START_TIMEOUT_MS = 60_000;
 const POSTGRES_START_TIMEOUT_MS = 60_000;
@@ -834,20 +826,11 @@ async function verifyClean(resources: OwnedResources): Promise<boolean> {
   return false;
 }
 
-async function runOutageSuite(
-  resources: OwnedResources,
-  options: {
-    tempDir: string;
-    serverBinary: string;
-    browserClientBundle: string;
-    grep: string;
-    label: string;
-  },
-): Promise<number> {
-  const outageContainerName = `obiad-e2e-outage-postgres-${process.pid}-${randomHex(4)}`;
-  resources.containers.push(outageContainerName);
-  const outagePostgresPassword = randomHex(24);
-  const outageDockerRun = await runBounded(
+async function startDatabase(resources: OwnedResources, tempDir: string) {
+  const containerName = `obiad-e2e-postgres-${process.pid}-${randomHex(4)}`;
+  resources.containers.push(containerName);
+  const postgresPassword = randomHex(24);
+  const dockerRun = await runBounded(
     resources,
     "docker",
     [
@@ -855,102 +838,67 @@ async function runOutageSuite(
       "--detach",
       "--rm",
       "--name",
-      outageContainerName,
+      containerName,
       "--env",
       "POSTGRES_PASSWORD",
       "--publish",
       "127.0.0.1::5432",
       POSTGRES_IMAGE,
     ],
-    { env: { ...process.env, POSTGRES_PASSWORD: outagePostgresPassword } },
+    { env: { ...process.env, POSTGRES_PASSWORD: postgresPassword } },
   );
   assertBoundedStepSucceeded(
-    outageDockerRun,
-    "failed to start the outage PostgreSQL container",
+    dockerRun,
+    "failed to start the PostgreSQL container",
   );
   assertRunning();
-  log(`started outage PostgreSQL container ${outageContainerName}`);
-  await waitForPostgresReady(resources, outageContainerName);
-  const outagePostgresPort = await dockerPublishedPort(
-    resources,
-    outageContainerName,
-  );
-  log(`outage PostgreSQL 17 is ready on loopback port ${outagePostgresPort}`);
+  log(`started PostgreSQL container ${containerName}`);
+  await waitForPostgresReady(resources, containerName);
+  const postgresPort = await dockerPublishedPort(resources, containerName);
+  log(`PostgreSQL 17 is ready on loopback port ${postgresPort}`);
 
-  const outageOwnerPassword = randomHex(24);
-  const outageRuntimePassword = randomHex(24);
-  const outageCredentialFile = join(options.tempDir, "outage-database-urls");
-  log(
-    "running scripts/setup_local_database.sh for the outage stack with ephemeral credentials",
-  );
-  const setupStatus = await runStep(resources, "bash", [SETUP_SCRIPT], {
+  const credentialFile = join(tempDir, `${containerName}-urls`);
+  const status = await runStep(resources, "bash", [SETUP_SCRIPT], {
     cwd: REPO,
     env: {
       ...process.env,
-      OBIAD_ADMIN_DATABASE_URL: `postgres://postgres:${outagePostgresPassword}@127.0.0.1:${outagePostgresPort}/postgres?sslmode=disable`,
-      OBIAD_OWNER_PASSWORD: outageOwnerPassword,
-      OBIAD_RUNTIME_PASSWORD: outageRuntimePassword,
-      OBIAD_CREDENTIAL_FILE: outageCredentialFile,
+      OBIAD_ADMIN_DATABASE_URL: `postgres://postgres:${postgresPassword}@127.0.0.1:${postgresPort}/postgres?sslmode=disable`,
+      OBIAD_OWNER_PASSWORD: randomHex(24),
+      OBIAD_RUNTIME_PASSWORD: randomHex(24),
+      OBIAD_CREDENTIAL_FILE: credentialFile,
     },
   });
   assertRunning();
-  assertStepSucceeded(setupStatus, "outage scripts/setup_local_database.sh");
-  const outageCredentialContent = readFileSync(outageCredentialFile, "utf8");
-  const outageRuntimeDatabaseUrl = readCredentialLine(
-    outageCredentialContent,
+  assertStepSucceeded(status, "scripts/setup_local_database.sh");
+  const runtimeDatabaseUrl = readCredentialLine(
+    readFileSync(credentialFile, "utf8"),
     "OBIAD_RUNTIME_DATABASE_URL",
   );
-  log("outage database setup complete; outage Fiber credential ready");
+  return { containerName, runtimeDatabaseUrl };
+}
 
-  const outageFiber = spawnOwned(resources, options.serverBinary, [], {
+async function startFiber(
+  resources: OwnedResources,
+  serverBinary: string,
+  runtimeDatabaseUrl: string,
+): Promise<number> {
+  const fiber = spawnOwned(resources, serverBinary, [], {
     cwd: BACKEND,
-    env: {
-      ...process.env,
-      OBIAD_RUNTIME_DATABASE_URL: outageRuntimeDatabaseUrl,
-    },
+    env: { ...process.env, OBIAD_RUNTIME_DATABASE_URL: runtimeDatabaseUrl },
   });
-  if (outageFiber.pid === undefined) {
-    throw new Error(
-      `failed to spawn the outage Fiber server ${options.serverBinary}`,
-    );
+  if (fiber.pid === undefined) {
+    throw new Error(`failed to spawn the Fiber server ${serverBinary}`);
   }
-  outageFiber.once("exit", () =>
-    deregisterGroupWhenGone(resources, outageFiber),
-  );
-  log(`started outage Fiber process (pid ${outageFiber.pid}) on ${FIBER_ADDR}`);
+  fiber.once("exit", () => deregisterGroupWhenGone(resources, fiber));
+  resources.fiberStarted = true;
+  log(`started real Fiber process (pid ${fiber.pid}) on ${FIBER_ADDR}`);
   await waitForService(
     `http://${FIBER_ADDR}/health`,
     fiberReady,
-    () => processAlive(resources, outageFiber),
-    "outage Fiber GET /health",
+    () => processAlive(resources, fiber),
+    "Fiber GET /health",
   );
-  log(
-    'outage Fiber is healthy: GET /health returns 200 with exactly {"status":"ready"}',
-  );
-
-  log(
-    `running the serial database-outage Playwright scenario: ${options.label}`,
-  );
-  const suiteStatus = await runStep(
-    resources,
-    "bun",
-    ["x", "playwright", "test", "--grep", options.grep],
-    {
-      cwd: FRONTEND,
-      env: {
-        ...process.env,
-        OBIAD_E2E_BROWSER_CLIENT_BUNDLE: options.browserClientBundle,
-        OBIAD_E2E_OUTAGE_CONTAINER: outageContainerName,
-      },
-    },
-  );
-  assertRunning();
-
-  log(`stopping the outage Fiber after the ${options.label} suite`);
-  if (outageFiber.pid !== undefined) {
-    await stopProcessGroup(resources, outageFiber.pid);
-  }
-  return suiteStatus;
+  return fiber.pid;
 }
 
 async function runStack(
@@ -1029,62 +977,7 @@ async function runStack(
   assertStepSucceeded(status, "bun run build");
   log("optimized build emitted");
 
-  const containerName = `obiad-e2e-postgres-${process.pid}-${randomHex(4)}`;
-  resources.containers.push(containerName);
-  const postgresPassword = randomHex(24);
-  const dockerRun = await runBounded(
-    resources,
-    "docker",
-    [
-      "run",
-      "--detach",
-      "--rm",
-      "--name",
-      containerName,
-      "--env",
-      "POSTGRES_PASSWORD",
-      "--publish",
-      "127.0.0.1::5432",
-      POSTGRES_IMAGE,
-    ],
-    { env: { ...process.env, POSTGRES_PASSWORD: postgresPassword } },
-  );
-  assertBoundedStepSucceeded(
-    dockerRun,
-    "failed to start the PostgreSQL container",
-  );
-  assertRunning();
-  log(`started PostgreSQL container ${containerName}`);
-  await waitForPostgresReady(resources, containerName);
-  const postgresPort = await dockerPublishedPort(resources, containerName);
-  log(`PostgreSQL 17 is ready on loopback port ${postgresPort}`);
-
-  const adminDatabaseUrl = `postgres://postgres:${postgresPassword}@127.0.0.1:${postgresPort}/postgres?sslmode=disable`;
-  const ownerPassword = randomHex(24);
-  const runtimePassword = randomHex(24);
-  const credentialFile = join(tempDir, "database-urls");
-  log("running scripts/setup_local_database.sh with ephemeral credentials");
-  status = await runStep(resources, "bash", [SETUP_SCRIPT], {
-    cwd: REPO,
-    env: {
-      ...process.env,
-      OBIAD_ADMIN_DATABASE_URL: adminDatabaseUrl,
-      OBIAD_OWNER_PASSWORD: ownerPassword,
-      OBIAD_RUNTIME_PASSWORD: runtimePassword,
-      OBIAD_CREDENTIAL_FILE: credentialFile,
-    },
-  });
-  assertRunning();
-  assertStepSucceeded(status, "scripts/setup_local_database.sh");
-  const credentialContent = readFileSync(credentialFile, "utf8");
-  const runtimeDatabaseUrl = readCredentialLine(
-    credentialContent,
-    "OBIAD_RUNTIME_DATABASE_URL",
-  );
-  log(
-    "local database setup complete; migrations, dummy catalog, and runtime credential ready",
-  );
-
+  const { runtimeDatabaseUrl } = await startDatabase(resources, tempDir);
   const serverBinary = join(tempDir, "obiad-server");
   log("generating the Go transport models");
   status = await runStep(resources, "go", ["generate", "./..."], {
@@ -1101,24 +994,10 @@ async function runStack(
   );
   assertRunning();
   assertStepSucceeded(status, "go build of the Fiber server");
-  const fiber = spawnOwned(resources, serverBinary, [], {
-    cwd: BACKEND,
-    env: { ...process.env, OBIAD_RUNTIME_DATABASE_URL: runtimeDatabaseUrl },
-  });
-  if (fiber.pid === undefined) {
-    throw new Error(`failed to spawn the Fiber server ${serverBinary}`);
-  }
-  fiber.once("exit", () => deregisterGroupWhenGone(resources, fiber));
-  resources.fiberStarted = true;
-  log(`started real Fiber process (pid ${fiber.pid}) on ${FIBER_ADDR}`);
-  await waitForService(
-    `http://${FIBER_ADDR}/health`,
-    fiberReady,
-    () => processAlive(resources, fiber),
-    "Fiber GET /health",
-  );
-  log(
-    'Fiber is healthy: GET /health returns 200 with exactly {"status":"ready"}',
+  const fiberPid = await startFiber(
+    resources,
+    serverBinary,
+    runtimeDatabaseUrl,
   );
 
   const preview = spawnOwned(
@@ -1159,98 +1038,68 @@ async function runStack(
   status = await runStep(
     resources,
     "bun",
-    ["x", "playwright", "install", "chromium"],
+    ["x", "playwright", "install", "--only-shell", "chromium"],
     { cwd: FRONTEND },
   );
   assertRunning();
   assertStepSucceeded(status, "playwright install chromium");
 
-  if (mode === "performance") {
-    log("running the serial Search performance scenario on the normal stack");
-    const performanceStatus = await runStep(
+  async function runTests(args: string[], outageContainer?: string) {
+    const result = await runStep(
       resources,
       "bun",
-      [
-        "x",
-        "playwright",
-        "test",
-        "--grep",
-        "Search performance",
-        "--workers=1",
-      ],
+      ["x", "playwright", "test", ...args],
       {
         cwd: FRONTEND,
         env: {
           ...process.env,
           OBIAD_E2E_BROWSER_CLIENT_BUNDLE: browserClientBundle,
+          OBIAD_E2E_OUTAGE_CONTAINER: outageContainer,
         },
       },
     );
     assertRunning();
-    return performanceStatus;
+    return result;
   }
 
-  log("running the real-stack Playwright suite on the normal stack");
-  const normalStatus = await runStep(
-    resources,
-    "bun",
-    [
-      "x",
-      "playwright",
-      "test",
-      "--grep-invert",
-      "Substitution request failures|Control accessibility failure states|Result Card motion|Responsive presentation failure surfaces|Search performance",
-    ],
-    {
-      cwd: FRONTEND,
-      env: {
-        ...process.env,
-        OBIAD_E2E_BROWSER_CLIENT_BUNDLE: browserClientBundle,
-      },
-    },
-  );
-  assertRunning();
-
-  log("running the serial Result Card motion timing suite on the normal stack");
-  const motionStatus = await runStep(
-    resources,
-    "bun",
-    ["x", "playwright", "test", "--grep", "Result Card motion", "--workers=1"],
-    {
-      cwd: FRONTEND,
-      env: {
-        ...process.env,
-        OBIAD_E2E_BROWSER_CLIENT_BUNDLE: browserClientBundle,
-      },
-    },
-  );
-  assertRunning();
-
-  log("stopping the normal-stack Fiber for the outage-stack handoff");
-  if (fiber.pid !== undefined) {
-    await stopProcessGroup(resources, fiber.pid);
+  if (mode === "performance") {
+    return runTests(["--grep", PERFORMANCE_SUITE, "--workers=1"]);
   }
 
-  let outageStatus = 0;
-  for (const outageSpec of OUTAGE_SUITES) {
-    const suiteStatus = await runOutageSuite(resources, {
-      tempDir,
+  const shard = process.env.OBIAD_E2E_SHARD;
+  let result = 0;
+  if (shard !== "serial") {
+    const excluded = [PERFORMANCE_SUITE, MOTION_SUITE, ...OUTAGE_SUITES];
+    const args = ["--grep-invert", excluded.join("|")];
+    if (shard) args.push(`--shard=${shard}`);
+    result = await runTests(args);
+    if (shard) return result;
+  }
+
+  const motionStatus = await runTests(["--grep", MOTION_SUITE, "--workers=1"]);
+  result ||= motionStatus;
+  if (!(await stopProcessGroup(resources, fiberPid))) {
+    throw new Error("failed to stop Fiber before the outage tests");
+  }
+
+  // Each outage test stops its own database. Never reuse that stack.
+  for (const suite of OUTAGE_SUITES) {
+    const outage = await startDatabase(resources, tempDir);
+    const pid = await startFiber(
+      resources,
       serverBinary,
-      browserClientBundle,
-      grep: outageSpec.grep,
-      label: outageSpec.label,
-    });
-    assertRunning();
-    if (suiteStatus !== 0) {
-      outageStatus = suiteStatus;
+      outage.runtimeDatabaseUrl,
+    );
+    const outageStatus = await runTests(
+      ["--grep", suite, "--workers=1"],
+      outage.containerName,
+    );
+    result ||= outageStatus;
+    if (!(await stopProcessGroup(resources, pid))) {
+      throw new Error(`failed to stop Fiber after ${suite}`);
     }
   }
-
-  return normalStatus !== 0
-    ? normalStatus
-    : motionStatus !== 0
-      ? motionStatus
-      : outageStatus;
+  return result;
 }
 
 async function main(): Promise<number> {
