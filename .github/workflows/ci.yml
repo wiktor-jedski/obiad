@@ -179,21 +179,11 @@ jobs:
         run: |
           python3 scripts/prepare_release.py >/dev/null 2>&1
           jq -e --arg revision "$REVISION" '.dataCommit == $revision' .release/release.json >/dev/null
-      - name: Build with the last successful master release as a private cache
+      - name: Build release images with the private cache
         env:
-          GH_TOKEN: ${{ github.token }}
           REGISTRY_USER: &registry-user ${{ vars.GHCR_USERNAME || github.repository_owner }}
           REGISTRY_TOKEN: ${{ secrets.GHCR_READ_TOKEN }}
-        run: |
-          # Match the per-run tag format in the pinned images action.
-          tag=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?branch=master&event=push&status=success&per_page=1" \
-            --jq '.workflow_runs[] | "\(.head_sha)-\(.id)-\(.run_attempt)"')
-          DOCKER_CONFIG=$(mktemp -d)
-          export DOCKER_CONFIG
-          trap 'rm -rf "$DOCKER_CONFIG"' EXIT
-          printf '%s' "$REGISTRY_TOKEN" | docker login ghcr.io -u "$REGISTRY_USER" --password-stdin
-          unset GH_TOKEN REGISTRY_TOKEN
-          RELEASE_CACHE_TAG="$tag" bash scripts/build-images.sh
+        run: bash scripts/release-cache.sh build
       - *verify
       # Keep the private images on this runner. Only the push needs to wait for CI.
       - name: Require successful checks from this run
@@ -208,6 +198,14 @@ jobs:
           username: *registry-user
           token: ${{ secrets.GHCR_WRITE_TOKEN }}
           data-revision: *revision
+      - name: Point the build cache at the published images
+        continue-on-error: true
+        timeout-minutes: 2
+        env:
+          REGISTRY_USER: *registry-user
+          REGISTRY_TOKEN: ${{ secrets.GHCR_WRITE_TOKEN }}
+          RELEASE_REFS: ${{ steps.images.outputs.refs }}
+        run: bash scripts/release-cache.sh refresh
 
   verify-registry:
     needs: publish
