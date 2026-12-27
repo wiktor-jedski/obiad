@@ -55,13 +55,13 @@
     document.addEventListener("scroll", outside, options);
     viewport?.addEventListener("resize", ondismiss, options);
     viewport?.addEventListener("scroll", ondismiss, options);
-    return () => controller.abort();
+    return { destroy: () => controller.abort() };
   }
 </script>
 
 <span
   {id}
-  {@attach position}
+  use:position
   popover="manual"
   role="tooltip"
   class="fixed inset-auto m-0 w-max overflow-y-auto rounded-lg border border-dark-secondary bg-dark-surface px-3 py-2 text-left text-sm wrap-anywhere whitespace-normal text-dark-text-primary shadow-lg"
