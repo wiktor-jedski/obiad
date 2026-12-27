@@ -48,7 +48,7 @@ update pics for foods
 
 Anti expanding design - currently step text pushes down the list
 
-## IDEA-009
+## IDEA-009 - implemented
 
 search by typing the macronutrients and weights directly
 
@@ -60,7 +60,7 @@ search goes to the meal first
 
 search scrollable
 
-## IDEA-012
+## IDEA-012 - implemented
 
 optimize tests. why do we turn the server on and off for the later e2e tests. split tests into batches and run in parallel
 
