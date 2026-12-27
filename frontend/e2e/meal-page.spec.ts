@@ -81,7 +81,7 @@ test("open a full recipe, keep its edits local, then open and restore a substitu
   ]);
   await page.reload();
   await expect(input("quantity")).toHaveValue("800");
-  await expect(scalingNote).toHaveCount(0);
+  await expect(scalingNote).toBeHidden();
   await steps.nth(1).click();
   await chooseLanguage(page, "pl");
   await expect(

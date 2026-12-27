@@ -74,7 +74,11 @@
         aria-live="polite"
         class="mx-auto mt-3 max-w-prose text-center text-lg font-semibold"
       >
-        {steps[index][language]}
+        {#key steps[index][language]}
+          <span class="flex h-[3lh] flex-col overflow-y-auto wrap-anywhere">
+            <span class="my-auto shrink-0">{steps[index][language]}</span>
+          </span>
+        {/key}
       </figcaption>
     </figure>
   </div>
@@ -87,11 +91,11 @@
           onclick={() => fromList(i)}
           class="flex min-h-11 w-full cursor-pointer items-baseline gap-3 rounded-sm border-l-2 px-3 py-2 text-left hover:bg-dark-surface {i ===
           index
-            ? 'border-dark-primary bg-dark-surface font-bold text-dark-primary'
+            ? 'border-dark-primary bg-dark-surface text-dark-primary'
             : 'border-transparent'}"
         >
-          <span aria-hidden="true" class="min-w-[2ch] text-right">{i + 1}</span
-          >{instruction[language]}
+          <span aria-hidden="true" class="min-w-[2ch] text-right">{i + 1}</span>
+          <span class="wrap-anywhere">{instruction[language]}</span>
         </button>
       </li>
     {/each}

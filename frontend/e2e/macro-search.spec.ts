@@ -148,9 +148,9 @@ test.describe("macro search form", () => {
     await expect(submit).toBeDisabled();
     await field(page, "protein").press("Tab");
     await expect(proteinError).toBeVisible();
-    const inputBox = (await field(page, "protein").boundingBox())!;
-    const errorBox = (await proteinError.boundingBox())!;
-    expect(errorBox.y).toBeGreaterThan(inputBox.y + inputBox.height - 1);
+    await expect(field(page, "protein")).toHaveAccessibleDescription(
+      /^Protein: /,
+    );
 
     for (const invalid of ["-1", "+1", "1e2", "1.25", "1.", "abc"]) {
       await field(page, "protein").fill(invalid);
@@ -495,7 +495,7 @@ test.describe("macro search URL entry and language", () => {
     await field(page, "protein").fill("abc");
     await field(page, "protein").press("Tab");
     await expect(page.locator("[data-macro-field-error=protein]")).toHaveText(
-      "Wpisz liczbę bez znaku, z kropką lub przecinkiem i co najwyżej jednym miejscem po przecinku.",
+      "Białko: Wpisz liczbę bez znaku, z kropką lub przecinkiem i co najwyżej jednym miejscem po przecinku.",
     );
     await fillProfile(page, { protein: "0", carbohydrate: "0", fat: "0" });
     await field(page, "fat").press("Tab");
@@ -543,7 +543,7 @@ test.describe("macro search URL entry and language", () => {
 test.describe("macro search form layout at mobile width", () => {
   test.use({ viewport: { width: 320, height: 720 } });
 
-  test("the form remains three columns and validation stays under the affected column", async ({
+  test("validation names the affected field and uses the full form width", async ({
     page,
   }) => {
     await openMacroSearch(page);
@@ -553,10 +553,9 @@ test.describe("macro search form layout at mobile width", () => {
     await field(page, "fat").fill("-1");
     await field(page, "fat").press("Tab");
     const error = page.locator("[data-macro-field-error=fat]");
-    await expect(error).toBeVisible();
-    const inputBox = (await field(page, "fat").boundingBox())!;
+    await expect(error).toHaveText(/^Fat: /);
+    const formBox = (await page.locator("[data-macro-form]").boundingBox())!;
     const errorBox = (await error.boundingBox())!;
-    expect(errorBox.x).toBeGreaterThanOrEqual(inputBox.x - 4);
-    expect(errorBox.width).toBeLessThanOrEqual(320);
+    expect(errorBox.width).toBe(formBox.width);
   });
 });

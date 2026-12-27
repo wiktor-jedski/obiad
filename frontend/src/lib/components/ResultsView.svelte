@@ -10,7 +10,6 @@
   import { getDictionary } from "../i18n";
   import { projectSubstitutePage } from "../substituteProjection";
   import {
-    formatNutritionError,
     nutritionFieldLabel,
     type NutritionEditError,
     type NutritionField,
@@ -18,6 +17,7 @@
   import CardReveal from "./CardReveal.svelte";
   import FoodCard from "./FoodCard.svelte";
   import NutritionValueEditor from "./NutritionValueEditor.svelte";
+  import NutritionError from "./NutritionError.svelte";
   import { selectionFromCatalog } from "../catalogSelection";
   import { PROFILE_SELECTED_FOOD_ID } from "../substitutionSearch";
   import {
@@ -57,9 +57,6 @@
   let zeroMessage: HTMLParagraphElement | undefined = $state();
 
   const dictionary = $derived(getDictionary($interfaceLanguage));
-  const errorMessage = $derived(
-    formatNutritionError(editorError, $interfaceLanguage),
-  );
   const selectedFood = $derived(pages[0]?.selectedFood);
   const selected = $derived(
     interaction.selected.kind === "catalog" &&
@@ -349,16 +346,7 @@
         nutritionEditor={numberEditor}
         titleControl={availableUnits.length > 1 ? unitToggle : undefined}
       />
-      {#if editorError}
-        <p
-          id="nutrition-edit-error"
-          data-validation-error
-          role="status"
-          class="mt-3 text-sm text-dark-error"
-        >
-          {errorMessage}
-        </p>
-      {/if}
+      <NutritionError error={editorError} language={$interfaceLanguage} />
     {:else if interaction.name !== "newSearchFailure"}
       <CardReveal ready={false} label={dictionary.loadingNutritionValues()} />
     {:else}
@@ -372,7 +360,7 @@
     <section
       data-result-region
       aria-labelledby="substitutions-heading"
-      class="mt-10"
+      class="mt-2"
     >
       <h2
         id="substitutions-heading"

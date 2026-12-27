@@ -4,7 +4,6 @@
   import { getDictionary, type InterfaceLanguage } from "../i18n";
   import { substitutionsPath } from "../route";
   import {
-    formatNutritionError,
     nutritionFieldLabel,
     type NutritionEditError,
     type NutritionField,
@@ -13,6 +12,7 @@
   import { projectSubstitutePage } from "../substituteProjection";
   import FoodCard from "./FoodCard.svelte";
   import NutritionValueEditor from "./NutritionValueEditor.svelte";
+  import NutritionError from "./NutritionError.svelte";
   import RecipeEstimateNote from "./RecipeEstimateNote.svelte";
   import RecipeStepGuide from "./RecipeStepGuide.svelte";
 
@@ -102,18 +102,10 @@
       </div>
     {/snippet}
   </FoodCard>
-  {#if editorError}
-    <p
-      id="nutrition-edit-error"
-      role="status"
-      class="mt-3 text-sm text-dark-error"
-    >
-      {formatNutritionError(editorError, language)}
-    </p>
-  {/if}
+  <NutritionError error={editorError} {language} />
 </section>
 
-<div class="mt-6 flex justify-center">
+<div class="flex justify-center">
   <a
     data-find-substitutes
     href={substitutionsPath(recipe.id)}
@@ -132,15 +124,21 @@
         ingredient.portion
           ? ` (${ingredient.portion === "retained" ? dictionary.retainedPortion() : dictionary.discardedPortion()})`
           : ""} —
-        <span class:whitespace-nowrap={"grams" in ingredient}>
-          {"grams" in ingredient
-            ? `${ingredientFormat.format(ingredient.grams * scale)} g`
-            : "amount" in ingredient
-              ? ingredient.amount[language]
-              : dictionary.toTaste()}
-        </span>
-        {#if "estimated" in ingredient && ingredient.estimated}
-          <RecipeEstimateNote {dictionary} />
+        {#if "grams" in ingredient}
+          <span
+            class="inline-block whitespace-nowrap tabular-nums {ingredient.estimated
+              ? 'min-w-[calc(8ch+2rem)]'
+              : 'min-w-[8ch]'}"
+          >
+            {ingredientFormat.format(ingredient.grams * scale)} g
+            {#if ingredient.estimated}
+              <RecipeEstimateNote {dictionary} />
+            {/if}
+          </span>
+        {:else}
+          {"amount" in ingredient
+            ? ingredient.amount[language]
+            : dictionary.toTaste()}
         {/if}
       </li>
     {/each}
@@ -156,9 +154,12 @@
   >
     {dictionary.recipeHeading()}
   </h2>
-  {#if Math.abs(scale - 1) > Number.EPSILON}
-    <p class="mb-3 text-dark-secondary">{dictionary.scaledRecipeNote()}</p>
-  {/if}
+  <p
+    class="mb-3 text-dark-secondary"
+    class:invisible={Math.abs(scale - 1) <= Number.EPSILON}
+  >
+    {dictionary.scaledRecipeNote()}
+  </p>
   {#if recipe.steps.length}
     <RecipeStepGuide {recipe} {language} />
   {/if}

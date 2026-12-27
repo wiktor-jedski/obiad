@@ -44,9 +44,9 @@ Sometimes, someone wants to simply have an idea for a meal, not to search for re
 
 update pics for foods
 
-## IDEA-008
+## IDEA-008 - implemented
 
-Anti expanding design - currently step text pushes down the list
+Keep the recipe list and controls in position when text or values change. See [layout rules](../requirements/style.md#4-global-layout-patterns).
 
 ## IDEA-009 - implemented
 

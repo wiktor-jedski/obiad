@@ -60,7 +60,7 @@
   </span>
 {:else}
   <span
-    class="group/editor relative inline-grid min-h-11 min-w-0 max-w-full items-center"
+    class="group/editor relative inline-grid min-w-0 max-w-full items-center"
   >
     <!-- Match punctuation width and the bold focus font without measuring in JS. -->
     <span
@@ -108,7 +108,7 @@
           }
         }
       }}
-      class="absolute inset-0 size-full min-w-0 appearance-none rounded-none border-0 bg-transparent p-0 text-inherit underline decoration-solid decoration-dark-text-muted underline-offset-2 hover:text-dark-secondary hover:decoration-dark-secondary focus:font-bold focus:text-dark-primary focus:decoration-dark-primary focus:outline-none aria-invalid:decoration-dark-error"
+      class="absolute top-1/2 left-0 h-11 w-full min-w-0 -translate-y-1/2 appearance-none rounded-none border-0 bg-transparent p-0 text-inherit underline decoration-solid decoration-dark-text-muted underline-offset-2 hover:text-dark-secondary hover:decoration-dark-secondary focus:font-bold focus:text-dark-primary focus:decoration-dark-primary focus:outline-none aria-invalid:decoration-dark-error"
     />
   </span>
 {/if}
