@@ -25,7 +25,7 @@ Add a search flow that accepts a transient macronutrient profile per 100 g and f
 - Require every field explicitly. Each value must be at least 0 g, and their sum must be greater than 0 g and at most 100 g.
 - Individual zero values are valid. Apply no other plausibility rules.
 - Show no errors before interaction. Validate a field after blur and while the user changes a touched field.
-- Show field errors below the affected column. Show zero-sum and over-100 g errors below the input group.
+- Show all errors below the Search button. Name each invalid field in its message and underline the input in red.
 - Keep Search disabled while the form is incomplete or invalid.
 
 ### URLs and browser history

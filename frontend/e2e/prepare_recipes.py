@@ -54,6 +54,18 @@ def prepare(work: Path, *, release: bool = False) -> None:
                 "ingredient_id": 4, "portion": "discarded",
                 "amount": {"en": "remaining cooking water", "pl": "reszta wody z gotowania"},
             }]
+        elif meal_id == 2:
+            meal["steps"] = [
+                {"en": "Knead the dough.", "pl": "Wyrób ciasto."},
+                {
+                    "en": "Cover the dough with a clean kitchen towel and let it rise in a warm place until it doubles in size.",
+                    "pl": "Przykryj ciasto czystą ściereczką i odstaw w ciepłe miejsce, aż podwoi swoją objętość.",
+                },
+                {
+                    "en": "Sprinkle flour on the work surface. Transfer the dough to the floured surface and gently press it into a disc. Use your fingertips to stretch the dough from the center to the edges. Turn the disc after each stretch. Leave a thick rim around the edge so the sauce stays on the pizza.",
+                    "pl": "Posyp blat mąką. Przenieś ciasto na oprószony mąką blat i delikatnie uformuj z niego okrągły placek. Opuszkami palców rozciągaj ciasto od środka do brzegów. Po każdym rozciągnięciu obróć placek. Pozostaw grubszy brzeg, aby sos nie spłynął z pizzy podczas pieczenia.",
+                },
+            ]
         else:
             meal["steps"] = [
                 {"en": "Preheat the oven to gas mark 4.", "pl": "Rozgrzej piekarnik do gazu 4."},

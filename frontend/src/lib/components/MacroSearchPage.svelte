@@ -84,12 +84,12 @@
     <div
       class="rounded-[28px] border border-dark-secondary/25 bg-dark-surface p-5 sm:p-7"
     >
-      <div class="grid grid-cols-3 gap-x-2 font-nutrition">
+      <div class="grid grid-cols-3 gap-x-2 gap-y-1 font-nutrition">
         {#each MACRO_FIELDS as field (field)}
           {@const error = fieldError(field)}
           <div
             data-macro-column={field}
-            class="grid min-w-0 auto-rows-min gap-1"
+            class="row-span-2 grid min-w-0 grid-rows-subgrid"
           >
             <label
               for={`macro-${field}`}
@@ -114,31 +114,13 @@
                 onblur={() => {
                   touched = { ...touched, [field]: true };
                 }}
-                class="w-full min-w-0 appearance-none rounded-none border-0 bg-transparent p-0 text-inherit underline decoration-solid decoration-dark-text-muted underline-offset-2 hover:text-dark-secondary hover:decoration-dark-secondary focus:font-bold focus:text-dark-primary focus:decoration-dark-primary focus:outline-none aria-invalid:decoration-dark-error"
+                class="w-full min-w-0 appearance-none rounded-none border-0 bg-transparent p-0 text-inherit underline decoration-solid decoration-dark-text-muted underline-offset-2 hover:text-dark-secondary hover:decoration-dark-secondary focus:font-bold focus:text-dark-primary focus:decoration-dark-primary focus:outline-none aria-invalid:no-underline aria-invalid:inset-shadow-[0_-2px_var(--color-dark-error)]"
               />
               <span aria-hidden="true">g</span>
             </div>
-            {#if error !== undefined}
-              <p
-                id={errorId(field)}
-                data-macro-field-error={field}
-                class="min-w-0 text-xs leading-snug text-dark-error"
-              >
-                {formatMacroFieldError(error, $interfaceLanguage)}
-              </p>
-            {/if}
           </div>
         {/each}
       </div>
-      {#if groupError !== undefined}
-        <p
-          data-macro-group-error
-          role="status"
-          class="mt-4 text-sm text-dark-error"
-        >
-          {formatMacroGroupError(groupError, $interfaceLanguage)}
-        </p>
-      {/if}
     </div>
     <div class="mt-6 flex justify-center">
       <button
@@ -149,6 +131,27 @@
       >
         {dictionary.macroSubmitButtonLabel()}
       </button>
+    </div>
+    <div
+      role="status"
+      class="space-y-2 text-center text-sm text-dark-error not-empty:mt-4"
+    >
+      {#each MACRO_FIELDS as field (field)}
+        {@const error = fieldError(field)}
+        {#if error !== undefined}
+          <p id={errorId(field)} data-macro-field-error={field}>
+            {fieldLabel(field)}: {formatMacroFieldError(
+              error,
+              $interfaceLanguage,
+            )}
+          </p>
+        {/if}
+      {/each}
+      {#if groupError !== undefined}
+        <p data-macro-group-error>
+          {formatMacroGroupError(groupError, $interfaceLanguage)}
+        </p>
+      {/if}
     </div>
   </form>
 </section>
